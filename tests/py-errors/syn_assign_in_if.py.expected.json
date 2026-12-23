@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "SyntaxError",
+  "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+  "line": 2
+ }
+}

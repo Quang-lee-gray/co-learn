@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "TypeError",
+  "message": "'str' object does not support item assignment",
+  "line": 2
+ }
+}

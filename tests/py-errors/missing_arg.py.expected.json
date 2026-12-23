@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "TypeError",
+  "message": "ve() missing 1 required positional argument: 'so_canh'",
+  "line": 3
+ }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "4-1-khoi-sang-python",
+  "level": 4,
+  "order": 1,
+  "tags": [
+    "python",
+    "draw"
+  ],
+  "title": {
+    "vi": "Sửa chương trình có sẵn",
+    "en": "Edit a ready-made program"
+  },
+  "goal": {
+    "vi": "Đọc chương trình vẽ hình vuông có sẵn, rồi sửa để robot vẽ lục giác cạnh 60 cm.",
+    "en": "Read the ready-made square program, then change it so the robot draws a hexagon with 60 cm sides."
+  },
+  "intro": {
+    "vi": "Code vẽ hình vuông đã có sẵn. Đọc từng dòng: `robot.forward(80)` là **tiến 80 cm**, `for i in range(4):` là **lặp lại 4 lần** — các dòng **thụt vào** nằm trong vòng lặp. Sửa số để có hình mới.",
+    "en": "Square-drawing code is ready. Read it line by line: `robot.forward(80)` is **move forward 80 cm**, `for i in range(4):` is **repeat 4 times** — the **indented** lines are inside the loop. Change the numbers to get a new shape."
+  },
+  "hints": [
+    {
+      "vi": "Lục giác có 6 cạnh: đổi `range(4)` thành `range(6)`.",
+      "en": "A hexagon has 6 sides: change `range(4)` to `range(6)`."
+    },
+    {
+      "vi": "Cạnh dài 60 cm và góc quay 360 : 6 = 60°: sửa hai số trong vòng lặp.",
+      "en": "Sides are 60 cm and each turn is 360 ÷ 6 = 60°: change the two numbers inside the loop."
+    },
+    {
+      "vi": "robot.pen_down()\nfor i in range(6):\n    robot.forward(60)\n    robot.turn_right(60)",
+      "en": "robot.pen_down()\nfor i in range(6):\n    robot.forward(60)\n    robot.turn_right(60)"
+    }
+  ],
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "starter": {
+    "python": "robot.pen_down()\nfor i in range(4):\n    robot.forward(80)\n    robot.turn_right(90)\n"
+  },
+  "solution": {
+    "python": "robot.pen_down()\nfor i in range(6):\n    robot.forward(60)\n    robot.turn_right(60)\n"
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 90,
+      "y": 60,
+      "heading": 0
+    }
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-2-4-vach-do",
+  "from": "2-4-vach-do",
+  "level": 12,
+  "order": 3,
+  "tags": [
+    "python",
+    "sensor"
+  ],
+  "intro": {
+    "vi": "`robot.color()` đọc màu mặt sân dưới robot, ví dụ `\"red\"`. So sánh bằng `==` (hai dấu bằng), khác nhau bằng `!=`.",
+    "en": "`robot.color()` reads the floor colour under the robot, e.g. `\"red\"`. Compare with `==` (two equals signs); \"different\" is `!=`."
+  },
+  "hints": [
+    {
+      "vi": "Chạy chậm (40), chờ chừng nào màu còn khác đỏ.",
+      "en": "Drive slowly (40) and wait as long as the colour is not red."
+    },
+    {
+      "vi": "`while robot.color() != \"red\":` rồi `pass`.",
+      "en": "`while robot.color() != \"red\":` then `pass`."
+    },
+    {
+      "vi": "Tới vạch: `robot.stop()` rồi `robot.beep()`.",
+      "en": "At the line: `robot.stop()` then `robot.beep()`."
+    }
+  ],
+  "starter": {
+    "python": "robot.drive(40)\n"
+  },
+  "solution": {
+    "python": "robot.drive(40)\nwhile robot.color() != \"red\":\n    pass\nrobot.stop()\nrobot.beep()\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

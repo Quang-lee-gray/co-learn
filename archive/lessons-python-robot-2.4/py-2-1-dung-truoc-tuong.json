@@ -1,0 +1,44 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-2-1-dung-truoc-tuong",
+  "from": "2-1-dung-truoc-tuong",
+  "level": 12,
+  "order": 1,
+  "tags": [
+    "python",
+    "sensor"
+  ],
+  "intro": {
+    "vi": "`robot.drive(50)` cho robot chạy liên tục. `robot.distance()` cho biết tường còn cách bao nhiêu cm. Vòng `while` lặp lại **chừng nào** điều kiện còn đúng.",
+    "en": "`robot.drive(50)` keeps the robot driving. `robot.distance()` tells how many cm away the wall is. A `while` loop repeats **as long as** its condition is true."
+  },
+  "hints": [
+    {
+      "vi": "Chạy liên tục, rồi chờ: `while robot.distance() > 15:` với thân vòng lặp là `pass` (không làm gì).",
+      "en": "Drive, then wait: `while robot.distance() > 15:` with `pass` (do nothing) as the loop body."
+    },
+    {
+      "vi": "Hết chờ thì `robot.stop()`.",
+      "en": "When the waiting ends, `robot.stop()`."
+    },
+    {
+      "vi": "robot.drive(50)\nwhile robot.distance() > 15:\n    pass\nrobot.stop()",
+      "en": "robot.drive(50)\nwhile robot.distance() > 15:\n    pass\nrobot.stop()"
+    }
+  ],
+  "starter": {
+    "python": "robot.drive(50)\n"
+  },
+  "solution": {
+    "python": "robot.drive(50)\nwhile robot.distance() > 15:\n    pass\nrobot.stop()\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

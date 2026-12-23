@@ -1,0 +1,8 @@
+{
+ "out": "bắt đầu\n",
+ "error": {
+  "kind": "NameError",
+  "message": "name 'so_buco' is not defined. Did you mean: 'so_buoc'?",
+  "line": 3
+ }
+}

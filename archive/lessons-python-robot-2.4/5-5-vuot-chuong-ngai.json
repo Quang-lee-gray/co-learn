@@ -1,0 +1,28 @@
+{
+  "id": "5-5-vuot-chuong-ngai",
+  "level": 5,
+  "order": 5,
+  "tags": ["race", "challenge"],
+  "title": { "vi": "Đường đua chướng ngại", "en": "Obstacle course" },
+  "goal": { "vi": "Lách qua các bức tường và lon tới ô Đích mà không va chạm lần nào.", "en": "Weave between the walls and cans to the goal without a single bump." },
+  "intro": {
+    "vi": "Ba bức tường xám chắn ngang đường, thêm hai chiếc lon nằm rải rác. Hãy chọn một lộ trình qua các khe hở. Có thể dùng hàm `di_toi(x, y)` (như bài Giải cứu) để đi qua từng điểm trên lộ trình.",
+    "en": "Three grey walls block the way and two cans lie around. Plan a route through the gaps. You can use a `di_toi(x, y)` function (like in Rescue) to drive through each point of your route."
+  },
+  "hints": [
+    { "vi": "Khe hở: bức tường thứ nhất hở phía dưới, bức thứ hai hở phía trên, bức thứ ba hở phía dưới.", "en": "Gaps: the first wall is open at the bottom, the second at the top, the third at the bottom." },
+    { "vi": "Liệt kê các điểm trên lộ trình vào một danh sách rồi dùng vòng lặp `for x, y in diem:`.", "en": "List the route points and loop over them with `for x, y in diem:`." },
+    { "vi": "Một lộ trình: (60, 40) → (110, 40) → (130, 160) → (200, 140) → (200, 40) → (260, 55) → (298, 100).", "en": "One route: (60, 40) → (110, 40) → (130, 160) → (200, 140) → (200, 40) → (260, 55) → (298, 100)." }
+  ],
+  "modes": ["python", "blocks"],
+  "defaultMode": "python",
+  "blocks": "all",
+  "starter": { "python": "import math\n\ndef di_toi(x, y):\n    dx = x - robot.x()\n    dy = y - robot.y()\n    robot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\n    robot.forward(math.hypot(dx, dy))\n\nrobot.set_speed(80)\n" },
+  "solution": { "python": "import math\n\ndef di_toi(x, y):\n    dx = x - robot.x()\n    dy = y - robot.y()\n    robot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\n    robot.forward(math.hypot(dx, dy))\n\nrobot.set_speed(100)\nfor x, y in [(60, 40), (110, 40), (130, 160), (200, 140), (200, 40), (260, 55), (298, 100)]:\n    di_toi(x, y)\n" },
+  "field": "obstacles",
+  "end": "goal",
+  "timeLimit": 90,
+  "pass": [{ "type": "reachZone", "zone": "goal" }],
+  "stars2": [{ "type": "noCollision" }],
+  "stars3": [{ "type": "maxTime", "seconds": 20 }]
+}

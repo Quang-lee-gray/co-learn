@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "KeyError",
+  "message": "'b'",
+  "line": 2
+ }
+}

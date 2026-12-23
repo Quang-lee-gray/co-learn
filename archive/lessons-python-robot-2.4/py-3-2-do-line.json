@@ -1,0 +1,44 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-3-2-do-line",
+  "from": "3-2-do-line",
+  "level": 12,
+  "order": 5,
+  "tags": [
+    "python",
+    "line"
+  ],
+  "intro": {
+    "vi": "`robot.brightness()` đo độ sáng mặt sân (0 = đen, 100 = trắng). Bám **mép** đường line: tối thì rẽ trái, sáng thì rẽ phải, mỗi lần tiến một chút.",
+    "en": "`robot.brightness()` measures floor brightness (0 = black, 100 = white). Follow the **edge** of the line: dark → turn left, bright → turn right, moving a little each time."
+  },
+  "hints": [
+    {
+      "vi": "Lặp mãi bằng `while True:`.",
+      "en": "Loop forever with `while True:`."
+    },
+    {
+      "vi": "`if robot.brightness() < 50:` rẽ trái 5, `else:` rẽ phải 5; sau đó tiến 1.5.",
+      "en": "`if robot.brightness() < 50:` turn left 5, `else:` turn right 5; then forward 1.5."
+    },
+    {
+      "vi": "Đặt tốc độ 70 trước vòng lặp để kịp giờ.",
+      "en": "Set speed 70 before the loop to finish in time."
+    }
+  ],
+  "starter": {
+    "python": "while True:\n    pass\n"
+  },
+  "solution": {
+    "python": "robot.set_speed(70)\nwhile True:\n    if robot.brightness() < 50:\n        robot.turn_left(5)\n    else:\n        robot.turn_right(5)\n    robot.forward(1.5)\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 8
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "4-4-toa-do",
+  "level": 4,
+  "order": 4,
+  "tags": ["python", "coordinates"],
+  "title": { "vi": "Tọa độ: đi tới điểm (150, 150)", "en": "Coordinates: go to (150, 150)" },
+  "goal": { "vi": "Dù xuất phát ở đâu, robot cũng phải tự tính đường đi tới điểm (150, 150).", "en": "Wherever it starts, the robot must work out how to reach the point (150, 150)." },
+  "intro": {
+    "vi": "Robot xuất phát ở chỗ khác nhau trong mỗi sân thử. `robot.x()` và `robot.y()` cho biết robot đang ở đâu. Cách đơn giản: đi theo trục x trước (quay về hướng 90° hoặc 270°), rồi đi theo trục y (hướng 0°). Cách hay hơn: quay thẳng về phía đích bằng `math.atan2` rồi đi một mạch.",
+    "en": "The robot starts somewhere different on each test field. `robot.x()` and `robot.y()` tell you where it is. Simple way: move along x first (face 90° or 270°), then along y (face 0°). Smarter way: face the target with `math.atan2` and drive straight there."
+  },
+  "hints": [
+    { "vi": "Khoảng cách cần đi: `dx = 150 - robot.x()` và `dy = 150 - robot.y()`.", "en": "How far to go: `dx = 150 - robot.x()` and `dy = 150 - robot.y()`." },
+    { "vi": "Đi theo x: `robot.turn_to(90)` rồi `robot.forward(dx)` (dx âm thì robot tự đi lùi). Sau đó `robot.turn_to(0)` rồi `robot.forward(dy)`.", "en": "Along x: `robot.turn_to(90)` then `robot.forward(dx)` (a negative dx drives backwards). Then `robot.turn_to(0)` and `robot.forward(dy)`." },
+    { "vi": "Đi thẳng một mạch:\nrobot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\nrobot.forward(math.hypot(dx, dy))", "en": "Straight there:\nrobot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\nrobot.forward(math.hypot(dx, dy))" }
+  ],
+  "modes": ["python"],
+  "starter": { "python": "import math\n\n# Robot xuất phát ở chỗ khác nhau trong mỗi sân thử.\n# robot.x() và robot.y() cho biết robot đang ở đâu.\nx = robot.x()\ny = robot.y()\nprint(\"Robot đang ở\", x, y)\n" },
+  "solution": { "python": "import math\ndx = 150 - robot.x()\ndy = 150 - robot.y()\nrobot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\nrobot.forward(math.hypot(dx, dy))\n" },
+  "field": {
+    "base": "grid",
+    "start": { "x": 40, "y": 40, "heading": 0 },
+    "zones": [{ "id": "target", "shape": "circle", "x": 150, "y": 150, "r": 10, "color": "#2DA44E", "label": { "vi": "Đích", "en": "Goal" } }]
+  },
+  "variants": [
+    { "start": { "x": 160, "y": 40, "heading": 0 } },
+    { "start": { "x": 40, "y": 130, "heading": 90 } }
+  ],
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [{ "type": "reachZone", "zone": "target" }],
+  "stars2": [{ "type": "pose", "x": 150, "y": 150, "tolerance": 1.5 }],
+  "stars3": [{ "type": "maxLines", "count": 6 }]
+}

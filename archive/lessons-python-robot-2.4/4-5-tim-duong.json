@@ -1,0 +1,27 @@
+{
+  "id": "4-5-tim-duong",
+  "level": 4,
+  "order": 5,
+  "tags": ["python", "maze"],
+  "title": { "vi": "Tìm đường trong mê cung", "en": "Find the way through the maze" },
+  "goal": { "vi": "Viết bằng Python chương trình đưa robot ra khỏi mê cung 6 × 6 (mỗi ô 40 cm).", "en": "Write a Python program that gets the robot out of the 6 × 6 maze (40 cm squares)." },
+  "intro": {
+    "vi": "Mê cung lớn hơn và mỗi sân thử lại khác. Hãy viết lại mẹo **bám tường trái** bằng Python: dùng `while` để lặp tới khi `robot.color()` là `\"green\"`. Muốn thoát nhanh để được 3 sao? Thử `robot.set_speed(100)`.",
+    "en": "The maze is bigger and every test field is different. Write the **left-hand rule** in Python: use `while` to loop until `robot.color()` is `\"green\"`. Want 3 stars for a fast escape? Try `robot.set_speed(100)`."
+  },
+  "hints": [
+    { "vi": "while robot.color() != \"green\":\n    ...", "en": "while robot.color() != \"green\":\n    ..." },
+    { "vi": "Trong vòng lặp: `robot.turn_left(90)`, rồi `while robot.distance() < CELL / 2:` quay phải 90°, rồi `robot.forward(CELL)`.", "en": "Inside the loop: `robot.turn_left(90)`, then `while robot.distance() < CELL / 2:` turn right 90°, then `robot.forward(CELL)`." },
+    { "vi": "while robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < CELL / 2:\n        robot.turn_right(90)\n    robot.forward(CELL)", "en": "while robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < CELL / 2:\n        robot.turn_right(90)\n    robot.forward(CELL)" }
+  ],
+  "modes": ["python"],
+  "starter": { "python": "CELL = 40   # mỗi ô mê cung rộng 40 cm\nrobot.set_speed(100)\n\n# Mẹo bám tường trái: ở mỗi ô, thử rẽ trái trước;\n# phía trước có tường thì quay phải cho tới khi đường thông, rồi đi 1 ô.\n" },
+  "solution": { "python": "CELL = 40\nrobot.set_speed(100)\nwhile robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < CELL / 2:\n        robot.turn_right(90)\n    robot.forward(CELL)\n" },
+  "field": "maze-medium",
+  "variants": [{ "generator": { "seed": 11 } }, { "generator": { "seed": 19 } }],
+  "end": "goal",
+  "timeLimit": 180,
+  "pass": [{ "type": "reachZone", "zone": "goal" }, { "type": "noCollision" }],
+  "stars2": [{ "type": "maxTime", "seconds": 150 }],
+  "stars3": [{ "type": "maxTime", "seconds": 90 }]
+}

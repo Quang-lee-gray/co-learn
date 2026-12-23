@@ -1,0 +1,27 @@
+# Caddy: nhận truy cập từ Internet, tự lấy và gia hạn chứng chỉ https (Let's Encrypt) cho tên miền trong DOMAIN,
+# rồi chuyển vào ứng dụng. Chưa có tên miền thì DOMAIN=:80 (chỉ http — ghi âm ở Level 2 sẽ không dùng được).
+
+# phần chung của mọi địa chỉ: nén, giới hạn cỡ yêu cầu, chuyển vào ứng dụng
+(robonhi) {
+	encode gzip
+	request_body {
+		max_size 10MB
+	}
+	reverse_proxy app:8080 {
+		# ứng dụng đang khởi động lại (lúc cập nhật): giữ yêu cầu chờ tối đa 15 giây thay vì báo lỗi ngay.
+		# Chỉ thử lại khi chưa kết nối được tới ứng dụng, nên không có yêu cầu nào bị gửi hai lần.
+		lb_try_duration 15s
+		lb_try_interval 250ms
+	}
+}
+
+# địa chỉ chính: tên miền (https, http tự chuyển sang https) hoặc :80 khi chưa có tên miền
+{$SITE_ADDRESS} {
+	import robonhi
+}
+
+# dự phòng: vẫn vào được bằng địa chỉ IP của VPS qua http (PUBLIC_IP trong .env) — kể cả khi chứng chỉ https của
+# tên miền đang chờ cấp. Chưa đặt PUBLIC_IP thì khối này không khớp với địa chỉ nào.
+http://{$PUBLIC_IP} {
+	import robonhi
+}

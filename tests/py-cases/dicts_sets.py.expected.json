@@ -1,0 +1,4 @@
+{
+ "out": "{'tên': 'An', 'tuổi': 10, 'lớp': 5} 3 An None ? True False\n['tên', 'tuổi', 'lớp'] ['An', 10, 5] [('tên', 'An'), ('tuổi', 10), ('lớp', 5)]\ntên -> An\ntuổi -> 10\nlớp -> 5\n5 {'tên': 'An', 'tuổi': 11, 'trường': 'ABC', 'x': 0} 0 {'tên': 'An', 'tuổi': 11, 'trường': 'ABC', 'x': 0}\n{'tên': 'An', 'tuổi': 11, 'trường': 'ABC'} ['trường', 'tuổi', 'tên'] {'tên': 2, 'tuổi': 2, 'trường': 3}\n{'h': 1, 'e': 1, 'l': 3, 'o': 2, ' ': 1, 'w': 1, 'r': 1, 'd': 1}\n{'a': 1, 'b': 2} {'x': 1, 'y': 2} {1: 'bool', 2.0: 'two', (1, 2): 'tuple', None: 'none'}\n{1: 'b'} True True 0\n[2, 3, 5] 3 True [2, 3, 5, 9] [2, 3] [3, 5] [3, 5, 7]\nset() True True False [2, 3]\n{1: 'a', 2: 'b'} [1, 2] y\n{'robot': {'x': 15, 'y': 20}, 'list': [1, 2]} 2\ndict_keys(['tên', 'tuổi', 'trường']) dict_values(['An', 11, 'ABC'])\n[('a', 2), ('b', 1)] [('b', 1), ('a', 2)]\n",
+ "error": null
+}

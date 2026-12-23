@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "TypeError",
+  "message": "'float' object cannot be interpreted as an integer",
+  "line": 1
+ }
+}

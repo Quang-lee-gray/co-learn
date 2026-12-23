@@ -1,0 +1,26 @@
+{
+  "id": "4-6-bieu-do",
+  "level": 4,
+  "order": 6,
+  "tags": ["python", "list", "draw"],
+  "title": { "vi": "Biểu đồ cột", "en": "Bar chart" },
+  "goal": { "vi": "Vẽ biểu đồ cột từ danh sách điểm: mỗi cột cao bằng một điểm, rộng 20 cm, cách nhau 10 cm.", "en": "Draw a bar chart from the list of scores: each bar is as tall as one score, 20 cm wide, 10 cm apart." },
+  "intro": {
+    "vi": "Danh sách `diem` có điểm của 5 bạn. Với mỗi điểm `h`, robot vẽ một cột: đi lên `h` cm, sang phải 20 cm, đi xuống `h` cm, rồi đi tiếp 10 cm sang cột sau. Cột nào cũng giống nhau, chỉ khác chiều cao — đúng việc của vòng lặp `for`!",
+    "en": "The list `diem` holds the scores of 5 friends. For each score `h` the robot draws a bar: up `h` cm, right 20 cm, down `h` cm, then 10 cm on to the next bar. Every bar is the same except its height — a perfect job for a `for` loop!"
+  },
+  "hints": [
+    { "vi": "for h in diem:\n    ...vẽ một cột cao h...", "en": "for h in diem:\n    ...draw one bar of height h..." },
+    { "vi": "Một cột: tiến h → phải 90° → tiến 20 → phải 90° → tiến h → trái 90° → tiến 10 → trái 90°.", "en": "One bar: forward h → right 90° → forward 20 → right 90° → forward h → left 90° → forward 10 → left 90°." },
+    { "vi": "for h in diem:\n    robot.forward(h)\n    robot.turn_right(90)\n    robot.forward(20)\n    robot.turn_right(90)\n    robot.forward(h)\n    robot.turn_left(90)\n    robot.forward(10)\n    robot.turn_left(90)", "en": "for h in diem:\n    robot.forward(h)\n    robot.turn_right(90)\n    robot.forward(20)\n    robot.turn_right(90)\n    robot.forward(h)\n    robot.turn_left(90)\n    robot.forward(10)\n    robot.turn_left(90)" }
+  ],
+  "modes": ["python"],
+  "starter": { "python": "diem = [40, 90, 60, 120, 80]   # điểm của 5 bạn\nrobot.pen_down()\n\n# Vẽ mỗi cột cao bằng điểm của một bạn, rộng 20 cm, cách nhau 10 cm\n" },
+  "solution": { "python": "diem = [40, 90, 60, 120, 80]\nrobot.pen_down()\nfor h in diem:\n    robot.forward(h)\n    robot.turn_right(90)\n    robot.forward(20)\n    robot.turn_right(90)\n    robot.forward(h)\n    robot.turn_left(90)\n    robot.forward(10)\n    robot.turn_left(90)\n" },
+  "field": { "base": "canvas", "start": { "x": 30, "y": 30, "heading": 0 } },
+  "end": "program",
+  "timeLimit": 120,
+  "pass": [{ "type": "drawShape", "tolerance": 4 }],
+  "stars2": [{ "type": "mustUse", "feature": "list" }],
+  "stars3": [{ "type": "maxLines", "count": 11 }]
+}

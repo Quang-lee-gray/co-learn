@@ -1,0 +1,11 @@
+node_modules/
+# dữ liệu tài khoản / tiến độ của máy chủ chạy tại chỗ (mysql.env, chứng chỉ, bản sao lưu) — không đưa lên GitHub
+data/
+.env
+*.env
+!.env.example
+# bản đóng gói (node build.mjs tạo lại)
+dist/
+backups/
+*.log
+.claude/

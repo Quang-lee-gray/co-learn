@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "TypeError",
+  "message": "can only concatenate str (not \"int\") to str",
+  "line": 2
+ }
+}

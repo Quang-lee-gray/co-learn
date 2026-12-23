@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "SyntaxError",
+  "message": "unterminated string literal (detected at line 1)",
+  "line": 1
+ }
+}

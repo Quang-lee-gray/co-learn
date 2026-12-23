@@ -1,0 +1,44 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-2-6-me-cung",
+  "from": "2-6-me-cung",
+  "level": 12,
+  "order": 4,
+  "tags": [
+    "python",
+    "maze"
+  ],
+  "intro": {
+    "vi": "Mẹo **bám tường trái**: luôn thử rẽ trái trước; còn tường thì rẽ phải cho tới khi phía trước trống, rồi tiến một ô (50 cm). Ô đích màu xanh lá.",
+    "en": "The **left-hand rule**: always try turning left first; while there is a wall, turn right until the way ahead is clear, then move one cell (50 cm). The goal is green."
+  },
+  "hints": [
+    {
+      "vi": "Vòng ngoài: `while robot.color() != \"green\":`.",
+      "en": "Outer loop: `while robot.color() != \"green\":`."
+    },
+    {
+      "vi": "Trong đó: rẽ trái 90; `while robot.distance() < 25:` rẽ phải 90; rồi tiến 50.",
+      "en": "Inside: turn left 90; `while robot.distance() < 25:` turn right 90; then forward 50."
+    },
+    {
+      "vi": "Đặt `robot.set_speed(100)` ở đầu để chạy nhanh hơn.",
+      "en": "Put `robot.set_speed(100)` at the start to go faster."
+    }
+  ],
+  "starter": {
+    "python": "# Thoát mê cung bằng mẹo bám tường trái\n"
+  },
+  "solution": {
+    "python": "robot.set_speed(100)\nwhile robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < 25:\n        robot.turn_right(90)\n    robot.forward(50)\n"
+  },
+  "stars2": [
+    {
+      "type": "maxLines",
+      "count": 7
+    }
+  ]
+}

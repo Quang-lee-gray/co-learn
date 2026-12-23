@@ -1,0 +1,4 @@
+{
+ "out": "Xin chào, An! Chào, Bình! Hi, Chi!\n(2.33, {}) (2.0, {'unit': 'cm'})\n3628800 265252859812191058636308480000000\n[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]\n2\n15 0\n3 1\n49 9 [(2, 'a'), (1, 'b')]\nNone\n1 hai [3] (1, 'hai', [3])\n<hello hello >\n6 13\n['A', 'B'] [3, 2]\n31 ['AB', 'AC', 'BC']\nchanged\n[0, 2, 6, 8]\nlocal global\n[1, 2] [1, 2]\ngreet function True False\n5050\n((1, 2), [('a', 3)]) ((4, 5), [('z', 1)])\n",
+ "error": null
+}

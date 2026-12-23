@@ -1,0 +1,45 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-1-5-vong-lap",
+  "from": "1-5-vong-lap",
+  "level": 11,
+  "order": 4,
+  "tags": [
+    "python",
+    "draw",
+    "loop"
+  ],
+  "intro": {
+    "vi": "Vòng lặp `for i in range(4):` chạy **4 lần** các dòng **thụt vào** bên dưới nó (4 dấu cách, trình soạn tự thụt khi em xuống dòng sau dấu `:`).",
+    "en": "The loop `for i in range(4):` runs the **indented** lines below it **4 times** (4 spaces; the editor indents for you after the `:`)."
+  },
+  "hints": [
+    {
+      "vi": "Cặp lệnh lặp lại là `robot.forward(100)` và `robot.turn_right(90)`.",
+      "en": "The repeated pair is `robot.forward(100)` and `robot.turn_right(90)`."
+    },
+    {
+      "vi": "Đặt hai lệnh đó thụt vào dưới `for i in range(4):`.",
+      "en": "Put those two lines indented under `for i in range(4):`."
+    },
+    {
+      "vi": "robot.pen_down()\nfor i in range(4):\n    robot.forward(100)\n    robot.turn_right(90)",
+      "en": "robot.pen_down()\nfor i in range(4):\n    robot.forward(100)\n    robot.turn_right(90)"
+    }
+  ],
+  "starter": {
+    "python": "robot.pen_down()\nfor i in range(4):\n    # viết các lệnh lặp lại ở đây (thụt vào 4 dấu cách)\n    pass\n"
+  },
+  "solution": {
+    "python": "robot.pen_down()\nfor i in range(4):\n    robot.forward(100)\n    robot.turn_right(90)\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

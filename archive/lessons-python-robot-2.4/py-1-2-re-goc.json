@@ -1,0 +1,43 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-1-2-re-goc",
+  "from": "1-2-re-goc",
+  "level": 11,
+  "order": 2,
+  "tags": [
+    "python"
+  ],
+  "intro": {
+    "vi": "Viết mỗi lệnh trên **một dòng**, robot làm lần lượt từ trên xuống. `robot.turn_right(90)` là **rẽ phải 90 độ** (một góc vuông).",
+    "en": "Write each command on **its own line**; the robot runs them from top to bottom. `robot.turn_right(90)` means **turn right 90 degrees** (a right angle)."
+  },
+  "hints": [
+    {
+      "vi": "Đi thẳng tới góc, rẽ phải, rồi đi tiếp tới ô đích.",
+      "en": "Drive to the corner, turn right, then drive on to the goal."
+    },
+    {
+      "vi": "Hai đoạn thẳng đều dài 120 cm.",
+      "en": "Both straight parts are 120 cm long."
+    },
+    {
+      "vi": "robot.forward(120)\nrobot.turn_right(90)\nrobot.forward(120)",
+      "en": "robot.forward(120)\nrobot.turn_right(90)\nrobot.forward(120)"
+    }
+  ],
+  "starter": {
+    "python": "robot.forward(120)\n"
+  },
+  "solution": {
+    "python": "robot.forward(120)\nrobot.turn_right(90)\nrobot.forward(120)\n"
+  },
+  "stars2": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

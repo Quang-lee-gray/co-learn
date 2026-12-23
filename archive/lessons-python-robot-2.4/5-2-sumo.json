@@ -1,0 +1,28 @@
+{
+  "id": "5-2-sumo",
+  "level": 5,
+  "order": 2,
+  "tags": ["push", "challenge"],
+  "title": { "vi": "Sumo", "en": "Sumo" },
+  "goal": { "vi": "Đẩy cả 5 chiếc lon ra khỏi võ đài trắng — nhưng robot không được bước ra ngoài.", "en": "Push all 5 cans out of the white ring — without the robot leaving it." },
+  "intro": {
+    "vi": "Robot đứng giữa võ đài (bán kính 100 cm). Mỗi chiếc lon ở một hướng khác nhau: quay về hướng của lon bằng `robot.turn_to(hướng)`, lao tới đẩy lon ra ngoài, rồi lùi về giữa. Cẩn thận: đi quá xa thì chính robot sẽ rơi khỏi võ đài!",
+    "en": "The robot stands in the middle of the ring (radius 100 cm). Each can is in a different direction: face it with `robot.turn_to(heading)`, charge to push it out, then back up to the middle. Careful: go too far and the robot falls out of the ring itself!"
+  },
+  "hints": [
+    { "vi": "Các lon nằm ở hướng 0°, 90°, 180°, 270° và 225°.", "en": "The cans are at headings 0°, 90°, 180°, 270° and 225°." },
+    { "vi": "Tiến 95 cm là đủ đẩy lon qua mép võ đài mà robot vẫn ở bên trong. Lùi đúng 95 cm để về giữa.", "en": "95 cm is enough to push a can over the edge while the robot stays inside. Back up 95 cm to return to the middle." },
+    { "vi": "for h in [0, 90, 180, 270, 225]:\n    robot.turn_to(h)\n    robot.forward(95)\n    robot.backward(95)", "en": "for h in [0, 90, 180, 270, 225]:\n    robot.turn_to(h)\n    robot.forward(95)\n    robot.backward(95)" }
+  ],
+  "modes": ["python", "blocks"],
+  "defaultMode": "python",
+  "blocks": "all",
+  "starter": { "python": "robot.set_speed(100)\n# Quay về phía một chiếc lon, đẩy nó ra rồi quay về giữa võ đài\n" },
+  "solution": { "python": "robot.set_speed(100)\nfor h in [0, 90, 180, 270, 225]:\n    robot.turn_to(h)\n    robot.forward(95)\n    robot.backward(95)\n" },
+  "field": "sumo",
+  "end": "goal",
+  "timeLimit": 90,
+  "pass": [{ "type": "objectsOutOfZone", "zone": "ring", "filter": { "kind": "can" } }],
+  "stars2": [{ "type": "stayInZone", "zone": "ring" }],
+  "stars3": [{ "type": "maxTime", "seconds": 20 }]
+}

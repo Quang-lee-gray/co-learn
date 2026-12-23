@@ -1,0 +1,33 @@
+print(7 + 3, 7 - 3, 7 * 3, 7 / 3, 7 // 3, 7 % 3, 7 ** 3)
+print(-7 / 2, -7 // 2, -7 % 2, 7 // -2, 7 % -2, -7 // -2, -7 % -2)
+print(7.5 // 2, 7.5 % 2, -7.5 // 2, -7.5 % 2, 2 ** 0.5, 2 ** -2, (-8) ** 2)
+print(1 / 3, 2 / 3, 10 / 4, 100 / 10, 0.1 * 3, 1.1 + 2.2, 3 * 1.1)
+print(1e15, 1e16, 123456789.123, 1.0, -0.0, 1e-4, 1e-5, 0.000123, 12345678901234567890.0)
+print(2 ** 64, 2 ** 100 // 3, -(2 ** 70), 10 ** 20 + 1, (2 ** 64) % 1000, 3 ** 40)
+print(9007199254740993, 9007199254740992 + 1, 2 ** 53 * 2, -2 ** 63)
+print(5 & 3, 5 | 3, 5 ^ 3, ~5, 1 << 10, 1024 >> 3, -16 >> 2, 1 << 40)
+print(round(0.5), round(1.5), round(2.5), round(-0.5), round(-1.5), round(3.14159, 2), round(2.675, 2), round(1.005, 2))
+print(round(1234.5678, -2), round(1250, -2), round(1350, -2), round(7), round(0.125, 2), round(0.375, 2))
+print(abs(-5), abs(-2.5), abs(True), int(3.9), int(-3.9), int("42"), int(" -17 "), int("ff", 16), int("0b101", 0))
+print(float("3.5"), float("  2e3 "), float("inf"), float("-inf"), str(1.5), str(10), bool(0), bool(0.0), bool(-1))
+print(divmod(17, 5), divmod(-17, 5), divmod(17.5, 5), pow(2, 10), pow(2, 10, 1000), pow(3, -1))
+print(True + True, True * 10, False - 1, 3 == 3.0, 1 == True, 0.1 + 0.2 == 0.3, 2 < 3 < 4, 3 < 2 < 4)
+print(max(3, 7, 2), min([4, 1, 9]), max("abc"), sum([1, 2, 3]), sum([0.1] * 10), sum([1, 2], 10))
+x = 10
+x += 5; x -= 3; x *= 2; x //= 5; x **= 3; x %= 7
+print(x)
+y = 7
+y /= 2
+print(y, type(y).__name__)
+print(hex(255), oct(8), bin(10), hex(-255), chr(65), ord("A"), ord("ạ"), chr(7841))
+print(1_000_000, 0x1F, 0o17, 0b1010, 1.5e3, .5, 5., 1E-3)
+print(3 * "ab", "ab" * 0, [0] * 3, (1, 2) * 2)
+print(10 / 3 * 3, 2 ** 0.5 * 2 ** 0.5, 100 * 1.1, 4.35 * 100, 0.1 + 0.7)
+import math
+print(math.sqrt(2), math.floor(-2.5), math.ceil(-2.5), math.trunc(-2.5), math.factorial(20), math.factorial(25))
+print(math.gcd(12, 18), math.pi * 2, math.sin(math.pi / 2), math.cos(0), math.degrees(math.pi), math.radians(180))
+print(math.hypot(3, 4), math.log(100, 10), math.log2(8), math.log10(1000), math.exp(1), math.isclose(0.1 + 0.2, 0.3))
+print(math.inf > 10 ** 100, -math.inf < -10 ** 100, math.fabs(-3), math.copysign(2, -1), math.atan2(1, 1))
+print(f"{3.14159:.2f} {42:5d} {42:<5}| {42:^7}| {3.5:08.3f} {1234567:,} {0.25:%} {0.25:.1%} {255:x} {255:#X} {5:b}")
+print(f"{1e-7:.3e} {123456.789:e} {0.0001234:g} {123456789:g} {1.5:g} {100:g} {-3.7:+.1f} {3:+d} {12.0:g}")
+print(format(3.14159, ".3f"), format(42, "05d"), format("hi", ">5"), format(1234.5, ",.2f"), format(0.5, ".0f"), format(1.5, ".0f"), format(2.5, ".0f"))

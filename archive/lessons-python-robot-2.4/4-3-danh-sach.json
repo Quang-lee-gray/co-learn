@@ -1,0 +1,35 @@
+{
+  "id": "4-3-danh-sach",
+  "level": 4,
+  "order": 3,
+  "tags": ["python", "list"],
+  "title": { "vi": "Danh sách đường đi", "en": "A list of moves" },
+  "goal": { "vi": "Dùng danh sách các quãng đường để robot đi qua 1, 2, 3 rồi vào ô Đích.", "en": "Use a list of distances to drive through 1, 2, 3 and into the goal." },
+  "intro": {
+    "vi": "**Danh sách** (list) chứa nhiều giá trị trong cặp ngoặc vuông: `buoc = [70, 100]`. Vòng lặp `for d in buoc:` lần lượt lấy từng giá trị ra biến `d`. Robot đi một quãng rồi quay phải 90° — em chỉ cần điền đủ các quãng đường vào danh sách.",
+    "en": "A **list** holds several values in square brackets: `buoc = [70, 100]`. The loop `for d in buoc:` takes each value in turn into `d`. The robot drives that far and turns right 90° — you just need to put all the distances in the list."
+  },
+  "hints": [
+    { "vi": "Đếm ô lưới: từ chỗ xuất phát tới điểm 1 là 70 cm.", "en": "Count grid squares: from the start to point 1 is 70 cm." },
+    { "vi": "Từ 1 sang 2 là 100 cm, từ 2 xuống 3 là 50 cm, từ 3 tới Đích là 70 cm.", "en": "1 → 2 is 100 cm, 2 → 3 is 50 cm, 3 → goal is 70 cm." },
+    { "vi": "buoc = [70, 100, 50, 70]", "en": "buoc = [70, 100, 50, 70]" }
+  ],
+  "modes": ["python"],
+  "starter": { "python": "# Danh sách các quãng đường robot cần đi (cm)\nbuoc = [70]\n\nfor d in buoc:\n    robot.forward(d)\n    robot.turn_right(90)\n" },
+  "solution": { "python": "buoc = [70, 100, 50, 70]\nfor d in buoc:\n    robot.forward(d)\n    robot.turn_right(90)\n" },
+  "field": {
+    "base": "grid",
+    "start": { "x": 40, "y": 30, "heading": 0 },
+    "zones": [
+      { "id": "p1", "shape": "circle", "x": 40, "y": 100, "r": 9, "color": "#F77F00", "label": "1" },
+      { "id": "p2", "shape": "circle", "x": 140, "y": 100, "r": 9, "color": "#F77F00", "label": "2" },
+      { "id": "p3", "shape": "circle", "x": 140, "y": 50, "r": 9, "color": "#F77F00", "label": "3" },
+      { "id": "goal", "shape": "rect", "x": 55, "y": 35, "w": 30, "h": 30, "color": "#2DA44E", "label": { "vi": "Đích", "en": "Goal" } }
+    ]
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [{ "type": "visitZones", "zones": ["p1", "p2", "p3"] }, { "type": "reachZone", "zone": "goal" }],
+  "stars2": [{ "type": "mustUse", "feature": "list" }],
+  "stars3": [{ "type": "maxLines", "count": 4 }]
+}

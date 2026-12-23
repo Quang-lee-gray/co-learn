@@ -1,0 +1,44 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-2-2-cham-roi-lui",
+  "from": "2-2-cham-roi-lui",
+  "level": 12,
+  "order": 2,
+  "tags": [
+    "python",
+    "sensor"
+  ],
+  "intro": {
+    "vi": "`robot.is_bumped()` trả về `True` khi robot đang chạm tường. Chữ `not` đảo ngược: `while not robot.is_bumped():` là **chừng nào còn chưa chạm**.",
+    "en": "`robot.is_bumped()` is `True` while the robot touches a wall. `not` flips it: `while not robot.is_bumped():` means **as long as it has not bumped**."
+  },
+  "hints": [
+    {
+      "vi": "Chạy liên tục, chờ tới khi chạm tường.",
+      "en": "Drive, and wait until the robot bumps the wall."
+    },
+    {
+      "vi": "Chạm rồi thì lùi 25 cm: `robot.backward(25)`.",
+      "en": "After the bump, back up 25 cm: `robot.backward(25)`."
+    },
+    {
+      "vi": "robot.drive(50)\nwhile not robot.is_bumped():\n    pass\nrobot.backward(25)",
+      "en": "robot.drive(50)\nwhile not robot.is_bumped():\n    pass\nrobot.backward(25)"
+    }
+  ],
+  "starter": {
+    "python": "robot.drive(50)\n"
+  },
+  "solution": {
+    "python": "robot.drive(50)\nwhile not robot.is_bumped():\n    pass\nrobot.backward(25)\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

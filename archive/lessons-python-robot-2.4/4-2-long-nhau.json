@@ -1,0 +1,26 @@
+{
+  "id": "4-2-long-nhau",
+  "level": 4,
+  "order": 2,
+  "tags": ["python", "draw", "loop"],
+  "title": { "vi": "Bông hoa vòng lặp lồng nhau", "en": "Nested-loop flower" },
+  "goal": { "vi": "Vẽ bông hoa gồm 8 hình vuông cạnh 50 cm, mỗi hình xoay thêm 45°.", "en": "Draw a flower made of 8 squares (50 cm sides), each one turned 45° more." },
+  "intro": {
+    "vi": "Code vẽ **một** hình vuông đã có sẵn. Muốn vẽ 8 hình, hãy đặt cả vòng lặp đó vào **bên trong** một vòng lặp khác — gọi là **vòng lặp lồng nhau**. Nhớ thụt lề: dòng nào nằm trong vòng lặp nào thì thụt vào thêm 4 dấu cách.",
+    "en": "The code for **one** square is ready. To draw 8, put that whole loop **inside** another loop — a **nested loop**. Mind the indentation: each line inside a loop is indented 4 more spaces."
+  },
+  "hints": [
+    { "vi": "Vòng ngoài: `for i in range(8):` — mọi dòng vẽ hình vuông phải thụt vào bên trong nó.", "en": "Outer loop: `for i in range(8):` — all the square lines must be indented inside it." },
+    { "vi": "Sau khi vẽ xong mỗi hình vuông (vẫn trong vòng ngoài), quay thêm `robot.turn_right(45)`.", "en": "After each square (still inside the outer loop), turn `robot.turn_right(45)`." },
+    { "vi": "for i in range(8):\n    for j in range(4):\n        robot.forward(50)\n        robot.turn_right(90)\n    robot.turn_right(45)", "en": "for i in range(8):\n    for j in range(4):\n        robot.forward(50)\n        robot.turn_right(90)\n    robot.turn_right(45)" }
+  ],
+  "modes": ["python"],
+  "starter": { "python": "robot.pen_down()\n\n# Một hình vuông cạnh 50 cm:\nfor j in range(4):\n    robot.forward(50)\n    robot.turn_right(90)\n\n# Hãy vẽ 8 hình vuông như vậy, mỗi hình xoay thêm 45 độ\n" },
+  "solution": { "python": "robot.pen_down()\nfor i in range(8):\n    for j in range(4):\n        robot.forward(50)\n        robot.turn_right(90)\n    robot.turn_right(45)\n" },
+  "field": { "base": "canvas", "start": { "x": 120, "y": 120, "heading": 0 } },
+  "end": "program",
+  "timeLimit": 120,
+  "pass": [{ "type": "drawShape", "tolerance": 4 }],
+  "stars2": [{ "type": "mustUse", "feature": "nested_loop" }],
+  "stars3": [{ "type": "maxLines", "count": 6 }]
+}

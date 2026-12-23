@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "ValueError",
+  "message": "invalid literal for int() with base 10: 'mười'",
+  "line": 1
+ }
+}

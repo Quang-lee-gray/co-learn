@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "ZeroDivisionError",
+  "message": "division by zero",
+  "line": 2
+ }
+}

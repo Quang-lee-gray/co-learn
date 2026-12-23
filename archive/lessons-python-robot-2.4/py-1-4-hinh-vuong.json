@@ -1,0 +1,44 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-1-4-hinh-vuong",
+  "from": "1-4-hinh-vuong",
+  "level": 11,
+  "order": 3,
+  "tags": [
+    "python",
+    "draw"
+  ],
+  "intro": {
+    "vi": "`robot.pen_down()` đã có sẵn: từ giờ robot đi đến đâu vẽ đến đó. Hình vuông có **4 cạnh bằng nhau** và **4 góc vuông**.",
+    "en": "`robot.pen_down()` is ready: the robot now draws wherever it goes. A square has **4 equal sides** and **4 right angles**."
+  },
+  "hints": [
+    {
+      "vi": "Mỗi cạnh: `robot.forward(100)` rồi `robot.turn_right(90)`.",
+      "en": "Each side: `robot.forward(100)` then `robot.turn_right(90)`."
+    },
+    {
+      "vi": "Viết cặp lệnh đó 4 lần (bài sau sẽ dùng vòng lặp cho gọn).",
+      "en": "Write that pair 4 times (the next lesson uses a loop to make it shorter)."
+    },
+    {
+      "vi": "Sau góc cuối cùng, robot quay lại đúng hướng ban đầu.",
+      "en": "After the last corner the robot faces its starting direction again."
+    }
+  ],
+  "starter": {
+    "python": "robot.pen_down()\n"
+  },
+  "solution": {
+    "python": "robot.pen_down()\nrobot.forward(100)\nrobot.turn_right(90)\nrobot.forward(100)\nrobot.turn_right(90)\nrobot.forward(100)\nrobot.turn_right(90)\nrobot.forward(100)\nrobot.turn_right(90)\n"
+  },
+  "stars2": [
+    {
+      "type": "maxLines",
+      "count": 9
+    }
+  ]
+}

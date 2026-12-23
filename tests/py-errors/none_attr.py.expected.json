@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "AttributeError",
+  "message": "'NoneType' object has no attribute 'append'",
+  "line": 2
+ }
+}

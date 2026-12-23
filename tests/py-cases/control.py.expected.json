@@ -1,0 +1,4 @@
+{
+ "out": "5 vừa\n12 lớn\n0 không\n-3 âm\nlẻ 1\nlẻ 3\nlẻ 5\nlẻ 7\nfor xong 2\ntìm thấy 3\n22\nfinally 2\nfinally 0\nfinally a\nok 5.0 chia 0 kiểu sai: TypeError\nbên trong: invalid literal for int() with base 10: 'abc'\nbên ngoài: ValueError\nlỗi của em ('lỗi của em',) ValueError('lỗi của em')\nIndexError: list index out of range\nKeyError: 'k'\nNameError: name 'undefined_name' is not defined\nthân 0\ndọn 0\ndọn 1\ndọn 2\nxong\nfinally chạy trước khi return\ntừ try\nlớn lambda [0, 1, -2, 3, -4]\nFalse True a 0 rỗng cuối True\nAssert: x không phải 6\n100\na b c \na-b!\n123\n",
+ "error": null
+}

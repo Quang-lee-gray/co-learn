@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Học lập trình: robot ảo bằng khối lệnh, sân khấu hoạt hình – trò chơi, Python">
+  <title>Cố Learn</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="app.css">
+  <script>
+    // áp dụng giao diện sáng/tối ngay khi tải để không bị nháy
+    try {
+      var s = JSON.parse(localStorage.getItem('rn.settings') || '{}');
+      var dark = s.theme ? s.theme === 'dark' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <button id="btnHome" class="brand" type="button" data-i18n-title="nav.homeTip" data-i18n-aria="nav.homeTip">
+        <span class="brand-logo" aria-hidden="true"></span>
+        <span class="brand-name" data-app-name>Cố Learn</span>
+      </button>
+
+      <div class="project ws-only">
+        <input id="projectName" class="project-name only-project" type="text" maxlength="80" spellcheck="false" autocomplete="off"
+               data-i18n-aria="project.nameLabel" data-i18n-title="project.nameLabel">
+        <div id="lessonTitle" class="lesson-title only-guided"></div>
+        <span id="saveStatus" class="save-status" data-state="saved" aria-live="polite"></span>
+      </div>
+
+      <div class="home-spacer home-only"></div>
+
+      <div class="mode-switch ws-only" role="tablist" data-i18n-aria="mode.label">
+        <button id="modeBlocks" class="mode-btn active" role="tab" aria-selected="true" data-icon="puzzle" data-icon-size="18" data-i18n-title="mode.blocksTip"><span data-i18n="mode.blocks"></span></button>
+        <button id="modePython" class="mode-btn" role="tab" aria-selected="false" data-icon="python" data-icon-size="18" data-i18n-title="mode.pythonTip"><span data-i18n="mode.python"></span></button>
+      </div>
+
+      <div class="run-controls ws-only">
+        <button id="btnRun" class="btn btn-run" data-icon="play" data-i18n-title="run.runTip"><span class="btn-label" data-i18n="run.run"></span></button>
+        <button id="btnPause" class="btn btn-pause" disabled data-i18n-title="run.pauseTip"></button>
+        <button id="btnStop" class="btn btn-stop" disabled data-icon="stop" data-i18n-title="run.stopTip"><span class="btn-label" data-i18n="run.stop"></span></button>
+        <button id="btnReset" class="btn btn-reset" data-icon="reset" data-i18n-title="run.resetTip"><span class="btn-label" data-i18n="run.reset"></span></button>
+      </div>
+
+      <div class="top-actions">
+        <div class="menu-wrap ws-only only-project">
+          <button id="btnFile" class="btn btn-ghost" data-icon="folder" aria-haspopup="true" aria-expanded="false" data-i18n-title="menu.fileTip"><span class="btn-label" data-i18n="menu.file"></span></button>
+          <div id="fileMenu" class="menu" role="menu" hidden>
+            <button role="menuitem" data-act="projects" data-icon="folder" data-icon-size="18"><span data-i18n="menu.projects"></span></button>
+            <hr>
+            <button role="menuitem" data-act="new" data-icon="filePlus" data-icon-size="18"><span data-i18n="menu.new"></span></button>
+            <button role="menuitem" data-act="open" data-icon="upload" data-icon-size="18"><span data-i18n="menu.open"></span></button>
+            <button role="menuitem" data-act="export" data-icon="download" data-icon-size="18"><span data-i18n="menu.export"></span></button>
+            <hr>
+            <button role="menuitem" data-act="save" data-icon="save" data-icon-size="18"><span data-i18n="menu.saveNow"></span></button>
+          </div>
+          <input id="fileInput" type="file" accept=".json,application/json" hidden>
+        </div>
+        <span id="netStatus" class="net-status" hidden data-i18n-title="net.offlineTip" role="status"><span data-icon="cloudOff" data-icon-size="18"></span><span class="btn-label" data-i18n="net.offline"></span></span>
+        <div id="topClock" class="top-clock" role="timer" aria-live="off"></div>
+        <button id="btnLang" class="btn btn-icon btn-ghost" data-i18n-title="lang.toggle" data-i18n-aria="lang.toggle"><span class="lang-code">VI</span></button>
+        <button id="btnTheme" class="btn btn-icon btn-ghost" data-i18n-title="theme.toggle" data-i18n-aria="theme.toggle"></button>
+        <button id="btnPresent" class="btn btn-icon btn-ghost teacher-only ws-only" data-icon="fit" aria-pressed="false" data-i18n-title="tv.present" data-i18n-aria="tv.present"></button>
+        <button id="btnTeacher" class="btn btn-ghost teacher-chip teacher-only" data-icon="users" data-icon-size="18" data-i18n-title="tv.title"><span class="btn-label" data-i18n="tv.chip"></span></button>
+        <button id="btnHelp" class="btn btn-icon btn-ghost" data-icon="help" data-i18n-title="help.open" data-i18n-aria="help.open"></button>
+        <button id="btnProfile" class="btn btn-ghost profile-btn" type="button" data-i18n-title="profile.button" data-i18n-aria="profile.button"><span class="profile-avatar"></span><span class="profile-name"></span></button>
+      </div>
+    </header>
+
+    <main id="home" class="home" hidden></main>
+    <main id="teacher" class="teacher-view" hidden></main>
+    <main id="english" class="english" hidden></main>
+    <main id="build" class="build" hidden></main>
+
+    <main id="workspace" class="workspace">
+      <section id="lessonCard" class="lesson-card lesson-col only-lesson" aria-live="polite"></section>
+      <section id="codePane" class="pane code-pane">
+        <section id="authorBar" class="author-bar only-author"></section>
+        <div class="pane-head">
+          <h2 class="pane-title" data-icon="puzzle" data-icon-size="18"><span data-i18n="code.title"></span></h2>
+          <div class="pane-tools">
+            <button id="btnDrive" class="btn btn-toggle btn-sm" aria-pressed="false" data-icon="gamepad" data-icon-size="18" data-i18n-title="drive.btnTip"><span data-i18n="drive.title"></span></button>
+            <button id="btnUndo" class="btn btn-icon btn-ghost btn-sm" data-icon="undo" data-icon-size="18" data-i18n-title="code.undo" data-i18n-aria="code.undo"></button>
+            <button id="btnRedo" class="btn btn-icon btn-ghost btn-sm" data-icon="redo" data-icon-size="18" data-i18n-title="code.redo" data-i18n-aria="code.redo"></button>
+            <button id="btnCleanup" class="btn btn-icon btn-ghost btn-sm only-blocks" data-icon="tidy" data-icon-size="18" data-i18n-title="code.cleanup" data-i18n-aria="code.cleanup"></button>
+            <button id="btnFontDown" class="btn btn-icon btn-ghost btn-sm only-python font-btn" data-i18n-title="code.fontDown" data-i18n-aria="code.fontDown"><span aria-hidden="true">A−</span></button>
+            <button id="btnFontUp" class="btn btn-icon btn-ghost btn-sm only-python font-btn" data-i18n-title="code.fontUp" data-i18n-aria="code.fontUp"><span aria-hidden="true">A+</span></button>
+            <span id="blockLookSlot" class="block-look-slot only-blocks"></span>
+            <span id="codeLangSlot" class="code-lang-slot"></span>
+            <span class="sep"></span>
+            <button id="btnExportIQ" class="btn btn-sm only-blocks" data-icon="robot" data-icon-size="18" data-i18n-title="iq.btnTip"><span data-i18n="iq.btn"></span></button>
+            <button id="btnShowPython" class="btn btn-toggle btn-sm only-blocks" aria-pressed="false" data-icon="code" data-icon-size="18" data-i18n-title="code.showPythonTip"><span data-i18n="code.showPython"></span></button>
+            <button id="btnFromBlocks" class="btn btn-toggle btn-sm only-python" data-icon="puzzle" data-icon-size="18" data-i18n-title="code.fromBlocksTip"><span data-i18n="code.fromBlocks"></span></button>
+          </div>
+        </div>
+        <section id="drivePanel" class="drive-panel" hidden></section>
+        <div id="pyWrap" class="py-wrap only-python">
+          <div id="pyEditor" class="py-editor"></div>
+          <button id="pyStatus" class="py-status" type="button" data-state="ok"></button>
+        </div>
+        <div id="codeBody" class="code-body only-blocks">
+          <div class="blockly-wrap"><div id="blocklyDiv"></div></div>
+          <div id="splitPreview" class="splitter splitter-preview" role="separator" tabindex="0" aria-orientation="vertical"></div>
+          <div class="preview">
+            <div class="preview-head">
+              <span data-icon="python" data-icon-size="16"><span data-i18n="code.pythonTitle"></span></span>
+              <span class="preview-actions">
+                <button id="btnCopyCode" class="btn btn-ghost btn-sm" data-icon="copy" data-icon-size="16" data-i18n-title="code.copy"><span class="btn-label" data-i18n="code.copy"></span></button>
+                <button id="btnToPython" class="btn btn-primary btn-sm" data-icon="python" data-icon-size="16" data-i18n-title="code.toPythonTip"><span data-i18n="code.toPython"></span></button>
+              </span>
+            </div>
+            <div id="pyPreview" class="code-view" tabindex="0"></div>
+            <div id="pySync" class="py-sync"></div>
+            <div id="pySyncStatus" class="py-sync-status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="splitMain" class="splitter splitter-main" role="separator" tabindex="0" aria-orientation="vertical"></div>
+
+      <section id="stagePane" class="pane stage-pane">
+        <div class="pane-head stage-head">
+          <label class="field-pick only-project" data-icon="grid" data-icon-size="16">
+            <span class="sr-only" data-i18n="stage.field"></span>
+            <select id="fieldSelect"></select>
+          </label>
+          <div id="lessonField" class="chip lesson-field only-guided" data-icon="flag" data-icon-size="16"><span></span></div>
+          <div id="timer" class="chip timer" data-icon="clock" data-icon-size="16" data-i18n-title="stage.timer"><span>00:00,0</span></div>
+          <button id="btnNewMaze" class="btn btn-sm btn-toggle" data-icon="shuffle" data-icon-size="17" data-i18n-title="stage.newMazeTip" hidden><span class="btn-label" data-i18n="stage.newMaze"></span></button>
+          <div class="spacer"></div>
+          <div id="speedGroup" class="seg" role="group" data-i18n-aria="stage.speed" data-i18n-title="stage.speed">
+            <button data-speed="0.5" data-i18n="stage.x05"></button>
+            <button data-speed="1">1×</button>
+            <button data-speed="2">2×</button>
+            <button data-speed="4">4×</button>
+          </div>
+          <div class="tool-group">
+            <button id="btnGrid" class="btn btn-icon btn-toggle btn-sm" aria-pressed="true" data-icon="grid" data-icon-size="18" data-i18n-title="stage.grid" data-i18n-aria="stage.grid"></button>
+            <button id="btnSound" class="btn btn-icon btn-ghost btn-sm" data-i18n-title="stage.sound" data-i18n-aria="stage.sound"></button>
+          </div>
+        </div>
+        <div class="stage-body">
+          <canvas id="stage" tabindex="0" data-i18n-aria="stage.canvasLabel"></canvas>
+          <div id="statusChip" class="status-chip" data-state="idle" aria-live="polite"><i></i><span></span></div>
+          <div class="stage-float" role="group" data-i18n-aria="stage.viewTools">
+            <button id="btn3d" class="float-btn float-3d" aria-pressed="false" data-i18n-title="view3d.toggle" data-i18n-aria="view3d.toggle"><span>3D</span></button>
+            <button id="btnZoomIn" class="float-btn" data-icon="zoomIn" data-icon-size="19" data-i18n-title="stage.zoomIn" data-i18n-aria="stage.zoomIn"></button>
+            <button id="btnZoomOut" class="float-btn" data-icon="zoomOut" data-icon-size="19" data-i18n-title="stage.zoomOut" data-i18n-aria="stage.zoomOut"></button>
+            <button id="btnFit" class="float-btn" data-icon="fit" data-icon-size="19" data-i18n-title="stage.fit" data-i18n-aria="stage.fit"></button>
+            <button id="btnFollow" class="float-btn" aria-pressed="false" data-icon="follow" data-icon-size="19" data-i18n-title="stage.follow" data-i18n-aria="stage.follow"></button>
+            <button id="btnTrap" class="float-btn" aria-pressed="false" aria-expanded="false" aria-controls="trapMenu" data-icon="alert" data-icon-size="19" data-i18n-title="trap.menu" data-i18n-aria="trap.menu"></button>
+            <button id="btnGhost" class="float-btn" aria-pressed="false" aria-expanded="false" aria-controls="ghostMenu" data-icon="ghost" data-icon-size="19" data-i18n-title="ghost.menu" data-i18n-aria="ghost.menu"></button>
+          </div>
+          <div id="trapMenu" class="ghost-menu trap-menu" role="group" data-i18n-aria="trap.menu" hidden>
+            <div class="ghost-menu-title" data-i18n="trap.menu"></div>
+            <p class="ghost-note trap-intro" data-i18n="trap.intro"></p>
+            <label class="ghost-opt trap-opt"><input type="checkbox" data-trap="noise"><span><b data-i18n="trap.noise"></b><small data-i18n="trap.noiseTip"></small></span></label>
+            <label class="ghost-opt trap-opt"><input type="checkbox" data-trap="slip"><span><b data-i18n="trap.slip"></b><small data-i18n="trap.slipTip"></small></span></label>
+            <label class="ghost-opt trap-opt"><input type="checkbox" data-trap="battery"><span><b data-i18n="trap.battery"></b><small data-i18n="trap.batteryTip"></small></span></label>
+            <label class="ghost-opt trap-opt"><input type="checkbox" data-trap="drop"><span><b data-i18n="trap.drop"></b><small data-i18n="trap.dropTip"></small></span></label>
+            <div class="trap-level" role="radiogroup" data-i18n-aria="trap.level">
+              <span data-i18n="trap.level"></span>
+              <button type="button" role="radio" data-level="0.4" data-i18n="trap.lv1"></button>
+              <button type="button" role="radio" data-level="0.7" data-i18n="trap.lv2"></button>
+              <button type="button" role="radio" data-level="1" data-i18n="trap.lv3"></button>
+            </div>
+          </div>
+          <div id="trapChip" class="trap-chip" hidden></div>
+          <div id="ghostMenu" class="ghost-menu" role="group" data-i18n-aria="ghost.menu" hidden>
+            <div class="ghost-menu-title" data-i18n="ghost.menu"></div>
+            <label class="ghost-opt"><input type="checkbox" data-ghost="prev"><i class="ghost-sw sw-prev"></i><span data-i18n="ghost.prev"></span></label>
+            <label class="ghost-opt" data-ghost-lesson><input type="checkbox" data-ghost="correct"><i class="ghost-sw sw-correct"></i><span data-i18n="ghost.correct"></span></label>
+            <label class="ghost-opt"><input type="checkbox" data-ghost="last"><i class="ghost-sw sw-last"></i><span data-i18n="ghost.last"></span></label>
+            <label class="ghost-opt" data-ghost-lesson><input type="checkbox" data-ghost="best"><i class="ghost-sw sw-best"></i><span data-i18n="ghost.best"></span></label>
+            <label class="ghost-opt" data-ghost-lesson data-ghost-online><input type="checkbox" data-ghost="class"><i class="ghost-sw sw-class"></i><span data-i18n="ghost.class"></span></label>
+            <p id="ghostNote" class="ghost-note"></p>
+          </div>
+          <div id="stageCoords" class="stage-coords" hidden></div>
+          <div id="cam3d" class="cam3d" role="group" data-i18n-aria="view3d.cameras" hidden>
+            <button data-cam="orbit" data-icon="rotateCw" data-icon-size="16" data-i18n-title="view3d.cam.orbitTip"><span data-i18n="view3d.cam.orbit"></span></button>
+            <button data-cam="top" data-icon="viewTop" data-icon-size="16" data-i18n-title="view3d.cam.topTip"><span data-i18n="view3d.cam.top"></span></button>
+            <button data-cam="chase" data-icon="robot" data-icon-size="16" data-i18n-title="view3d.cam.chaseTip"><span data-i18n="view3d.cam.chase"></span></button>
+            <button data-cam="eye" data-icon="eye" data-icon-size="16" data-i18n-title="view3d.cam.eyeTip"><span data-i18n="view3d.cam.eye"></span></button>
+            <button data-cam="close" data-icon="search" data-icon-size="16" data-i18n-title="view3d.cam.closeTip"><span data-i18n="view3d.cam.close"></span></button>
+          </div>
+        </div>
+        <div id="splitStage" class="splitter splitter-stage" role="separator" tabindex="0" aria-orientation="horizontal"></div>
+        <div class="bottom">
+          <div class="panel console-panel">
+            <div class="panel-head">
+              <span data-icon="terminal" data-icon-size="16"><span data-i18n="console.title"></span></span>
+              <button id="btnClearConsole" class="btn btn-icon btn-ghost btn-xs" data-icon="trash" data-icon-size="16" data-i18n-title="console.clear" data-i18n-aria="console.clear"></button>
+            </div>
+            <div id="consoleList" class="console-list" role="log" aria-live="polite"></div>
+          </div>
+          <div class="panel sensor-panel">
+            <div class="panel-head"><span data-icon="gauge" data-icon-size="16"><span data-i18n="sensors.title"></span></span></div>
+            <div id="sensorList" class="sensor-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main id="studio" class="studio" hidden></main>
+
+    <main id="pylab" class="pylab" hidden></main>
+    <section id="pageComments" class="page-comments" hidden></section>
+  </div>
+  <div id="bootError" class="boot-error" hidden></div>
+  <noscript><div class="boot-error">Ứng dụng cần bật JavaScript để chạy.</div></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

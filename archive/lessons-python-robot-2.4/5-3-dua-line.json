@@ -1,0 +1,36 @@
+{
+  "id": "5-3-dua-line",
+  "level": 5,
+  "order": 3,
+  "tags": ["line", "race", "challenge"],
+  "title": { "vi": "Đua tốc độ trên đường line", "en": "Line-following race" },
+  "goal": { "vi": "Chạy hết một vòng đường line thật nhanh: dưới 35 giây để được 3 sao.", "en": "Follow the line round one full lap as fast as you can: under 35 s for 3 stars." },
+  "intro": {
+    "vi": "Đường đua giống bài Dò line, nhưng giờ là cuộc đua với đồng hồ! Thử tăng tốc độ, bước tiến dài hơn, góc quay lớn hơn… nhưng đừng để robot văng khỏi đường. Thử nghiệm và so sánh thời gian ở đồng hồ phía trên sân.",
+    "en": "The track is the same as in Line following, but now you race the clock! Try a higher speed, longer steps, bigger turns… but do not lose the line. Experiment and compare the times on the clock above the field."
+  },
+  "hints": [
+    { "vi": "`robot.set_speed(100)` là nhanh nhất.", "en": "`robot.set_speed(100)` is the fastest." },
+    { "vi": "Bước tiến dài hơn (ví dụ 2,5 cm) thì nhanh hơn, nhưng góc quay cũng phải lớn hơn (khoảng 8°) để kịp ôm cua.", "en": "Longer steps (say 2.5 cm) are faster, but the turns must be bigger too (about 8°) to make the bends." },
+    { "vi": "robot.set_speed(100)\nwhile True:\n    if robot.brightness() < 50:\n        robot.turn_left(8)\n    else:\n        robot.turn_right(8)\n    robot.forward(2.5)", "en": "robot.set_speed(100)\nwhile True:\n    if robot.brightness() < 50:\n        robot.turn_left(8)\n    else:\n        robot.turn_right(8)\n    robot.forward(2.5)" }
+  ],
+  "modes": ["python", "blocks"],
+  "defaultMode": "python",
+  "blocks": "all",
+  "starter": { "python": "robot.set_speed(70)\n# Bám mép trái của đường đen — thử chạy thật nhanh!\n" },
+  "solution": { "python": "robot.set_speed(100)\nwhile True:\n    if robot.brightness() < 50:\n        robot.turn_left(8)\n    else:\n        robot.turn_right(8)\n    robot.forward(2.5)\n" },
+  "field": {
+    "base": "line",
+    "zones": [
+      { "id": "cp1", "shape": "rect", "x": 245, "y": 90, "w": 55, "h": 40, "hidden": true },
+      { "id": "cp2", "shape": "rect", "x": 140, "y": 160, "w": 40, "h": 60, "hidden": true },
+      { "id": "cp3", "shape": "rect", "x": 0, "y": 90, "w": 60, "h": 40, "hidden": true },
+      { "id": "finish", "shape": "rect", "x": 55, "y": 15, "w": 40, "h": 50, "color": "#2DA44E", "outline": true, "label": { "vi": "Đích", "en": "Finish" } }
+    ]
+  },
+  "end": "goal",
+  "timeLimit": 90,
+  "pass": [{ "type": "visitZones", "zones": ["cp1", "cp2", "cp3", "finish"] }],
+  "stars2": [{ "type": "maxTime", "seconds": 50 }],
+  "stars3": [{ "type": "maxTime", "seconds": 35 }]
+}

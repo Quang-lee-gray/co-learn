@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "UnboundLocalError",
+  "message": "cannot access local variable 'dem' where it is not associated with a value",
+  "line": 3
+ }
+}

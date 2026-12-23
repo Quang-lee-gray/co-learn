@@ -1,0 +1,7 @@
+# kịch bản chạy trên Linux / trong Docker phải giữ xuống dòng kiểu LF
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+*.cmd text eol=crlf

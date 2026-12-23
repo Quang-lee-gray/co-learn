@@ -1,0 +1,43 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-1-1-tien-len",
+  "from": "1-1-tien-len",
+  "level": 11,
+  "order": 1,
+  "tags": [
+    "python"
+  ],
+  "intro": {
+    "vi": "Trong Python, mỗi lệnh cho robot là một dòng chữ. `robot.forward(130)` nghĩa là **tiến 130 cm**: tên lệnh, rồi con số nằm trong ngoặc tròn.",
+    "en": "In Python each robot command is a line of text. `robot.forward(130)` means **move forward 130 cm**: the command name, then the number inside round brackets."
+  },
+  "hints": [
+    {
+      "vi": "Lệnh đi thẳng là `robot.forward(...)`. Gõ `robot.` rồi chọn trong danh sách gợi ý.",
+      "en": "The drive-straight command is `robot.forward(...)`. Type `robot.` and pick from the suggestion list."
+    },
+    {
+      "vi": "Ô đích cách robot 130 cm về phía trước.",
+      "en": "The goal is 130 cm in front of the robot."
+    },
+    {
+      "vi": "robot.forward(130)",
+      "en": "robot.forward(130)"
+    }
+  ],
+  "starter": {
+    "python": "# Gõ lệnh cho robot ở dòng dưới\n"
+  },
+  "solution": {
+    "python": "robot.forward(130)\n"
+  },
+  "stars2": [
+    {
+      "type": "maxLines",
+      "count": 2
+    }
+  ]
+}

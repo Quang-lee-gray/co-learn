@@ -1,0 +1,45 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-1-7-luc-giac",
+  "from": "1-7-luc-giac",
+  "level": 11,
+  "order": 5,
+  "tags": [
+    "python",
+    "draw",
+    "loop"
+  ],
+  "intro": {
+    "vi": "Hình lục giác đều có **6 cạnh**. Sau 6 lần rẽ, robot quay đủ một vòng 360°, nên mỗi lần rẽ 360 : 6 = **60 độ**.",
+    "en": "A regular hexagon has **6 sides**. After 6 turns the robot has turned a full 360°, so each turn is 360 ÷ 6 = **60 degrees**."
+  },
+  "hints": [
+    {
+      "vi": "Dùng `for i in range(6):`.",
+      "en": "Use `for i in range(6):`."
+    },
+    {
+      "vi": "Trong vòng lặp: tiến 60 cm, rẽ phải 60 độ.",
+      "en": "Inside the loop: forward 60 cm, turn right 60 degrees."
+    },
+    {
+      "vi": "robot.pen_down()\nfor i in range(6):\n    robot.forward(60)\n    robot.turn_right(60)",
+      "en": "robot.pen_down()\nfor i in range(6):\n    robot.forward(60)\n    robot.turn_right(60)"
+    }
+  ],
+  "starter": {
+    "python": "robot.pen_down()\n"
+  },
+  "solution": {
+    "python": "robot.pen_down()\nfor i in range(6):\n    robot.forward(60)\n    robot.turn_right(60)\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

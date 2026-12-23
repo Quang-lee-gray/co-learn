@@ -1,0 +1,27 @@
+s = "Xin chào các em"
+print(s.upper(), s.lower(), s.title(), s.capitalize(), s.swapcase())
+print(len(s), s[0], s[-1], s[4:8], s[:3], s[-2:], s[::2], s[::-1], s[100:], s[2:100])
+print(s.split(), s.split("c"), "a,b,,c".split(","), "  x  y  ".split(), "a b c".split(" ", 1), "1-2-3".rsplit("-", 1))
+print(s.replace("em", "bạn"), s.find("chào"), s.find("zz"), s.index("các"), s.count("c"), "aaaa".count("aa"))
+print(s.startswith("Xin"), s.endswith("em"), "abc".startswith(("x", "a")), "  hi  ".strip(), "xxhixx".strip("x"), "  hi".lstrip(), "hi  ".rstrip() + "|")
+print("-".join(["a", "b", "c"]), "".join(list("xyz")), ", ".join(str(i) for i in range(4)))
+print("123".isdigit(), "12a".isdigit(), "abc".isalpha(), "chào".isalpha(), "ab1".isalnum(), "   ".isspace(), "ABC".isupper(), "abc".islower())
+print("hi".center(6, "*"), "hi".ljust(5, "-"), "hi".rjust(5), "42".zfill(5), "-42".zfill(5), "a=b=c".partition("="), "a=b=c".rpartition("="))
+print(repr("it's"), repr('say "hi"'), repr("both ' and \""), repr("tab\there"), repr("new\nline"), repr("back\\slash"))
+print("a\tb", "c\\d", 'e\'f', "g\"h", "A", "\x41", "line1\nline2")
+print(r"raw\n", """triple
+quoted""", 'single' "concat" "enated")
+name, age = "An", 10
+print(f"{name} năm nay {age} tuổi", f"{age * 2}", f"{name!r}", f"{{braces}}", f"{age:>4}|", f"{'nested'}", f"{name}{age}")
+print("{} và {}".format("A", "B"), "{1} {0}".format("x", "y"), "{n} = {v:.1f}".format(n="pi", v=3.14159), "{:>6}|{:<6}|{:^6}|".format(1, 2, 3))
+print("%s có %d viên kẹo" % ("Bình", 5), "%5.2f|%-5d|%05d" % (3.14159, 42, 7), "%x %o %e" % (255, 8, 12345.678), "%%" % ())
+print("abc" < "abd", "Z" < "a", "apple" > "app", "a" * 3 == "aaa", "ab" in "cabd", "x" not in "abc")
+print(str(123) + "4", int("12") + 3, list("hi"), sorted("banana"), "banana".removeprefix("ba"), "file.py".removesuffix(".py"))
+words = "con mèo đen đang ngủ".split()
+print(len(words), max(words, key=len), sorted(words), [w.upper() for w in words if len(w) > 3])
+t = "  Python  "
+print("[" + t.strip() + "]", t.strip().lower().replace("p", "J"))
+print("Hello"[1:-1], "abcdef"[1:5:2], "abcdef"[-1:-4:-1], "abc"[5:1], "x".join("abc"))
+print(ord("a"), chr(ord("a") + 1), "".join(chr(c) for c in range(97, 102)))
+print("one\ntwo\nthree".splitlines(), "a1b2c3".replace("1", "").replace("2", ""), "Mississippi".replace("ss", "SS", 1))
+print(f"{'left':<10}|{'right':>10}|{'mid':^10}|", f"{3.0}", f"{1/3:.4}", f"{10**10:,}", f"{-5:05d}", f"{7:03}")

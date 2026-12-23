@@ -1,0 +1,29 @@
+{
+  "id": "5-4-me-cung-kho",
+  "level": 5,
+  "order": 4,
+  "tags": ["maze", "race", "challenge"],
+  "title": { "vi": "Mê cung siêu khó", "en": "Super-hard maze" },
+  "goal": { "vi": "Thoát khỏi mê cung 8 × 8 (mỗi ô 34 cm) trên cả 3 sân thử, càng nhanh càng tốt.", "en": "Escape the 8 × 8 maze (34 cm squares) on all 3 test fields, as fast as possible." },
+  "intro": {
+    "vi": "Ô nhỏ hơn, đường dài hơn. Chương trình bám tường của em có chạy được trên mọi mê cung không? Hãy chỉnh lại kích thước ô và tìm cách cho robot đi nhanh nhất có thể mà không va tường.",
+    "en": "Smaller squares, longer paths. Does your wall-following program work in every maze? Adjust the square size and find the fastest way through without bumping the walls."
+  },
+  "hints": [
+    { "vi": "Mỗi ô rộng 34 cm: nhớ đổi kích thước ô trong chương trình.", "en": "Each square is 34 cm: remember to change the square size in your program." },
+    { "vi": "Dùng tốc độ 100% cho cả đi thẳng và quay.", "en": "Use 100% speed for driving and turning." },
+    { "vi": "CELL = 34\nrobot.set_speed(100)\nwhile robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < CELL / 2:\n        robot.turn_right(90)\n    robot.forward(CELL)", "en": "CELL = 34\nrobot.set_speed(100)\nwhile robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < CELL / 2:\n        robot.turn_right(90)\n    robot.forward(CELL)" }
+  ],
+  "modes": ["python", "blocks"],
+  "defaultMode": "python",
+  "blocks": "all",
+  "starter": { "python": "CELL = 34   # mỗi ô rộng 34 cm\n" },
+  "solution": { "python": "CELL = 34\nrobot.set_speed(100)\nwhile robot.color() != \"green\":\n    robot.turn_left(90)\n    while robot.distance() < CELL / 2:\n        robot.turn_right(90)\n    robot.forward(CELL)\n" },
+  "field": "maze-hard",
+  "variants": [{ "generator": { "seed": 5 } }, { "generator": { "seed": 13 } }],
+  "end": "goal",
+  "timeLimit": 240,
+  "pass": [{ "type": "reachZone", "zone": "goal" }, { "type": "noCollision" }],
+  "stars2": [{ "type": "maxTime", "seconds": 200 }],
+  "stars3": [{ "type": "maxTime", "seconds": 150 }]
+}

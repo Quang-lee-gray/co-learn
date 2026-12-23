@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "RecursionError",
+  "message": "maximum recursion depth exceeded",
+  "line": 2
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "SyntaxError",
+  "message": "invalid syntax. Perhaps you forgot a comma?",
+  "line": 1
+ }
+}

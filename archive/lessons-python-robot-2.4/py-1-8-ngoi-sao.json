@@ -1,0 +1,45 @@
+{
+  "modes": [
+    "python"
+  ],
+  "defaultMode": "python",
+  "id": "py-1-8-ngoi-sao",
+  "from": "1-8-ngoi-sao",
+  "level": 11,
+  "order": 6,
+  "tags": [
+    "python",
+    "draw",
+    "loop"
+  ],
+  "intro": {
+    "vi": "Ngôi sao 5 cánh: mỗi lần rẽ **144 độ**. Màu bút đặt bằng `robot.pen_color(\"orange\")` — tên màu viết trong dấu nháy.",
+    "en": "A 5-pointed star turns **144 degrees** each time. Set the pen colour with `robot.pen_color(\"orange\")` — colour names go in quotes."
+  },
+  "hints": [
+    {
+      "vi": "Đặt màu cam và hạ bút trước vòng lặp.",
+      "en": "Set the colour to orange and put the pen down before the loop."
+    },
+    {
+      "vi": "Vòng lặp 5 lần: tiến 140 cm, rẽ phải 144 độ.",
+      "en": "Loop 5 times: forward 140 cm, turn right 144 degrees."
+    },
+    {
+      "vi": "robot.pen_color(\"orange\")\nrobot.pen_down()\nfor i in range(5):\n    robot.forward(140)\n    robot.turn_right(144)",
+      "en": "robot.pen_color(\"orange\")\nrobot.pen_down()\nfor i in range(5):\n    robot.forward(140)\n    robot.turn_right(144)"
+    }
+  ],
+  "starter": {
+    "python": "# Vẽ ngôi sao màu cam\n"
+  },
+  "solution": {
+    "python": "robot.pen_color(\"orange\")\nrobot.pen_down()\nfor i in range(5):\n    robot.forward(140)\n    robot.turn_right(144)\n"
+  },
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

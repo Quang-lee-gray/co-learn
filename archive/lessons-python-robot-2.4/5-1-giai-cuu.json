@@ -1,0 +1,28 @@
+{
+  "id": "5-1-giai-cuu",
+  "level": 5,
+  "order": 1,
+  "tags": ["rescue", "gripper", "challenge"],
+  "title": { "vi": "Giải cứu", "en": "Rescue mission" },
+  "goal": { "vi": "Đưa cả 4 người về Căn cứ màu vàng, tránh các bức tường nâu.", "en": "Bring all 4 people back to the yellow base, avoiding the brown walls." },
+  "intro": {
+    "vi": "Thử thách lớn! Hàm `di_toi(x, y)` trong code khởi đầu giúp robot quay về phía một điểm rồi đi tới đó. Với mỗi người: đi tới cạnh người đó (có thể phải đi vòng qua tường), **hạ tay → kẹp → nâng**, mang về Căn cứ rồi **nhả**. Có thể viết bằng Python hoặc khối lệnh.",
+    "en": "A big challenge! The `di_toi(x, y)` function in the starter code turns the robot towards a point and drives there. For each person: go next to them (you may need to go around walls), **lower → grab → raise**, carry them back to base and **release**. Python or blocks — your choice."
+  },
+  "hints": [
+    { "vi": "Người ở (230, 90) dễ nhất: đi thẳng tới được, không vướng tường.", "en": "The person at (230, 90) is easiest: you can drive straight there." },
+    { "vi": "`di_toi(x, y, 15.5)` dừng cách điểm 15,5 cm — đúng tầm tay gắp. Sau khi kẹp, đi ngược lại các điểm vòng tránh để về căn cứ.", "en": "`di_toi(x, y, 15.5)` stops 15.5 cm short of the point — exactly gripper reach. After grabbing, go back through the same detour points." },
+    { "vi": "Viết một hàm `cuu(duong, x, y)` làm trọn việc cho một người, rồi gọi 4 lần với 4 đường đi khác nhau.", "en": "Write a function `cuu(route, x, y)` that rescues one person, then call it 4 times with 4 routes." }
+  ],
+  "modes": ["python", "blocks"],
+  "defaultMode": "python",
+  "blocks": "all",
+  "starter": { "python": "import math\n\ndef di_toi(x, y, bot=0):\n    # quay về phía điểm (x, y) rồi đi tới, dừng cách điểm 'bot' cm\n    dx = x - robot.x()\n    dy = y - robot.y()\n    robot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\n    robot.forward(math.hypot(dx, dy) - bot)\n\nrobot.set_speed(100)\n# Người cần giải cứu: (230, 90), (165, 150), (90, 220), (220, 235)\n# Căn cứ màu vàng ở góc dưới bên trái (0..70, 0..70).\n" },
+  "solution": { "python": "import math\n\ndef di_toi(x, y, bot=0):\n    dx = x - robot.x()\n    dy = y - robot.y()\n    robot.turn_to(math.degrees(math.atan2(dx, dy)) % 360)\n    robot.forward(math.hypot(dx, dy) - bot)\n\ndef cuu(duong, px, py, tha):\n    for x, y in duong:\n        di_toi(x, y)\n    di_toi(px, py, 15.5)\n    robot.arm_down()\n    robot.grab()\n    robot.arm_up()\n    for x, y in reversed(duong):\n        di_toi(x, y)\n    di_toi(tha[0] + 11, tha[1] + 11)\n    robot.turn_to(225)\n    robot.arm_down()\n    robot.release()\n    robot.arm_up()\n    robot.backward(25)\n\nrobot.set_speed(100)\ncuu([], 230, 90, (30, 30))\ncuu([(80, 60), (150, 60)], 165, 150, (50, 30))\ncuu([(70, 70)], 90, 220, (30, 50))\ncuu([(70, 70), (55, 160), (150, 245)], 220, 235, (52, 52))\n" },
+  "field": "rescue",
+  "end": "goal",
+  "timeLimit": 240,
+  "pass": [{ "type": "objectsInZone", "zone": "base", "filter": { "kind": "person" } }],
+  "stars2": [{ "type": "noCollision" }],
+  "stars3": [{ "type": "maxTime", "seconds": 120 }]
+}

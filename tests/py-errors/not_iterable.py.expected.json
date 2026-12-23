@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "TypeError",
+  "message": "'int' object is not iterable",
+  "line": 1
+ }
+}

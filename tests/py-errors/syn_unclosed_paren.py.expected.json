@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "SyntaxError",
+  "message": "'(' was never closed",
+  "line": 1
+ }
+}

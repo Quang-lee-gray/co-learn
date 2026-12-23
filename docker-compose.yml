@@ -1,0 +1,121 @@
+# RoboNhí trên VPS Linux. Cài / cập nhật bằng một lệnh từ máy có mã nguồn: bash deploy/upload-to-vps.sh root@IP_VPS
+# (hoặc ngay trên VPS: sudo bash deploy/vps/setup.sh) — xem DEPLOY.md.
+#
+# Dữ liệu bền vững (không mất khi khởi động lại / build lại / triển khai lại):
+#   mysqldata     MySQL — toàn bộ tài khoản, tiến độ, dự án, ảnh / âm thanh tải lên, bài giáo viên soạn
+#                 (volume "dbdata" của bản PostgreSQL cũ không bị đụng tới — xem DEPLOY.md, mục chuyển VPS sang MySQL)
+#   appdata       /data của ứng dụng (thư mục phụ)
+#   caddy_data    chứng chỉ https của tên miền
+#   BACKUP_DIR    bản sao lưu mysqldump hằng ngày (.sql.gz), nằm trên ổ của VPS (mặc định /var/backups/robonhi)
+# Chỉ "docker compose down -v" mới xóa các volume — đừng dùng "-v" trên máy chủ thật.
+#
+# MySQL 8.0 của Ubuntu 24.04, ảnh tự dựng ở deploy/vps/mysql (ảnh mysql:8.x chính thức cần CPU x86-64-v2 — nhiều VPS
+# giá rẻ không có). Tài khoản root đặt mật khẩu ngẫu nhiên — ứng dụng và sao lưu dùng tài khoản robonhi.
+name: laptrinhvui
+
+# nhật ký của mỗi container giới hạn 3 x 10 MB, để ổ của VPS không đầy dần theo thời gian
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    build: ./deploy/vps/mysql
+    image: robonhi-mysql:8.0
+    restart: unless-stopped
+    logging: *logging
+    # performance_schema + X Protocol tắt: tiết kiệm vài trăm MB RAM trên VPS nhỏ (ứng dụng không dùng)
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_as_ci", "--max-allowed-packet=64M",
+              "--skip-name-resolve", "--performance-schema=OFF", "--mysqlx=OFF"]
+    environment:
+      MYSQL_DATABASE: robonhi
+      MYSQL_USER: robonhi
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Hãy đặt DB_PASSWORD trong file .env}
+    volumes:
+      # dữ liệu MySQL ở /var/lib/mysql — nằm trên volume có tên (deploy.sh kiểm tra trước khi chạy ứng dụng)
+      - mysqldata:/var/lib/mysql
+    healthcheck:
+      # $$ = biến của container (không phải biến trong .env)
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u robonhi -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  app:
+    build: .
+    image: robonhi:latest
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    stop_grace_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mysql://robonhi:${DB_PASSWORD}@db:3306/robonhi
+      DATA_DIR: /data
+      HTTPS_PORT: "0"
+      TRUST_PROXY: "1"
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Quản trị viên}
+      ADMIN_RESET_PASSWORD: ${ADMIN_RESET_PASSWORD:-}
+      SETUP_CODE: ${SETUP_CODE:-}
+    volumes:
+      - appdata:/data
+    expose:
+      - "8080"
+    ports:
+      # chỉ mở cho chính VPS (để kiểm tra); người dùng vào qua Caddy (cổng 80 / 443)
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      - app
+    environment:
+      # tên miền (vd hoc.trungtam.vn) -> Caddy tự lấy chứng chỉ https; chưa có tên miền -> ":80" (chỉ http)
+      SITE_ADDRESS: ${DOMAIN:-:80}
+      # địa chỉ IP của VPS: luôn vào được qua http (dự phòng khi chứng chỉ https đang chờ cấp)
+      PUBLIC_IP: ${PUBLIC_IP:-noip.invalid}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  backup:
+    # cùng ảnh với db (mysqldump cùng phiên bản máy chủ)
+    build: ./deploy/vps/mysql
+    image: robonhi-mysql:8.0
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: robonhi
+      MYSQL_DATABASE: robonhi
+      MYSQL_PWD: ${DB_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+    volumes:
+      - ./deploy/vps/backup.sh:/usr/local/bin/robonhi-backup.sh:ro
+      - ${BACKUP_DIR:-/var/backups/robonhi}:/backups
+    entrypoint: ["sh", "/usr/local/bin/robonhi-backup.sh"]
+
+volumes:
+  mysqldata:
+  appdata:
+  caddy_data:
+  caddy_config:

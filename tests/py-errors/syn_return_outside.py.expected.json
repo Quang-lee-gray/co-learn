@@ -1,0 +1,8 @@
+{
+ "out": "",
+ "error": {
+  "kind": "SyntaxError",
+  "message": "'return' outside function",
+  "line": 1
+ }
+}
