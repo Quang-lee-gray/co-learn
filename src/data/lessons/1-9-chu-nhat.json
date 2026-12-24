@@ -1,0 +1,107 @@
+{
+  "id": "1-9-chu-nhat",
+  "level": 1,
+  "order": 9,
+  "tags": [
+    "draw",
+    "loop"
+  ],
+  "title": {
+    "vi": "Hình chữ nhật",
+    "en": "Rectangle"
+  },
+  "goal": {
+    "vi": "Vẽ hình chữ nhật dài 120 cm, rộng 70 cm theo nét đứt.",
+    "en": "Draw a rectangle 120 cm long and 70 cm wide on the dashed lines."
+  },
+  "intro": {
+    "vi": "Hình chữ nhật có 2 cạnh dài và 2 cạnh ngắn, 4 góc đều vuông. Nhìn kỹ sẽ thấy nó là **một cạnh dài + một cạnh ngắn**, lặp lại 2 lần.",
+    "en": "A rectangle has 2 long sides and 2 short sides, and 4 right angles. Look closely: it is **one long side + one short side**, repeated twice."
+  },
+  "hints": [
+    {
+      "vi": "Mỗi góc rẽ phải 90 độ.",
+      "en": "Turn right 90° at every corner."
+    },
+    {
+      "vi": "Một lượt gồm: đi 120 cm, rẽ, đi 70 cm, rẽ.",
+      "en": "One round is: drive 120 cm, turn, drive 70 cm, turn."
+    },
+    {
+      "vi": "lặp lại 2 { đi tiến 120 cm → rẽ phải 90 → đi tiến 70 cm → rẽ phải 90 }.",
+      "en": "repeat 2 { drive forward 120 cm → turn right 90 → drive forward 70 cm → turn right 90 }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat",
+        2,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            120,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            70,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 60,
+      "y": 70,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 5
+    }
+  ]
+}

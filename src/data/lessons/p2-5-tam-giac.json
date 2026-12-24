@@ -1,0 +1,79 @@
+{
+  "id": "p2-5-tam-giac",
+  "kind": "py",
+  "level": 32,
+  "order": 5,
+  "tags": [
+    "if",
+    "logic"
+  ],
+  "title": {
+    "vi": "Loại tam giác",
+    "en": "Kinds of triangle"
+  },
+  "goal": {
+    "vi": "Đọc **một dòng** có 3 số nguyên dương là 3 cạnh. In `Không phải tam giác` nếu tổng hai cạnh bất kỳ không lớn hơn cạnh còn lại; nếu là tam giác thì in `Tam giác đều`, `Tam giác cân` hoặc `Tam giác thường`.",
+    "en": "Read **one line** with 3 positive whole numbers (the sides). Print `Không phải tam giác` if some two sides add up to no more than the third; otherwise print `Tam giác đều` (equilateral), `Tam giác cân` (isosceles) or `Tam giác thường` (scalene)."
+  },
+  "intro": {
+    "vi": "Ba cạnh `a, b, c` tạo được tam giác khi `a + b > c and a + c > b and b + c > a`.\nKiểm tra trường hợp \"không phải tam giác\" **trước**, rồi mới xét đều / cân.",
+    "en": "Sides `a, b, c` make a triangle when `a + b > c and a + c > b and b + c > a`.\nCheck the \"not a triangle\" case **first**, then equilateral / isosceles."
+  },
+  "hints": [
+    {
+      "vi": "Không phải tam giác: `a + b <= c or a + c <= b or b + c <= a`.",
+      "en": "Not a triangle: `a + b <= c or a + c <= b or b + c <= a`."
+    },
+    {
+      "vi": "Đều: `a == b == c`.",
+      "en": "Equilateral: `a == b == c`."
+    },
+    {
+      "vi": "Cân: có hai cạnh bằng nhau: `a == b or b == c or a == c`.",
+      "en": "Isosceles: two equal sides: `a == b or b == c or a == c`."
+    }
+  ],
+  "starter": "a, b, c = map(int, input().split())\n# Phân loại tam giác\n",
+  "solution": "a, b, c = map(int, input().split())\nif a + b <= c or a + c <= b or b + c <= a:\n    print(\"Không phải tam giác\")\nelif a == b == c:\n    print(\"Tam giác đều\")\nelif a == b or b == c or a == c:\n    print(\"Tam giác cân\")\nelse:\n    print(\"Tam giác thường\")\n",
+  "examples": [
+    {
+      "input": "3 3 3",
+      "output": "Tam giác đều"
+    },
+    {
+      "input": "3 4 5",
+      "output": "Tam giác thường"
+    }
+  ],
+  "tests": [
+    {
+      "input": "2 2 3"
+    },
+    {
+      "input": "1 2 3"
+    },
+    {
+      "input": "5 5 9"
+    },
+    {
+      "input": "1 1 5"
+    },
+    {
+      "input": "4 2 4"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 9
+    }
+  ]
+}

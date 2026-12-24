@@ -1,0 +1,588 @@
+{
+  "level": 4,
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_eye_hue",
+    "go_eye_found_object",
+    "go_set_bumper_color",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_wait_until",
+    "variables"
+  ],
+  "end": "program",
+  "id": "4-5-dem-vach-do",
+  "order": 5,
+  "tags": [
+    "line",
+    "sensor",
+    "loop",
+    "variable"
+  ],
+  "title": {
+    "vi": "Đếm vạch đỏ",
+    "en": "Count the red marks"
+  },
+  "goal": {
+    "vi": "Bám vạch đen, đếm các vạch đỏ và dừng ngay sau vạch đỏ thứ ba. Khoảng cách giữa các vạch mỗi sân một khác.",
+    "en": "Follow the black line, count the red marks and stop right after the third one. The gaps change on each test field."
+  },
+  "intro": {
+    "vi": "Dùng biến **số vạch**. Mỗi lần mắt thấy màu đỏ: **tăng số vạch thêm 1** rồi **đi tiến cho tới khi hết màu đỏ** (để một vạch không bị đếm hai lần). Không thấy đỏ thì làm một bước bám mép. Lặp cho đến khi **số vạch = 3**.",
+    "en": "Use a variable **marks**. Each time the eye sees red: **change marks by 1**, then **drive forward until it is not red any more** (so one mark is not counted twice). Otherwise do one edge-following step. Repeat until **marks = 3**."
+  },
+  "hints": [
+    {
+      "vi": "**đặt số vạch thành 0** → **lặp cho đến khi (số vạch = 3)** { … } → **dừng lại**.",
+      "en": "**set marks to 0** → **repeat until (marks = 3)** { … } → **stop driving**."
+    },
+    {
+      "vi": "Trong vòng lặp: **nếu (mắt thấy màu đỏ?) thì** { tăng số vạch thêm 1 → **lặp cho đến khi (không (mắt thấy màu đỏ?))** { đi tiến 1,5 cm } } **nếu không thì** { bước bám mép }.",
+      "en": "Inside: **if (eye detects red?)** { change marks by 1 → **repeat until (not (eye detects red?))** { drive forward 1.5 cm } } **else** { edge step }."
+    },
+    {
+      "vi": "Một bước bám mép: **nếu (độ sáng mắt đo < 50) thì { rẽ trái 5 độ } nếu không thì { rẽ phải 5 độ }** → **đi tiến 1,5 cm**.",
+      "en": "One edge-following step: **if (eye brightness < 50) { turn left 5° } else { turn right 5° }** → **drive forward 1.5 cm**."
+    }
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "set",
+        "số vạch",
+        0
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "set",
+        "số vạch",
+        0
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "go_compare",
+          [
+            "get",
+            "số vạch"
+          ],
+          "EQ",
+          3
+        ],
+        [
+          [
+            "rb_if_else",
+            [
+              "go_eye_detects",
+              "red"
+            ],
+            [
+              [
+                "change",
+                "số vạch",
+                1
+              ],
+              [
+                "rb_repeat_until",
+                [
+                  "rb_not",
+                  [
+                    "go_eye_detects",
+                    "red"
+                  ]
+                ],
+                [
+                  [
+                    "go_drive_for",
+                    "forward",
+                    1.5,
+                    "cm"
+                  ]
+                ]
+              ]
+            ],
+            [
+              [
+                "rb_if_else",
+                [
+                  "go_compare",
+                  [
+                    "go_eye_brightness"
+                  ],
+                  "LT",
+                  50
+                ],
+                [
+                  [
+                    "go_turn_for",
+                    "left",
+                    5
+                  ]
+                ],
+                [
+                  [
+                    "go_turn_for",
+                    "right",
+                    5
+                  ]
+                ]
+              ],
+              [
+                "go_drive_for",
+                "forward",
+                1.5,
+                "cm"
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ]
+    ]
+  },
+  "field": {
+    "base": "line-junctions",
+    "start": {
+      "x": 30,
+      "y": 110,
+      "heading": 90
+    },
+    "lines": [
+      {
+        "points": [
+          [
+            18,
+            110
+          ],
+          [
+            74,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            86,
+            110
+          ],
+          [
+            134,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            146,
+            110
+          ],
+          [
+            194,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            206,
+            110
+          ],
+          [
+            244,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            256,
+            110
+          ],
+          [
+            290,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      }
+    ],
+    "zones": [
+      {
+        "id": "m1",
+        "shape": "rect",
+        "x": 74,
+        "y": 104,
+        "w": 12,
+        "h": 12,
+        "color": "#E03131"
+      },
+      {
+        "id": "m2",
+        "shape": "rect",
+        "x": 134,
+        "y": 104,
+        "w": 12,
+        "h": 12,
+        "color": "#E03131"
+      },
+      {
+        "id": "m3",
+        "shape": "rect",
+        "x": 194,
+        "y": 104,
+        "w": 12,
+        "h": 12,
+        "color": "#E03131"
+      },
+      {
+        "id": "m4",
+        "shape": "rect",
+        "x": 244,
+        "y": 104,
+        "w": 12,
+        "h": 12,
+        "color": "#E03131"
+      },
+      {
+        "id": "third",
+        "shape": "rect",
+        "x": 194,
+        "y": 95,
+        "w": 22,
+        "h": 30,
+        "hidden": true
+      }
+    ]
+  },
+  "variants": [
+    {
+      "lines": [
+        {
+          "points": [
+            [
+              18,
+              110
+            ],
+            [
+              64,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              76,
+              110
+            ],
+            [
+              164,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              176,
+              110
+            ],
+            [
+              224,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              236,
+              110
+            ],
+            [
+              264,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              276,
+              110
+            ],
+            [
+              290,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "m1",
+          "shape": "rect",
+          "x": 64,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "m2",
+          "shape": "rect",
+          "x": 164,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "m3",
+          "shape": "rect",
+          "x": 224,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "m4",
+          "shape": "rect",
+          "x": 264,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "third",
+          "shape": "rect",
+          "x": 224,
+          "y": 95,
+          "w": 22,
+          "h": 30,
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "points": [
+            [
+              18,
+              110
+            ],
+            [
+              104,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              116,
+              110
+            ],
+            [
+              154,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              166,
+              110
+            ],
+            [
+              254,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              266,
+              110
+            ],
+            [
+              274,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              286,
+              110
+            ],
+            [
+              290,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "m1",
+          "shape": "rect",
+          "x": 104,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "m2",
+          "shape": "rect",
+          "x": 154,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "m3",
+          "shape": "rect",
+          "x": 254,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "m4",
+          "shape": "rect",
+          "x": 274,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        },
+        {
+          "id": "third",
+          "shape": "rect",
+          "x": 254,
+          "y": 95,
+          "w": 22,
+          "h": 30,
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "third",
+      "sensor": true
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "variable"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 20
+    }
+  ]
+}

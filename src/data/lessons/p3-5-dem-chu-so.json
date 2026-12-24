@@ -1,0 +1,73 @@
+{
+  "id": "p3-5-dem-chu-so",
+  "kind": "py",
+  "level": 33,
+  "order": 5,
+  "tags": [
+    "while",
+    "digits"
+  ],
+  "title": {
+    "vi": "Đếm chữ số",
+    "en": "Counting digits"
+  },
+  "goal": {
+    "vi": "Đọc số nguyên `n ≥ 0`. In số chữ số của `n` (số 0 có 1 chữ số). **Không** dùng `len(str(n))`.",
+    "en": "Read a whole number `n ≥ 0`. Print how many digits it has (0 has 1 digit). **Do not** use `len(str(n))`."
+  },
+  "intro": {
+    "vi": "Vòng lặp `while` lặp lại **chừng nào** điều kiện còn đúng.\nMỗi lần `n = n // 10` thì bỏ đi chữ số cuối: 2024 → 202 → 20 → 2 → 0. Đếm số lần chia cho tới khi `n` về 0.",
+    "en": "A `while` loop repeats **as long as** its condition is true.\nEach `n = n // 10` drops the last digit: 2024 → 202 → 20 → 2 → 0. Count the steps until `n` is 0."
+  },
+  "hints": [
+    {
+      "vi": "`dem = 0`, rồi `while n > 0:`.",
+      "en": "`dem = 0`, then `while n > 0:`."
+    },
+    {
+      "vi": "Trong vòng lặp: `n //= 10` và `dem += 1`.",
+      "en": "In the loop: `n //= 10` and `dem += 1`."
+    },
+    {
+      "vi": "Số 0 không vào vòng lặp lần nào — xử lý riêng: `if n == 0: dem = 1`.",
+      "en": "0 never enters the loop — handle it: `if n == 0: dem = 1`."
+    }
+  ],
+  "starter": "n = int(input())\ndem = 0\n# Đếm chữ số bằng while\n",
+  "solution": "n = int(input())\ndem = 0\nif n == 0:\n    dem = 1\nwhile n > 0:\n    n //= 10\n    dem += 1\nprint(dem)\n",
+  "examples": [
+    {
+      "input": "2024",
+      "output": "4"
+    },
+    {
+      "input": "7",
+      "output": "1"
+    }
+  ],
+  "tests": [
+    {
+      "input": "0"
+    },
+    {
+      "input": "100000"
+    },
+    {
+      "input": "99"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "while"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 8
+    }
+  ]
+}

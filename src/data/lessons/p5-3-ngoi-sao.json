@@ -1,0 +1,60 @@
+{
+  "id": "p5-3-ngoi-sao",
+  "kind": "py",
+  "level": 35,
+  "order": 3,
+  "tags": [
+    "turtle",
+    "color"
+  ],
+  "title": {
+    "vi": "Ngôi sao vàng",
+    "en": "Golden star"
+  },
+  "goal": {
+    "vi": "Vẽ **ngôi sao 5 cánh** màu `gold`, mỗi nét dài 150: lặp 5 lần (đi 150, quay **phải** 144°).",
+    "en": "Draw a **5-pointed star** in `gold`, each line 150 long: repeat 5 times (move 150, turn **right** 144°)."
+  },
+  "intro": {
+    "vi": "Đổi màu bút: `turtle.pencolor(\"gold\")` (tên màu tiếng Anh: red, blue, green, gold, pink…). Làm nét đậm cho đẹp: `turtle.pensize(3)`.\nVì sao là 144°? Đi hết ngôi sao, rùa quay **2 vòng** = 720°, chia cho 5 nét.",
+    "en": "Change the pen colour: `turtle.pencolor(\"gold\")` (colour names: red, blue, green, gold, pink…). Thicker lines look nicer: `turtle.pensize(3)`.\nWhy 144°? Going round the star the turtle turns **twice** = 720°, shared between 5 lines."
+  },
+  "hints": [
+    {
+      "vi": "`turtle.pencolor(\"gold\")` trước khi vẽ.",
+      "en": "`turtle.pencolor(\"gold\")` before drawing."
+    },
+    {
+      "vi": "Mỗi cánh: `turtle.forward(150)` rồi `turtle.right(144)`.",
+      "en": "Each line: `turtle.forward(150)` then `turtle.right(144)`."
+    },
+    {
+      "vi": "Lặp 5 lần bằng `for`.",
+      "en": "Repeat 5 times with `for`."
+    }
+  ],
+  "starter": "import turtle\n# Vẽ ngôi sao vàng\n",
+  "solution": "import turtle\nturtle.pencolor(\"gold\")\nturtle.pensize(3)\nfor i in range(5):\n    turtle.forward(150)\n    turtle.right(144)\n",
+  "graphics": true,
+  "colors": true,
+  "examples": [
+    {
+      "input": ""
+    }
+  ],
+  "tests": [],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 6
+    }
+  ]
+}

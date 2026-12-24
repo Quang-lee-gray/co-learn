@@ -1,0 +1,72 @@
+{
+  "id": "p2-1-chan-le",
+  "kind": "py",
+  "level": 32,
+  "order": 1,
+  "tags": [
+    "if"
+  ],
+  "title": {
+    "vi": "Chẵn hay lẻ?",
+    "en": "Even or odd?"
+  },
+  "goal": {
+    "vi": "Đọc số nguyên `n`. In `chẵn` nếu `n` chẵn, ngược lại in `lẻ`.",
+    "en": "Read a whole number `n`. Print `chẵn` if it is even, otherwise `lẻ`."
+  },
+  "intro": {
+    "vi": "Câu lệnh `if` chạy một đoạn code **chỉ khi** điều kiện đúng; `else` là trường hợp còn lại:\n`if n % 2 == 0:` → thụt vào 4 dấu cách → `print(\"chẵn\")`.\nSo sánh bằng dùng **hai** dấu bằng `==`.",
+    "en": "`if` runs some code **only when** a condition is true; `else` covers everything else:\n`if n % 2 == 0:` → indent 4 spaces → `print(\"chẵn\")`.\nUse **two** equals signs `==` to compare."
+  },
+  "hints": [
+    {
+      "vi": "Số chẵn chia 2 dư 0: `n % 2 == 0`.",
+      "en": "Even numbers leave remainder 0: `n % 2 == 0`."
+    },
+    {
+      "vi": "Nhớ dấu `:` sau `if` và `else`, và thụt lề dòng bên dưới.",
+      "en": "Remember `:` after `if` and `else`, and indent the line below."
+    },
+    {
+      "vi": "if n % 2 == 0: in \"chẵn\", else: in \"lẻ\".",
+      "en": "if n % 2 == 0: print \"chẵn\", else: print \"lẻ\"."
+    }
+  ],
+  "starter": "n = int(input())\n# Kiểm tra chẵn lẻ\n",
+  "solution": "n = int(input())\nif n % 2 == 0:\n    print(\"chẵn\")\nelse:\n    print(\"lẻ\")\n",
+  "examples": [
+    {
+      "input": "4",
+      "output": "chẵn"
+    },
+    {
+      "input": "7",
+      "output": "lẻ"
+    }
+  ],
+  "tests": [
+    {
+      "input": "0"
+    },
+    {
+      "input": "-3"
+    },
+    {
+      "input": "1000001"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

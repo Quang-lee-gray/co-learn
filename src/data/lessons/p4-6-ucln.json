@@ -1,0 +1,76 @@
+{
+  "id": "p4-6-ucln",
+  "kind": "py",
+  "level": 34,
+  "order": 6,
+  "tags": [
+    "algorithm",
+    "while"
+  ],
+  "title": {
+    "vi": "Ước chung lớn nhất",
+    "en": "Greatest common divisor"
+  },
+  "goal": {
+    "vi": "Đọc **một dòng** có hai số nguyên dương `a`, `b`. In ước chung lớn nhất của chúng, dùng **thuật toán Euclid**.",
+    "en": "Read **one line** with two positive whole numbers `a`, `b`. Print their greatest common divisor using **Euclid's algorithm**."
+  },
+  "intro": {
+    "vi": "Thuật toán Euclid (hơn 2000 năm tuổi!): chừng nào `b` khác 0 thì thay `(a, b)` bằng `(b, a % b)`. Khi `b` về 0, `a` chính là ước chung lớn nhất.\nVí dụ (12, 18) → (18, 12) → (12, 6) → (6, 0) → 6.",
+    "en": "Euclid's algorithm (over 2000 years old!): while `b` is not 0, replace `(a, b)` with `(b, a % b)`. When `b` reaches 0, `a` is the GCD.\nE.g. (12, 18) → (18, 12) → (12, 6) → (6, 0) → 6."
+  },
+  "hints": [
+    {
+      "vi": "`while b != 0:`",
+      "en": "`while b != 0:`"
+    },
+    {
+      "vi": "Gán cùng lúc: `a, b = b, a % b`.",
+      "en": "Assign both at once: `a, b = b, a % b`."
+    },
+    {
+      "vi": "In `a` sau vòng lặp.",
+      "en": "Print `a` after the loop."
+    }
+  ],
+  "starter": "a, b = map(int, input().split())\n# Thuật toán Euclid\n",
+  "solution": "a, b = map(int, input().split())\nwhile b != 0:\n    a, b = b, a % b\nprint(a)\n",
+  "examples": [
+    {
+      "input": "12 18",
+      "output": "6"
+    },
+    {
+      "input": "7 5",
+      "output": "1"
+    }
+  ],
+  "tests": [
+    {
+      "input": "100 75"
+    },
+    {
+      "input": "9 9"
+    },
+    {
+      "input": "48 180"
+    },
+    {
+      "input": "1 1000000"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "while"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

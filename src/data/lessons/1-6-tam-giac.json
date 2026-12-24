@@ -1,0 +1,96 @@
+{
+  "id": "1-6-tam-giac",
+  "level": 1,
+  "order": 6,
+  "tags": [
+    "draw",
+    "loop"
+  ],
+  "title": {
+    "vi": "Tam giác đều",
+    "en": "Equilateral triangle"
+  },
+  "goal": {
+    "vi": "Vẽ tam giác đều cạnh 120 cm theo nét đứt.",
+    "en": "Draw a triangle with three 120 cm sides on the dashed lines."
+  },
+  "intro": {
+    "vi": "Tam giác đều có 3 cạnh bằng nhau. Để đi hết một vòng, robot phải quay tổng cộng **360°**, chia đều cho 3 góc.",
+    "en": "An equilateral triangle has 3 equal sides. To go all the way round the robot turns **360°** in total, split over 3 corners."
+  },
+  "hints": [
+    {
+      "vi": "Lặp lại 3 lần: đi thẳng rồi rẽ.",
+      "en": "Repeat 3 times: drive, then turn."
+    },
+    {
+      "vi": "Mỗi lần rẽ 360 : 3 = ? độ.",
+      "en": "Each turn is 360 ÷ 3 = ? degrees."
+    },
+    {
+      "vi": "lặp lại 3 { đi tiến 120 cm → rẽ phải 120 độ }.",
+      "en": "repeat 3 { drive forward 120 cm → turn right 120° }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat",
+        3,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            120,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            120
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 60,
+      "y": 50,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

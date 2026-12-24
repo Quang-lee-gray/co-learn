@@ -1,0 +1,248 @@
+{
+  "id": "2-3-nga-re-mau",
+  "level": 2,
+  "order": 3,
+  "tags": [
+    "sensor",
+    "if"
+  ],
+  "title": {
+    "vi": "Nếu… thì…: ngã rẽ màu",
+    "en": "If… then…: colour crossroads"
+  },
+  "goal": {
+    "vi": "Đọc màu ô giữa sân: xanh lá thì rẽ phải, màu khác thì rẽ trái, rồi vào đúng ô.",
+    "en": "Read the colour of the middle tile: green → turn right, any other colour → turn left, then enter that box."
+  },
+  "intro": {
+    "vi": "Ô vuông giữa sân có màu khác nhau ở mỗi sân thử. Robot đi tới ô đó, dùng **mắt (Eye Sensor)** nhìn xuống để xem màu, rồi **quyết định**: khối **nếu … thì … nếu không thì …** chạy nhánh trên khi điều kiện đúng, nhánh dưới khi sai.",
+    "en": "The square in the middle has a different colour on each test field. Drive onto it, let the **Eye Sensor** look down at the colour, then **decide**: **if … then … else …** runs the top branch when the condition is true, the bottom one when false."
+  },
+  "hints": [
+    {
+      "vi": "Đi tiến 60 cm để đứng lên ô màu, rồi mới xem màu.",
+      "en": "Drive forward 60 cm onto the square first, then check the colour."
+    },
+    {
+      "vi": "Điều kiện: **mắt thấy màu xanh lá?** (nhóm Cảm biến). Nhánh trên rẽ phải, nhánh dưới rẽ trái.",
+      "en": "Condition: **eye detects green?** (Sensing). Top branch turns right, bottom turns left."
+    },
+    {
+      "vi": "đi tiến 60 → nếu (mắt thấy màu xanh lá?) thì { rẽ phải 90, đi tiến 70 } nếu không thì { rẽ trái 90, đi tiến 70 }.",
+      "en": "forward 60 → if (eye detects green?) { right 90, forward 70 } else { left 90, forward 70 }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_eye_detects",
+    "go_eye_hue",
+    "rb_if",
+    "rb_if_else",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        60,
+        "cm"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        60,
+        "cm"
+      ],
+      [
+        "rb_if_else",
+        [
+          "go_eye_detects",
+          "green"
+        ],
+        [
+          [
+            "go_turn_for",
+            "right",
+            90
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            70,
+            "cm"
+          ]
+        ],
+        [
+          [
+            "go_turn_for",
+            "left",
+            90
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            70,
+            "cm"
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 40,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "tile",
+        "shape": "rect",
+        "x": 85,
+        "y": 85,
+        "w": 30,
+        "h": 30,
+        "color": "#2DA44E"
+      },
+      {
+        "id": "left",
+        "shape": "rect",
+        "x": 10,
+        "y": 80,
+        "w": 40,
+        "h": 40,
+        "color": "#D0BFFF",
+        "label": {
+          "vi": "Trái",
+          "en": "Left"
+        }
+      },
+      {
+        "id": "goal",
+        "shape": "rect",
+        "x": 150,
+        "y": 80,
+        "w": 40,
+        "h": 40,
+        "color": "#D0BFFF",
+        "label": {
+          "vi": "Phải",
+          "en": "Right"
+        }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "tile",
+          "shape": "rect",
+          "x": 85,
+          "y": 85,
+          "w": 30,
+          "h": 30,
+          "color": "#E5383B"
+        },
+        {
+          "id": "goal",
+          "shape": "rect",
+          "x": 10,
+          "y": 80,
+          "w": 40,
+          "h": 40,
+          "color": "#D0BFFF",
+          "label": {
+            "vi": "Trái",
+            "en": "Left"
+          }
+        },
+        {
+          "id": "right",
+          "shape": "rect",
+          "x": 150,
+          "y": 80,
+          "w": 40,
+          "h": 40,
+          "color": "#D0BFFF",
+          "label": {
+            "vi": "Phải",
+            "en": "Right"
+          }
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "tile",
+          "shape": "rect",
+          "x": 85,
+          "y": 85,
+          "w": 30,
+          "h": 30,
+          "color": "#FFC300"
+        },
+        {
+          "id": "goal",
+          "shape": "rect",
+          "x": 10,
+          "y": 80,
+          "w": 40,
+          "h": 40,
+          "color": "#D0BFFF",
+          "label": {
+            "vi": "Trái",
+            "en": "Left"
+          }
+        },
+        {
+          "id": "right",
+          "shape": "rect",
+          "x": 150,
+          "y": 80,
+          "w": 40,
+          "h": 40,
+          "color": "#D0BFFF",
+          "label": {
+            "vi": "Phải",
+            "en": "Right"
+          }
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "if"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 7
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "sc-1-8-nhay-cao",
+  "level": 21,
+  "order": 8,
+  "tags": [
+    "motion",
+    "loop"
+  ],
+  "title": {
+    "vi": "Mèo nhảy cao",
+    "en": "The cat jumps"
+  },
+  "goal": {
+    "vi": "Cho mèo nhảy lên cao 100 bước rồi rơi xuống đúng chỗ cũ.",
+    "en": "Make the cat jump up 100 steps and land back where it started."
+  },
+  "intro": {
+    "vi": "**thay đổi y một lượng 10** đưa nhân vật lên trên, **−10** đưa xuống dưới. Lặp lại nhiều lần những bước nhỏ thì nhìn như đang nhảy thật.",
+    "en": "**change y by 10** moves a character up, **−10** moves it down. Repeating small steps looks like a real jump."
+  },
+  "hints": [
+    {
+      "vi": "Đi lên: **lặp lại 10 lần** thay đổi y một lượng 10.",
+      "en": "Going up: **repeat 10** change y by 10."
+    },
+    {
+      "vi": "Rơi xuống: lặp lại 10 lần thay đổi y một lượng **−10**.",
+      "en": "Coming down: repeat 10 change y by **−10**."
+    },
+    {
+      "vi": "Hai vòng lặp nối tiếp nhau dưới khối khi bấm Chạy.",
+      "en": "Two loops one after the other under when Run is pressed."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "change_y",
+    "set_y",
+    "change_x",
+    "repeat",
+    "wait",
+    "next_costume",
+    "goto_xy"
+  ],
+  "starter": {
+    "backdrop": "park",
+    "sprites": [
+      {
+        "name": "Mèo",
+        "lib": "nCat",
+        "x": 0,
+        "y": -100,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": []
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Mèo": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "repeat",
+              10,
+              [
+                [
+                  "change_y",
+                  10
+                ]
+              ]
+            ],
+            [
+              "repeat",
+              10,
+              [
+                [
+                  "change_y",
+                  -10
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3
+  },
+  "pass": [
+    {
+      "type": "reached",
+      "sprite": "Mèo",
+      "y1": -10
+    },
+    {
+      "type": "endIn",
+      "sprite": "Mèo",
+      "y1": -105,
+      "y2": -95
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "repeat"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "sc-3-8-hen-gio",
+  "level": 23,
+  "order": 8,
+  "tags": [
+    "timer"
+  ],
+  "title": {
+    "vi": "Trụ vững 3 giây",
+    "en": "Survive 3 seconds"
+  },
+  "goal": {
+    "vi": "Khi bấm Chạy, đặt lại đồng hồ bấm giờ. Đợi đến khi đồng hồ bấm giờ lớn hơn 3 thì cúp nói \"Thắng rồi!\" và phát âm \"win\".",
+    "en": "When Run is pressed, reset the timer. Wait until the timer is greater than 3, then the trophy says \"Thắng rồi!\" (You win!) and plays \"win\"."
+  },
+  "intro": {
+    "vi": "Scratch có sẵn một **đồng hồ bấm giờ** đếm giây. **đặt lại đồng hồ bấm giờ** cho nó về 0; **đợi đến khi** (đồng hồ bấm giờ > 3) dừng kịch bản lại tới đúng lúc đó.",
+    "en": "Scratch has a built-in **timer** counting seconds. **reset timer** sets it to 0; **wait until** (timer > 3) pauses the script until that moment."
+  },
+  "hints": [
+    {
+      "vi": "Đầu tiên: **đặt lại đồng hồ bấm giờ**.",
+      "en": "First: **reset timer**."
+    },
+    {
+      "vi": "**đợi đến khi** (đồng hồ bấm giờ > 3).",
+      "en": "**wait until** (timer > 3)."
+    },
+    {
+      "vi": "Rồi phát âm thanh win và nói \"Thắng rồi!\".",
+      "en": "Then start sound win and say \"Thắng rồi!\"."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "reset_timer",
+    "timer",
+    "wait_until",
+    "compare",
+    "say_secs",
+    "say",
+    "play",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "stadium",
+    "sprites": [
+      {
+        "name": "Cúp",
+        "lib": "nTrophy",
+        "x": 0,
+        "y": 0,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "reset_timer"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Cúp": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "reset_timer"
+            ],
+            [
+              "wait_until",
+              [
+                ">",
+                [
+                  "timer"
+                ],
+                3
+              ]
+            ],
+            [
+              "play",
+              "win"
+            ],
+            [
+              "say",
+              "Thắng rồi!"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 4.5
+  },
+  "pass": [
+    {
+      "type": "said",
+      "sprite": "Cúp",
+      "text": "thắng",
+      "from": 2.9
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "sound": "win"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "wait_until",
+        "timer"
+      ]
+    }
+  ]
+}

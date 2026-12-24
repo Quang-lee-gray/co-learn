@@ -1,0 +1,59 @@
+{
+  "id": "p5-6-xoan-oc",
+  "kind": "py",
+  "level": 35,
+  "order": 6,
+  "tags": [
+    "turtle",
+    "for"
+  ],
+  "title": {
+    "vi": "Xoắn ốc vuông",
+    "en": "Square spiral"
+  },
+  "goal": {
+    "vi": "Vẽ **xoắn ốc vuông** gồm 40 nét: nét thứ `i` (i = 1, 2, …, 40) dài `i × 5`, sau mỗi nét quay **trái** 90°.",
+    "en": "Draw a **square spiral** of 40 lines: line number `i` (i = 1, 2, …, 40) is `i × 5` long, turning **left** 90° after each."
+  },
+  "intro": {
+    "vi": "Biến của vòng lặp dùng được ngay trong lệnh vẽ: `turtle.forward(i * 5)` — mỗi vòng nét dài thêm một chút, tạo thành hình xoắn ốc.",
+    "en": "You can use the loop variable in the drawing: `turtle.forward(i * 5)` — each line grows a little, making a spiral."
+  },
+  "hints": [
+    {
+      "vi": "`for i in range(1, 41):`",
+      "en": "`for i in range(1, 41):`"
+    },
+    {
+      "vi": "`turtle.forward(i * 5)`",
+      "en": "`turtle.forward(i * 5)`"
+    },
+    {
+      "vi": "Rồi `turtle.left(90)`. Thêm `turtle.speed(0)` để vẽ nhanh.",
+      "en": "Then `turtle.left(90)`. Add `turtle.speed(0)` to draw fast."
+    }
+  ],
+  "starter": "import turtle\nturtle.speed(0)\n# Vẽ xoắn ốc 40 nét\n",
+  "solution": "import turtle\nturtle.speed(0)\nfor i in range(1, 41):\n    turtle.forward(i * 5)\n    turtle.left(90)\n",
+  "graphics": true,
+  "examples": [
+    {
+      "input": ""
+    }
+  ],
+  "tests": [],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

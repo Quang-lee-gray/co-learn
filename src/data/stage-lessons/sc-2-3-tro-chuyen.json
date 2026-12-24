@@ -1,0 +1,144 @@
+{
+  "id": "sc-2-3-tro-chuyen",
+  "level": 22,
+  "order": 3,
+  "tags": [
+    "broadcast"
+  ],
+  "title": {
+    "vi": "Trò chuyện",
+    "en": "A conversation"
+  },
+  "goal": {
+    "vi": "Nam chào xong thì gửi tin để Chó con trả lời; Cún nói xong, Nam nói \"Tạm biệt!\".",
+    "en": "After Nam says hello, it sends a message so Dog answers; when the dog finishes, Nam says \"Goodbye!\"."
+  },
+  "intro": {
+    "vi": "Các nhân vật nói chuyện với nhau bằng **tin nhắn**: một nhân vật **gửi tin**, nhân vật khác có kịch bản **khi nhận tin** cùng tên thì bắt đầu chạy.",
+    "en": "Characters talk to each other with **messages**: one character **broadcasts**, and others with a **when I receive** script of the same name start running."
+  },
+  "hints": [
+    {
+      "vi": "Sau khi Nam chào, thêm khối **gửi tin \"đến lượt Cún\"**.",
+      "en": "After Nam says hello, add **broadcast \"dog's turn\"**."
+    },
+    {
+      "vi": "Chọn Chó con, dùng khối mũ **khi nhận tin** với đúng tên tin đó, rồi cho cún nói.",
+      "en": "Select Dog, use the hat **when I receive** with the same message name, then make the dog talk."
+    },
+    {
+      "vi": "Dùng **gửi tin … và đợi** để Nam đợi cún nói xong rồi mới nói \"Tạm biệt!\".",
+      "en": "Use **broadcast … and wait** so Nam waits for the dog before saying \"Goodbye!\"."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "receive",
+    "broadcast",
+    "broadcast_wait",
+    "say_secs",
+    "say",
+    "wait",
+    "next_costume"
+  ],
+  "starter": {
+    "backdrop": "park",
+    "sprites": [
+      {
+        "name": "Nam",
+        "lib": "kidNam",
+        "x": -120,
+        "y": -60,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "say_secs",
+                "Chào Cún!",
+                2
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Chó con",
+        "lib": "nDog",
+        "x": 120,
+        "y": -70,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Nam": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "say_secs",
+              "Chào Cún!",
+              2
+            ],
+            [
+              "broadcast_wait",
+              "đến lượt Cún"
+            ],
+            [
+              "say_secs",
+              "Tạm biệt!",
+              2
+            ]
+          ]
+        }
+      ],
+      "Chó con": [
+        {
+          "hat": "receive",
+          "msg": "đến lượt Cún",
+          "do": [
+            [
+              "say_secs",
+              "Gâu! Chào Nam!",
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 7
+  },
+  "pass": [
+    {
+      "type": "received",
+      "sprite": "Chó con"
+    },
+    {
+      "type": "said",
+      "sprite": "Chó con",
+      "from": 1.5
+    }
+  ],
+  "stars2": [
+    {
+      "type": "broadcast"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "broadcast_wait"
+      ]
+    },
+    {
+      "type": "said",
+      "sprite": "Nam",
+      "from": 3.8
+    }
+  ]
+}

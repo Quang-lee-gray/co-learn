@@ -1,0 +1,153 @@
+{
+  "id": "sc-3-4-dem-nguoc",
+  "level": 23,
+  "order": 4,
+  "tags": [
+    "variable",
+    "loop"
+  ],
+  "title": {
+    "vi": "Đồng hồ đếm ngược",
+    "en": "Countdown clock"
+  },
+  "goal": {
+    "vi": "Biến \"thời gian\" bắt đầu từ 5, mỗi giây giảm 1 cho đến khi bằng 0, rồi đồng hồ nói \"Hết giờ!\".",
+    "en": "The variable \"thời gian\" starts at 5 and drops by 1 every second until it is 0, then the clock says \"Hết giờ!\" (Time's up!)."
+  },
+  "intro": {
+    "vi": "Nhiều trò chơi có **đồng hồ đếm ngược**. Khối **lặp lại cho đến khi …** chạy mãi tới lúc điều kiện đúng thì dừng và chạy tiếp khối phía sau.",
+    "en": "Many games have a **countdown**. **repeat until …** keeps going until the condition is true, then moves on to the next block."
+  },
+  "hints": [
+    {
+      "vi": "Đặt thời gian = 5 và hiện biến thời gian.",
+      "en": "Set thời gian to 5 and show the variable."
+    },
+    {
+      "vi": "**lặp lại cho đến khi** (thời gian = 0): đợi 1 giây, thay đổi thời gian một lượng −1.",
+      "en": "**repeat until** (thời gian = 0): wait 1 sec, change thời gian by −1."
+    },
+    {
+      "vi": "Sau vòng lặp: nói \"Hết giờ!\".",
+      "en": "After the loop: say \"Hết giờ!\"."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "set_var",
+    "change_var",
+    "show_var",
+    "repeat_until",
+    "repeat",
+    "wait",
+    "compare",
+    "say_secs",
+    "say",
+    "play",
+    "var"
+  ],
+  "starter": {
+    "backdrop": "classroom",
+    "variables": [
+      "thời gian"
+    ],
+    "sprites": [
+      {
+        "name": "Đồng hồ",
+        "lib": "nClock",
+        "x": 0,
+        "y": 0,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "set_var",
+                "thời gian",
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Đồng hồ": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_var",
+              "thời gian",
+              5
+            ],
+            [
+              "show_var",
+              "thời gian"
+            ],
+            [
+              "repeat_until",
+              [
+                "=",
+                [
+                  "var",
+                  "thời gian"
+                ],
+                0
+              ],
+              [
+                [
+                  "wait",
+                  1
+                ],
+                [
+                  "change_var",
+                  "thời gian",
+                  -1
+                ]
+              ]
+            ],
+            [
+              "say",
+              "Hết giờ!"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 6.5
+  },
+  "pass": [
+    {
+      "type": "varEquals",
+      "name": "thời gian",
+      "value": 0
+    },
+    {
+      "type": "said",
+      "sprite": "Đồng hồ",
+      "text": "hết giờ",
+      "from": 4.9
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "repeat_until"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "show_var"
+      ]
+    }
+  ]
+}

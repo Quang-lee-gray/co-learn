@@ -1,0 +1,73 @@
+{
+  "id": "p1-3-tong-hai-so",
+  "kind": "py",
+  "level": 31,
+  "order": 3,
+  "tags": [
+    "input",
+    "math"
+  ],
+  "title": {
+    "vi": "Tổng hai số",
+    "en": "Adding two numbers"
+  },
+  "goal": {
+    "vi": "Đọc hai số nguyên `a` và `b` (mỗi số một dòng), in ra `a + b`.",
+    "en": "Read two whole numbers `a` and `b` (one per line) and print `a + b`."
+  },
+  "intro": {
+    "vi": "`input()` luôn trả về **chữ**. Muốn tính toán phải đổi sang số: `a = int(input())`.\nCác phép tính: `+ - * /`, chia lấy phần nguyên `//`, chia lấy dư `%`.",
+    "en": "`input()` always gives **text**. Turn it into a number to calculate: `a = int(input())`.\nOperators: `+ - * /`, whole-number division `//`, remainder `%`."
+  },
+  "hints": [
+    {
+      "vi": "`a = int(input())` và `b = int(input())`.",
+      "en": "`a = int(input())` and `b = int(input())`."
+    },
+    {
+      "vi": "Nếu quên `int(...)`, `\"3\" + \"4\"` sẽ ra `34`!",
+      "en": "Without `int(...)`, `\"3\" + \"4\"` gives `34`!"
+    },
+    {
+      "vi": "In kết quả: `print(a + b)`.",
+      "en": "Print it: `print(a + b)`."
+    }
+  ],
+  "starter": "a = input()\nb = input()\n# In tổng a + b\n",
+  "solution": "a = int(input())\nb = int(input())\nprint(a + b)\n",
+  "examples": [
+    {
+      "input": "3\n4",
+      "output": "7"
+    },
+    {
+      "input": "100\n250",
+      "output": "350"
+    }
+  ],
+  "tests": [
+    {
+      "input": "-5\n5"
+    },
+    {
+      "input": "0\n9"
+    },
+    {
+      "input": "123456\n654321"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

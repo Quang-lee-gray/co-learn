@@ -1,0 +1,114 @@
+{
+  "id": "sc-2-6-bam-lon-len",
+  "level": 22,
+  "order": 6,
+  "tags": [
+    "click",
+    "looks"
+  ],
+  "title": {
+    "vi": "Bấm cho hoa nở",
+    "en": "Click to bloom"
+  },
+  "goal": {
+    "vi": "Mỗi lần bấm vào bông hoa, hoa to thêm 20 và phát âm thanh \"pop\".",
+    "en": "Each click on the flower makes it 20 bigger and plays the \"pop\" sound."
+  },
+  "intro": {
+    "vi": "Khối mũ **khi nhân vật này được bấm** chạy mỗi khi em bấm chuột vào nhân vật. Bấm nhiều lần thì kịch bản chạy nhiều lần.",
+    "en": "The hat **when this sprite clicked** runs each time you click the character. Click many times and it runs many times."
+  },
+  "hints": [
+    {
+      "vi": "Dùng khối mũ **khi nhân vật này được bấm**.",
+      "en": "Use the hat **when this sprite clicked**."
+    },
+    {
+      "vi": "Bên dưới: **thay đổi kích thước một lượng 20**.",
+      "en": "Below it: **change size by 20**."
+    },
+    {
+      "vi": "Thêm **phát âm thanh pop**.",
+      "en": "Add **start sound pop**."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "click",
+    "change_size",
+    "set_size",
+    "play",
+    "play_wait",
+    "next_costume",
+    "say_secs"
+  ],
+  "starter": {
+    "backdrop": "kbMeadow",
+    "sprites": [
+      {
+        "name": "Hoa",
+        "lib": "nSunflower",
+        "x": 0,
+        "y": -40,
+        "scripts": [
+          {
+            "hat": "click",
+            "do": []
+          }
+        ],
+        "size": 60
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Hoa": [
+        {
+          "hat": "click",
+          "do": [
+            [
+              "change_size",
+              20
+            ],
+            [
+              "play",
+              "pop"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 2.5,
+    "inputs": [
+      {
+        "t": 0.5,
+        "click": "Hoa"
+      },
+      {
+        "t": 1.2,
+        "click": "Hoa"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "sizeChanged",
+      "sprite": "Hoa"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "sound": "pop",
+      "min": 2
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

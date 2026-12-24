@@ -1,0 +1,137 @@
+{
+  "id": "sc-2-7-xuat-phat",
+  "level": 22,
+  "order": 7,
+  "tags": [
+    "broadcast"
+  ],
+  "title": {
+    "vi": "Hiệu lệnh xuất phát",
+    "en": "Starting signal"
+  },
+  "goal": {
+    "vi": "Lá cờ nói \"Xuất phát!\" rồi gửi tin \"chạy\". Khi nhận tin \"chạy\", xe lướt sang bên phải tới x = 170.",
+    "en": "The flag says \"Xuất phát!\" (Go!) then broadcasts \"chạy\". When the car receives \"chạy\", it glides right to x = 170."
+  },
+  "intro": {
+    "vi": "Một nhân vật **gửi tin**, nhân vật khác **khi nhận tin** cùng tên thì làm việc của mình. Nhờ vậy các nhân vật phối hợp đúng lúc với nhau.",
+    "en": "One character **broadcasts** a message, another **when I receive** the same message does its job. That is how characters work together at the right moment."
+  },
+  "hints": [
+    {
+      "vi": "Cờ: sau khi nói, thêm **gửi tin \"chạy\"**.",
+      "en": "Flag: after speaking, add **broadcast \"chạy\"**."
+    },
+    {
+      "vi": "Xe: khối mũ **khi nhận tin \"chạy\"**.",
+      "en": "Car: hat **when I receive \"chạy\"**."
+    },
+    {
+      "vi": "Xe: **lướt trong 2 giây tới x: 170 y: −80**.",
+      "en": "Car: **glide 2 secs to x: 170 y: −80**."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "receive",
+    "broadcast",
+    "broadcast_wait",
+    "say_secs",
+    "glide_xy",
+    "move",
+    "repeat",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "stadium",
+    "sprites": [
+      {
+        "name": "Cờ",
+        "lib": "kFlag",
+        "x": -60,
+        "y": 60,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "say_secs",
+                "Xuất phát!",
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Xe",
+        "lib": "kCar",
+        "x": -170,
+        "y": -80,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Cờ": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "say_secs",
+              "Xuất phát!",
+              1
+            ],
+            [
+              "broadcast",
+              "chạy"
+            ]
+          ]
+        }
+      ],
+      "Xe": [
+        {
+          "hat": "receive",
+          "msg": "chạy",
+          "do": [
+            [
+              "glide_xy",
+              2,
+              170,
+              -80
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 4
+  },
+  "pass": [
+    {
+      "type": "received",
+      "sprite": "Xe"
+    },
+    {
+      "type": "reached",
+      "sprite": "Xe",
+      "x1": 150
+    }
+  ],
+  "stars2": [
+    {
+      "type": "broadcast",
+      "msg": "chạy"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "reached",
+      "sprite": "Xe",
+      "x1": 150,
+      "from": 2.5
+    }
+  ]
+}

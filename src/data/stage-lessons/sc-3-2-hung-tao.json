@@ -1,0 +1,266 @@
+{
+  "id": "sc-3-2-hung-tao",
+  "level": 23,
+  "order": 2,
+  "tags": [
+    "game",
+    "variable",
+    "keys"
+  ],
+  "title": {
+    "vi": "Hứng táo",
+    "en": "Catch the apple"
+  },
+  "goal": {
+    "vi": "Táo rơi từ trên xuống. Điều khiển Nam bằng phím mũi tên trái / phải để hứng táo; hứng được thì điểm tăng 1 và táo rơi lại từ trên cao.",
+    "en": "An apple falls from the top. Steer Nam with the left / right arrows to catch it; each catch adds 1 point and the apple starts again from the top."
+  },
+  "intro": {
+    "vi": "Trò chơi thường có một **vòng lặp mãi mãi** kiểm tra liên tục: phím nào đang được bấm? Hai nhân vật có **đang chạm** nhau không?",
+    "en": "Games usually have a **forever** loop that keeps checking: which key is pressed? Are two characters **touching**?"
+  },
+  "hints": [
+    {
+      "vi": "Nam: **lặp lại mãi mãi** → **nếu phím mũi tên phải đang được bấm** thì **thay đổi x một lượng 5**; làm tương tự với phím trái.",
+      "en": "Nam: **forever** → **if right arrow pressed** then **change x by 5**; same for the left arrow."
+    },
+    {
+      "vi": "Quả táo: trong vòng lặp có sẵn, thêm **nếu đang chạm Nam** thì **thay đổi điểm một lượng 1** và **đặt y bằng 170**.",
+      "en": "Apple: inside the existing loop, add **if touching Nam** then **change điểm by 1** and **set y to 170**."
+    },
+    {
+      "vi": "Quên đưa táo lên lại thì táo chạm Nam nhiều khung hình liền và điểm tăng vọt. Khi bấm Chạy, đặt điểm thành 0 và hiện biến điểm.",
+      "en": "If the apple is not sent back up, it touches Nam for many frames and the score shoots up. When Run is pressed, set điểm to 0 and show it."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "forever",
+    "if",
+    "key_pressed",
+    "change_x",
+    "change_y",
+    "set_x",
+    "set_y",
+    "goto_xy",
+    "touching",
+    "set_var",
+    "change_var",
+    "show_var",
+    "play",
+    "compare",
+    "y",
+    "x",
+    "move",
+    "point_dir",
+    "wait",
+    "repeat"
+  ],
+  "starter": {
+    "backdrop": "park",
+    "variables": [
+      "điểm"
+    ],
+    "sprites": [
+      {
+        "name": "Nam",
+        "lib": "kidNam",
+        "x": 0,
+        "y": -130,
+        "size": 80,
+        "scripts": []
+      },
+      {
+        "name": "Quả táo",
+        "lib": "apple",
+        "x": 100,
+        "y": 170,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "goto_xy",
+                100,
+                170
+              ],
+              [
+                "forever",
+                [
+                  [
+                    "change_y",
+                    -6
+                  ],
+                  [
+                    "if",
+                    [
+                      "<",
+                      [
+                        "y"
+                      ],
+                      -170
+                    ],
+                    [
+                      [
+                        "set_y",
+                        170
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Nam": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "forever",
+              [
+                [
+                  "if",
+                  [
+                    "key_pressed",
+                    "right"
+                  ],
+                  [
+                    [
+                      "change_x",
+                      5
+                    ]
+                  ]
+                ],
+                [
+                  "if",
+                  [
+                    "key_pressed",
+                    "left"
+                  ],
+                  [
+                    [
+                      "change_x",
+                      -5
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "Quả táo": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_var",
+              "điểm",
+              0
+            ],
+            [
+              "show_var",
+              "điểm"
+            ],
+            [
+              "goto_xy",
+              100,
+              170
+            ],
+            [
+              "forever",
+              [
+                [
+                  "change_y",
+                  -6
+                ],
+                [
+                  "if",
+                  [
+                    "touching",
+                    "Nam"
+                  ],
+                  [
+                    [
+                      "change_var",
+                      "điểm",
+                      1
+                    ],
+                    [
+                      "play",
+                      "pop"
+                    ],
+                    [
+                      "set_y",
+                      170
+                    ]
+                  ]
+                ],
+                [
+                  "if",
+                  [
+                    "<",
+                    [
+                      "y"
+                    ],
+                    -170
+                  ],
+                  [
+                    [
+                      "set_y",
+                      170
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3.5,
+    "inputs": [
+      {
+        "t": 0.2,
+        "key": "right",
+        "dur": 0.67
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "touched",
+      "sprite": "Quả táo",
+      "target": "Nam"
+    },
+    {
+      "type": "varAtLeast",
+      "name": "điểm",
+      "min": 1
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "set_var",
+        "show_var"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "varEquals",
+      "name": "điểm",
+      "value": 2
+    }
+  ]
+}

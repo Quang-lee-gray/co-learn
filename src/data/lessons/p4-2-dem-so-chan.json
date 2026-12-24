@@ -1,0 +1,70 @@
+{
+  "id": "p4-2-dem-so-chan",
+  "kind": "py",
+  "level": 34,
+  "order": 2,
+  "tags": [
+    "list",
+    "algorithm"
+  ],
+  "title": {
+    "vi": "Đếm số chẵn",
+    "en": "Counting even numbers"
+  },
+  "goal": {
+    "vi": "Dòng 1: `n`. Dòng 2: `n` số nguyên. In số lượng số **chẵn** trong dãy.",
+    "en": "Line 1: `n`. Line 2: `n` whole numbers. Print how many are **even**."
+  },
+  "intro": {
+    "vi": "Thuật toán \"đếm\": biến `dem = 0`; đi qua từng phần tử, phần tử nào thỏa điều kiện thì `dem += 1`.",
+    "en": "The \"counting\" algorithm: `dem = 0`; go through each item and do `dem += 1` when it matches."
+  },
+  "hints": [
+    {
+      "vi": "`for x in ds:`",
+      "en": "`for x in ds:`"
+    },
+    {
+      "vi": "Số chẵn: `x % 2 == 0` (số 0 và số âm chẵn cũng tính).",
+      "en": "Even: `x % 2 == 0` (0 and negative even numbers count too)."
+    },
+    {
+      "vi": "In `dem` sau vòng lặp.",
+      "en": "Print `dem` after the loop."
+    }
+  ],
+  "starter": "n = int(input())\nds = list(map(int, input().split()))\n# Đếm số chẵn\n",
+  "solution": "n = int(input())\nds = list(map(int, input().split()))\ndem = 0\nfor x in ds:\n    if x % 2 == 0:\n        dem += 1\nprint(dem)\n",
+  "examples": [
+    {
+      "input": "6\n1 2 3 4 5 6",
+      "output": "3"
+    }
+  ],
+  "tests": [
+    {
+      "input": "3\n1 3 5"
+    },
+    {
+      "input": "4\n0 -2 7 8"
+    },
+    {
+      "input": "1\n10"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for",
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 7
+    }
+  ]
+}

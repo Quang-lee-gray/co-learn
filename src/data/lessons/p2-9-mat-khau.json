@@ -1,0 +1,73 @@
+{
+  "id": "p2-9-mat-khau",
+  "kind": "py",
+  "level": 32,
+  "order": 9,
+  "tags": [
+    "if",
+    "string"
+  ],
+  "title": {
+    "vi": "Mật khẩu bí mật",
+    "en": "Secret password"
+  },
+  "goal": {
+    "vi": "Đọc một dòng. Nếu đúng là `robot123` thì in `Mời vào!`, sai thì in `Sai mật khẩu`.",
+    "en": "Read one line. If it is exactly `robot123` print `Mời vào!`, otherwise print `Sai mật khẩu`."
+  },
+  "intro": {
+    "vi": "So sánh hai chuỗi bằng `==`. Chữ hoa và chữ thường là **khác nhau**: `\"Robot123\" == \"robot123\"` là sai.",
+    "en": "Compare two strings with `==`. Upper and lower case are **different**: `\"Robot123\" == \"robot123\"` is false."
+  },
+  "hints": [
+    {
+      "vi": "`mk = input()`",
+      "en": "`mk = input()`"
+    },
+    {
+      "vi": "`if mk == \"robot123\":`",
+      "en": "`if mk == \"robot123\":`"
+    },
+    {
+      "vi": "Dùng `else` cho trường hợp sai.",
+      "en": "Use `else` for a wrong password."
+    }
+  ],
+  "starter": "mk = input()\n",
+  "solution": "mk = input()\nif mk == \"robot123\":\n    print(\"Mời vào!\")\nelse:\n    print(\"Sai mật khẩu\")\n",
+  "examples": [
+    {
+      "input": "robot123",
+      "output": "Mời vào!"
+    },
+    {
+      "input": "123robot",
+      "output": "Sai mật khẩu"
+    }
+  ],
+  "tests": [
+    {
+      "input": "Robot123"
+    },
+    {
+      "input": "robot123"
+    },
+    {
+      "input": "robot1234"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

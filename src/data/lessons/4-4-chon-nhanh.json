@@ -1,0 +1,420 @@
+{
+  "level": 4,
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_eye_hue",
+    "go_eye_found_object",
+    "go_set_bumper_color",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_wait_until",
+    "variables"
+  ],
+  "end": "program",
+  "id": "4-4-chon-nhanh",
+  "order": 4,
+  "tags": [
+    "line",
+    "sensor",
+    "if"
+  ],
+  "title": {
+    "vi": "Chọn nhánh theo màu",
+    "en": "Pick the branch by colour"
+  },
+  "goal": {
+    "vi": "Vạch đánh dấu đỏ thì rẽ trái, xanh dương thì rẽ phải, rồi bám vạch tới ô Đích. Mỗi sân thử một màu.",
+    "en": "A red mark means turn left, a blue mark means turn right; then follow the line to the Finish. Each test field has a different colour."
+  },
+  "intro": {
+    "vi": "Một chương trình phải đúng trên **cả hai sân thử**. Bám mép cho tới khi mắt thấy **đỏ hoặc xanh dương**, rồi dùng **nếu … thì … nếu không thì …** để quyết định rẽ bên nào. Nhớ hỏi màu **trước khi** đi tiến 10 cm nhé!",
+    "en": "One program must work on **both test fields**. Follow the edge until the eye sees **red or blue**, then use **if … then … else …** to decide which way to turn. Check the colour **before** driving forward 10 cm!"
+  },
+  "hints": [
+    {
+      "vi": "**lặp cho đến khi ((mắt thấy màu đỏ?) hoặc (mắt thấy màu xanh dương?))** { bước bám mép }.",
+      "en": "**repeat until ((eye detects red?) or (eye detects blue?))** { edge step }."
+    },
+    {
+      "vi": "**nếu (mắt thấy màu đỏ?) thì** { đi tiến 10 → rẽ trái 90 } **nếu không thì** { đi tiến 10 → rẽ phải 90 }.",
+      "en": "**if (eye detects red?)** { forward 10 → turn left 90 } **else** { forward 10 → turn right 90 }."
+    },
+    {
+      "vi": "Cuối cùng bám mép tới khi mắt thấy màu xanh lá rồi dừng lại.",
+      "en": "Finally follow the edge until the eye sees green, then stop."
+    }
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "rb_logic",
+          [
+            "go_eye_detects",
+            "red"
+          ],
+          "OR",
+          [
+            "go_eye_detects",
+            "blue"
+          ]
+        ],
+        [
+          [
+            "rb_if_else",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                5
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                5
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            1.5,
+            "cm"
+          ]
+        ]
+      ],
+      [
+        "rb_if_else",
+        [
+          "go_eye_detects",
+          "red"
+        ],
+        [
+          [
+            "go_drive_for",
+            "forward",
+            10,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "left",
+            90
+          ]
+        ],
+        [
+          [
+            "go_drive_for",
+            "forward",
+            10,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ]
+        ]
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "go_eye_detects",
+          "green"
+        ],
+        [
+          [
+            "rb_if_else",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                5
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                5
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            1.5,
+            "cm"
+          ]
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ]
+    ]
+  },
+  "field": {
+    "base": "line-junctions",
+    "start": {
+      "x": 30,
+      "y": 110,
+      "heading": 90
+    },
+    "lines": [
+      {
+        "points": [
+          [
+            18,
+            110
+          ],
+          [
+            134,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            146,
+            110
+          ],
+          [
+            262,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            140,
+            116
+          ],
+          [
+            140,
+            178
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      }
+    ],
+    "zones": [
+      {
+        "id": "mark",
+        "shape": "rect",
+        "x": 134,
+        "y": 104,
+        "w": 12,
+        "h": 12,
+        "color": "#E03131"
+      },
+      {
+        "id": "dead",
+        "shape": "rect",
+        "x": 262,
+        "y": 95,
+        "w": 30,
+        "h": 30,
+        "color": "#495057",
+        "label": {
+          "vi": "Ngõ cụt",
+          "en": "Dead end"
+        }
+      },
+      {
+        "id": "finish",
+        "shape": "rect",
+        "x": 122,
+        "y": 178,
+        "w": 36,
+        "h": 32,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Finish"
+        }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "lines": [
+        {
+          "points": [
+            [
+              18,
+              110
+            ],
+            [
+              134,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              146,
+              110
+            ],
+            [
+              262,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              140,
+              104
+            ],
+            [
+              140,
+              42
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "mark",
+          "shape": "rect",
+          "x": 134,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#1C7ED6"
+        },
+        {
+          "id": "dead",
+          "shape": "rect",
+          "x": 262,
+          "y": 95,
+          "w": 30,
+          "h": 30,
+          "color": "#495057",
+          "label": {
+            "vi": "Ngõ cụt",
+            "en": "Dead end"
+          }
+        },
+        {
+          "id": "finish",
+          "shape": "rect",
+          "x": 122,
+          "y": 10,
+          "w": 36,
+          "h": 32,
+          "color": "#2DA44E",
+          "label": {
+            "vi": "Đích",
+            "en": "Finish"
+          }
+        }
+      ]
+    }
+  ],
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "finish",
+      "sensor": true
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "if"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 28
+    }
+  ]
+}

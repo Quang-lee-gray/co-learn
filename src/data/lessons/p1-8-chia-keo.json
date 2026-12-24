@@ -1,0 +1,69 @@
+{
+  "id": "p1-8-chia-keo",
+  "kind": "py",
+  "level": 31,
+  "order": 8,
+  "tags": [
+    "input",
+    "math"
+  ],
+  "title": {
+    "vi": "Chia kẹo",
+    "en": "Sharing sweets"
+  },
+  "goal": {
+    "vi": "Đọc số kẹo `k` rồi số bạn `b`. Chia đều: dòng 1 in mỗi bạn được mấy cái, dòng 2 in số kẹo còn dư.",
+    "en": "Read the number of sweets `k`, then the number of friends `b`. Share equally: line 1 prints how many each friend gets, line 2 prints how many are left."
+  },
+  "intro": {
+    "vi": "Python có hai phép chia số nguyên:\n`k // b` là **phần nguyên** (mỗi bạn được mấy cái), `k % b` là **phần dư** (còn lại mấy cái).\nVí dụ `17 // 5 = 3`, `17 % 5 = 2`.",
+    "en": "Python has two integer divisions:\n`k // b` is the **quotient** (how many each), `k % b` is the **remainder** (how many left).\nFor example `17 // 5 = 3`, `17 % 5 = 2`."
+  },
+  "hints": [
+    {
+      "vi": "Đọc hai số bằng `int(input())`.",
+      "en": "Read two numbers with `int(input())`."
+    },
+    {
+      "vi": "Mỗi bạn được `k // b` cái.",
+      "en": "Each friend gets `k // b`."
+    },
+    {
+      "vi": "Còn dư `k % b` cái — in trên dòng thứ hai.",
+      "en": "`k % b` are left — print it on the second line."
+    }
+  ],
+  "starter": "k = int(input())\nb = int(input())\n",
+  "solution": "k = int(input())\nb = int(input())\nprint(k // b)\nprint(k % b)\n",
+  "examples": [
+    {
+      "input": "17\n5",
+      "output": "3\n2"
+    }
+  ],
+  "tests": [
+    {
+      "input": "20\n4"
+    },
+    {
+      "input": "7\n10"
+    },
+    {
+      "input": "100\n7"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

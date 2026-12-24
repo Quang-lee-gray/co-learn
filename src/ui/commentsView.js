@@ -7,7 +7,7 @@
 import { t, getLang } from './i18n.js';
 import { escapeHtml, toast, confirmDialog } from './dialogs.js';
 import { icon } from './icons.js';
-import { apiGet, apiPost, apiDelete, apiErrorText } from './api.js';
+import { apiGet, apiPost, apiDelete, api, apiErrorText } from './api.js';
 import { avatarSvg } from './avatars.js';
 
 const MAX = 500;
@@ -51,20 +51,27 @@ function badgesHtml(author, defs, track, lang) {
   return `<div class="cm-badges"><span class="title-ribbon cm-ribbon" style="--bc:${escapeHtml(worn.color || '#868E96')}"><span class="title-ribbon-medal">${icon(worn.icon, 12)}</span><span class="title-ribbon-text">${escapeHtml(pick(worn.name, lang))}</span></span><span class="cm-medals">${medals}</span></div>`;
 }
 
-function itemHtml(c, data, opts, lang) {
+function itemHtml(c, data, opts, lang, st = {}) {
   const me = typeof opts.me === 'function' ? opts.me() : opts.me;
   const a = c.mine && me ? { ...c.author, ...me } : c.author;
   const role = a.role !== 'student' ? `<span class="cm-role">${escapeHtml(t(a.role === 'admin' ? 'role.admin' : 'role.teacher'))}</span>` : '';
   const canDel = (c.mine || data.canModerate) && !c.hidden;
+  const editing = c.mine && st.editing === c.id;
   return `<article class="cm-item ${c.mine ? 'mine' : ''} ${c.hidden ? 'is-hidden' : ''}" data-id="${c.id}">
     <span class="cm-avatar">${avatarSvg(a.avatar, 36)}</span>
     <div class="cm-main">
-      <div class="cm-head"><b class="cm-name">${escapeHtml(a.name)}</b>${role}<span class="cm-time" title="${escapeHtml(new Date(c.at).toLocaleString())}">${escapeHtml(ago(c.at))}</span>
+      <div class="cm-head"><b class="cm-name">${escapeHtml(a.name)}</b>${role}<span class="cm-time" title="${escapeHtml(new Date(c.at).toLocaleString())}">${escapeHtml(ago(c.at))}</span>${c.editedAt ? `<span class="cm-edited" title="${escapeHtml(new Date(c.editedAt).toLocaleString())}">· ${escapeHtml(t('cm.edited'))}</span>` : ''}
         ${c.hidden ? `<span class="cm-hidden-tag">${escapeHtml(t('cm.hidden'))}</span>` : ''}
+        ${c.mine && !c.hidden && !editing ? `<button type="button" class="btn btn-icon btn-ghost btn-sm cm-edit" data-edit="${c.id}" title="${escapeHtml(t('cm.edit'))}" aria-label="${escapeHtml(t('cm.edit'))}">${icon('edit', 14)}</button>` : ''}
         ${canDel ? `<button type="button" class="btn btn-icon btn-ghost btn-sm cm-del" data-del="${c.id}" title="${escapeHtml(t('cm.delete'))}" aria-label="${escapeHtml(t('cm.delete'))}">${icon('trash', 14)}</button>` : ''}</div>
       ${badgesHtml(a, opts.badgeDefs || [], opts.track, lang)}
-      <p class="cm-body">${escapeHtml(c.body)}</p>
-      ${c.masked ? `<p class="cm-masked">${icon('shield', 13)}<span>${escapeHtml(t('cm.masked'))}</span></p>` : ''}
+      ${editing ? `<form class="cm-editform" data-edit-form="${c.id}">
+        <textarea data-ta="edit" maxlength="${MAX}" rows="2" aria-label="${escapeHtml(t('cm.edit'))}">${escapeHtml(st.editDraft)}</textarea>
+        <div class="cmx-row"><span class="cm-count">${[...st.editDraft].length}/${MAX}</span><small>${escapeHtml(t('cm.editHint'))}</small>
+          <button type="button" class="btn btn-ghost btn-sm" data-edit-cancel>${escapeHtml(t('cm.cancel'))}</button>
+          <button type="submit" class="btn btn-primary btn-sm" ${st.editDraft.trim() ? '' : 'disabled'}>${escapeHtml(t('cm.save'))}</button></div>
+      </form>` : `<p class="cm-body">${escapeHtml(c.body)}</p>`}
+      ${!editing && c.masked ? `<p class="cm-masked">${icon('shield', 13)}<span>${escapeHtml(t('cm.masked'))}</span></p>` : ''}
     </div>
   </article>`;
 }
@@ -85,9 +92,10 @@ export function mountComments(host, opts) {
     if (!v || !v.host.isConnected) return;
     const a = document.activeElement;
     const focused = v.host.contains(a) && a.tagName === 'TEXTAREA';
+    const which = focused ? a.dataset.ta : null;
     const sel = focused ? [a.selectionStart, a.selectionEnd] : null;
     v.render();
-    if (focused) { const ta = v.host.querySelector('textarea'); ta.focus(); ta.setSelectionRange(sel[0], sel[1]); }
+    if (focused) { const ta = v.host.querySelector(`textarea[data-ta="${which}"]`); if (ta) { ta.focus(); ta.setSelectionRange(sel[0], sel[1]); } }
   };
 
   const render = () => {
@@ -100,7 +108,7 @@ export function mountComments(host, opts) {
       <form class="cmx-compose">
         <span class="cm-avatar">${avatarSvg(((typeof opts.me === 'function' ? opts.me() : opts.me) || {}).avatar || 0, 36)}</span>
         <div class="cmx-field">
-          <textarea maxlength="${MAX}" rows="1" placeholder="${escapeHtml(t('cm.placeholder'))}" aria-label="${escapeHtml(t('cm.placeholder'))}">${escapeHtml(st.draft)}</textarea>
+          <textarea data-ta="compose" maxlength="${MAX}" rows="1" placeholder="${escapeHtml(t('cm.placeholder'))}" aria-label="${escapeHtml(t('cm.placeholder'))}">${escapeHtml(st.draft)}</textarea>
           <div class="cmx-row"><span class="cm-count">${[...st.draft].length}/${MAX}</span><small>${escapeHtml(t('cm.rules'))}</small>
             <button class="btn btn-primary btn-sm" type="submit" ${st.draft.trim() ? '' : 'disabled'}>${icon('bubble', 15)}<span>${escapeHtml(t('cm.send'))}</span></button></div>
         </div>
@@ -109,10 +117,10 @@ export function mountComments(host, opts) {
         ${st.error ? `<p class="cm-empty">${icon('cloudOff', 22)}<span>${escapeHtml(st.error)}</span></p>`
           : !d ? `<p class="cm-empty">${escapeHtml(t('cm.loading'))}</p>`
           : !all.length ? `<p class="cm-empty">${escapeHtml(t('cm.empty'))}</p>`
-          : shown.map((c) => itemHtml(c, d, opts, lang)).join('')}
+          : shown.map((c) => itemHtml(c, d, opts, lang, st)).join('')}
         ${all.length > SHOW ? `<button type="button" class="cmx-more" data-more>${escapeHtml(st.showAll ? t('cm.less') : t('cm.more', { n: all.length - SHOW }))}</button>` : ''}
       </div>`;
-    const ta = host.querySelector('textarea');
+    const ta = host.querySelector('textarea[data-ta="compose"]');
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; };
     grow();
     ta.addEventListener('input', () => {
@@ -122,6 +130,23 @@ export function mountComments(host, opts) {
       grow();
     });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); host.querySelector('.cmx-compose').requestSubmit(); } });
+    // ô sửa bình luận
+    const et = host.querySelector('textarea[data-ta="edit"]');
+    if (et) {
+      const eg = () => { et.style.height = 'auto'; et.style.height = Math.min(200, et.scrollHeight) + 'px'; };
+      eg();
+      et.addEventListener('input', () => {
+        st.editDraft = et.value;
+        const f = et.closest('form');
+        f.querySelector('.cm-count').textContent = `${[...et.value].length}/${MAX}`;
+        f.querySelector('button[type="submit"]').disabled = !et.value.trim();
+        eg();
+      });
+      et.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); et.closest('form').requestSubmit(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); st.editing = null; render(); }
+      });
+    }
   };
 
   const load = async () => {
@@ -143,6 +168,24 @@ export function mountComments(host, opts) {
 
   host.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const ef = e.target.closest('[data-edit-form]');
+    if (ef) {
+      const cid = Number(ef.dataset.editForm);
+      const body = st.editDraft.trim();
+      if (!body || st.sending) return;
+      st.sending = true;
+      ef.querySelector('button[type="submit"]').disabled = true;
+      try {
+        const res = await api('PATCH', `comments/${cid}`, { body });
+        if (res && res.masked) toast(t('cm.maskedToast'), 'info');
+        st.editing = null;
+        await load();
+      } catch (err) {
+        toast(err && err.code === 'commentTooFast' ? t('cm.tooFast') : apiErrorText(err), 'error');
+        const b = ef.querySelector('button[type="submit"]'); if (b) b.disabled = false;
+      } finally { st.sending = false; }
+      return;
+    }
     const btn = host.querySelector('.cmx-compose button[type="submit"]');
     const body = st.draft.trim();
     if (!body || st.sending) return;
@@ -161,6 +204,18 @@ export function mountComments(host, opts) {
   });
   host.addEventListener('click', async (e) => {
     if (e.target.closest('[data-more]')) { st.showAll = !st.showAll; render(); return; }
+    if (e.target.closest('[data-edit-cancel]')) { st.editing = null; render(); return; }
+    const eb = e.target.closest('[data-edit]');
+    if (eb && st.data) {
+      const c = st.data.comments.find((x) => x.id === Number(eb.dataset.edit));
+      if (!c) return;
+      st.editing = c.id;
+      st.editDraft = c.mineBody || c.body;
+      render();
+      const et = host.querySelector('textarea[data-ta="edit"]');
+      if (et) { et.focus(); et.setSelectionRange(et.value.length, et.value.length); }
+      return;
+    }
     const b = e.target.closest('[data-del]');
     if (!b || !st.data) return;
     const c = st.data.comments.find((x) => x.id === Number(b.dataset.del));
@@ -182,5 +237,6 @@ export function mountComments(host, opts) {
       if (st.data) st.data.comments = st.data.comments.filter((x) => x.id !== m.id);
       repaint();
     } else if (m.type === 'add' && !(st.data && st.data.comments.some((x) => x.id === m.id))) load();
+    else if (m.type === 'edit') load();
   }, load);
 }

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [
+    {
+      "shape": "circle",
+      "x": 50,
+      "y": 250,
+      "r": 25,
+      "color": "#E5383B",
+      "id": "pad_red"
+    },
+    {
+      "shape": "circle",
+      "x": 250,
+      "y": 250,
+      "r": 25,
+      "color": "#2F6FEB",
+      "id": "pad_blue"
+    },
+    {
+      "shape": "rect",
+      "x": 225,
+      "y": 25,
+      "w": 50,
+      "h": 50,
+      "color": "#2DA44E",
+      "id": "pad_green"
+    },
+    {
+      "shape": "rect",
+      "x": 25,
+      "y": 25,
+      "w": 50,
+      "h": 50,
+      "color": "#FFC300",
+      "id": "pad_yellow"
+    }
+  ],
+  "lines": [
+    {
+      "points": [
+        [
+          110,
+          60
+        ],
+        [
+          190,
+          60
+        ],
+        [
+          200,
+          100
+        ],
+        [
+          150,
+          110
+        ],
+        [
+          100,
+          100
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": true,
+      "curve": true
+    }
+  ],
+  "walls": [
+    {
+      "x1": 20,
+      "y1": 150,
+      "x2": 70,
+      "y2": 150,
+      "t": 3
+    }
+  ],
+  "boxes": [
+    {
+      "x": 230,
+      "y": 140,
+      "w": 25,
+      "h": 25,
+      "color": "#8A94A6"
+    }
+  ],
+  "objects": [
+    {
+      "type": "cube",
+      "x": 120,
+      "y": 200,
+      "color": "red"
+    },
+    {
+      "type": "cube",
+      "x": 150,
+      "y": 222,
+      "color": "green"
+    },
+    {
+      "type": "cube",
+      "x": 180,
+      "y": 200,
+      "color": "blue"
+    },
+    {
+      "type": "ball",
+      "x": 100,
+      "y": 150,
+      "color": "yellow"
+    },
+    {
+      "type": "ball",
+      "x": 200,
+      "y": 150,
+      "color": "purple"
+    },
+    {
+      "type": "can",
+      "x": 150,
+      "y": 255
+    }
+  ],
+  "id": "free",
+  "order": 12,
+  "name": {
+    "vi": "Sân tự do",
+    "en": "Free play"
+  },
+  "description": {
+    "vi": "Sân rộng 300 × 300 cm với khối, bóng, lon, vùng màu và một đường line — tha hồ thử nghiệm!",
+    "en": "A big 300 × 300 cm field with cubes, balls, cans, color pads and a line — experiment freely!"
+  },
+  "width": 300,
+  "height": 300,
+  "background": "#F6F3EA",
+  "grid": {
+    "minor": 10,
+    "major": 50,
+    "labels": true,
+    "axes": true,
+    "style": "lines"
+  },
+  "start": {
+    "x": 150,
+    "y": 150,
+    "heading": 0
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "p2-4-nam-nhuan",
+  "kind": "py",
+  "level": 32,
+  "order": 4,
+  "tags": [
+    "if",
+    "logic"
+  ],
+  "title": {
+    "vi": "Năm nhuận",
+    "en": "Leap years"
+  },
+  "goal": {
+    "vi": "Đọc một năm. In `Năm nhuận` hoặc `Không nhuận`. Năm nhuận chia hết cho 4 nhưng không chia hết cho 100, **hoặc** chia hết cho 400.",
+    "en": "Read a year. Print `Năm nhuận` (leap) or `Không nhuận`. A leap year divides by 4 but not by 100, **or** divides by 400."
+  },
+  "intro": {
+    "vi": "Ghép điều kiện bằng `and` (cả hai đúng) và `or` (một trong hai đúng). Dùng dấu ngoặc cho rõ:\n`(y % 4 == 0 and y % 100 != 0) or y % 400 == 0`",
+    "en": "Combine conditions with `and` (both true) and `or` (either true). Brackets make it clear:\n`(y % 4 == 0 and y % 100 != 0) or y % 400 == 0`"
+  },
+  "hints": [
+    {
+      "vi": "\"Chia hết cho 4\" là `y % 4 == 0`.",
+      "en": "\"Divides by 4\" is `y % 4 == 0`."
+    },
+    {
+      "vi": "\"Không chia hết cho 100\" là `y % 100 != 0`.",
+      "en": "\"Does not divide by 100\" is `y % 100 != 0`."
+    },
+    {
+      "vi": "Thử năm 1900 (không nhuận) và 2000 (nhuận).",
+      "en": "Test 1900 (not leap) and 2000 (leap)."
+    }
+  ],
+  "starter": "y = int(input())\n# Kiểm tra năm nhuận\n",
+  "solution": "y = int(input())\nif (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:\n    print(\"Năm nhuận\")\nelse:\n    print(\"Không nhuận\")\n",
+  "examples": [
+    {
+      "input": "2024",
+      "output": "Năm nhuận"
+    },
+    {
+      "input": "1900",
+      "output": "Không nhuận"
+    }
+  ],
+  "tests": [
+    {
+      "input": "2000"
+    },
+    {
+      "input": "2023"
+    },
+    {
+      "input": "2100"
+    },
+    {
+      "input": "2400"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "sc-2-2-bam-vao-toi",
+  "level": 22,
+  "order": 2,
+  "tags": [
+    "click",
+    "sound"
+  ],
+  "title": {
+    "vi": "Bấm vào tôi!",
+    "en": "Click me!"
+  },
+  "goal": {
+    "vi": "Khi bấm vào Chó con, cún phát âm thanh, vẫy đuôi (đổi trang phục) và sủa \"Gâu gâu!\".",
+    "en": "When you click Dog, it plays a sound, wags its tail (changes costume) and barks \"Woof!\"."
+  },
+  "intro": {
+    "vi": "Khối mũ **khi bấm vào nhân vật này** chạy kịch bản khi em bấm chuột (hoặc chạm tay) lên nhân vật trên sân khấu.",
+    "en": "The hat **when this character is clicked** runs its script when you click (or tap) the character on the stage."
+  },
+  "hints": [
+    {
+      "vi": "Bắt đầu bằng khối mũ **khi bấm vào nhân vật này** (nhóm Sự kiện).",
+      "en": "Start with the hat **when this character is clicked** (Events)."
+    },
+    {
+      "vi": "Thêm **phát âm thanh**, **trang phục tiếp theo**, **nói \"Gâu gâu!\" trong 1 giây**.",
+      "en": "Add **play sound**, **next costume**, **say \"Woof!\" for 1 second**."
+    },
+    {
+      "vi": "khi bấm vào nhân vật này → phát âm thanh Boong → trang phục tiếp theo → nói \"Gâu gâu!\" trong 1 giây.",
+      "en": "when this character is clicked → play sound Boing → next costume → say \"Woof!\" for 1 second."
+    }
+  ],
+  "blocks": [
+    "click",
+    "flag",
+    "say_secs",
+    "say",
+    "play",
+    "play_wait",
+    "next_costume",
+    "wait",
+    "think_secs"
+  ],
+  "starter": {
+    "backdrop": "park",
+    "sprites": [
+      {
+        "name": "Chó con",
+        "lib": "nDog",
+        "x": 0,
+        "y": -60,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Chó con": [
+        {
+          "hat": "click",
+          "do": [
+            [
+              "play",
+              "boing"
+            ],
+            [
+              "next_costume"
+            ],
+            [
+              "say_secs",
+              "Gâu gâu!",
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3,
+    "inputs": [
+      {
+        "t": 1,
+        "click": "Chó con"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "said",
+      "sprite": "Chó con",
+      "text": "gâu",
+      "from": 1
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "costumeChanges",
+      "sprite": "Chó con",
+      "min": 1
+    }
+  ]
+}

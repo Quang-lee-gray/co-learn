@@ -1,0 +1,135 @@
+{
+  "id": "sc-2-9-di-bien",
+  "level": 22,
+  "order": 9,
+  "tags": [
+    "backdrop",
+    "events"
+  ],
+  "title": {
+    "vi": "Đi biển thôi!",
+    "en": "Let's go to the beach!"
+  },
+  "goal": {
+    "vi": "Nam nói \"Đi biển thôi!\" rồi đổi phông nền sang bãi biển. Khi phông nền đổi sang bãi biển, Nam nói \"Biển đẹp quá!\".",
+    "en": "Nam says \"Đi biển thôi!\" then switches the backdrop to the beach. When the backdrop switches to the beach, Nam says \"Biển đẹp quá!\"."
+  },
+  "intro": {
+    "vi": "Khối mũ **khi phông nền chuyển thành …** chạy mỗi khi sân khấu đổi sang phông nền đó — dùng để bắt đầu một **cảnh mới** trong câu chuyện.",
+    "en": "The hat **when backdrop switches to …** runs whenever the stage changes to that backdrop — great for starting a **new scene** in a story."
+  },
+  "hints": [
+    {
+      "vi": "Sau khi nói, thêm **đổi phông nền thành beach**.",
+      "en": "After speaking, add **switch backdrop to beach**."
+    },
+    {
+      "vi": "Kịch bản mới: khối mũ **khi phông nền chuyển thành beach**.",
+      "en": "New script: hat **when backdrop switches to beach**."
+    },
+    {
+      "vi": "Bên dưới: **nói \"Biển đẹp quá!\" trong 2 giây**.",
+      "en": "Below: **say \"Biển đẹp quá!\" for 2 seconds**."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "backdrop_switch",
+    "backdrop",
+    "next_backdrop",
+    "say_secs",
+    "say",
+    "wait",
+    "glide_xy"
+  ],
+  "starter": {
+    "backdrop": "park",
+    "sprites": [
+      {
+        "name": "Nam",
+        "lib": "kidNam",
+        "x": -80,
+        "y": -70,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "backdrop",
+                "park"
+              ],
+              [
+                "say_secs",
+                "Đi biển thôi!",
+                1.5
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Nam": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "backdrop",
+              "park"
+            ],
+            [
+              "say_secs",
+              "Đi biển thôi!",
+              1.5
+            ],
+            [
+              "backdrop",
+              "beach"
+            ]
+          ]
+        },
+        {
+          "hat": "backdrop_switch",
+          "key": "beach",
+          "do": [
+            [
+              "say_secs",
+              "Biển đẹp quá!",
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 4.5
+  },
+  "pass": [
+    {
+      "type": "backdropChanged"
+    },
+    {
+      "type": "said",
+      "sprite": "Nam",
+      "text": "biển đẹp",
+      "from": 1.4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "backdrop_switch"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 6
+    }
+  ]
+}

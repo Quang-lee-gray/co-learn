@@ -3,8 +3,10 @@
 import { WebGLRenderer, Vector3, SRGBColorSpace, CanvasTexture, LinearMipmapLinearFilter, LinearFilter } from 'three';
 
 export function makeRenderer(canvas) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+  // máy yếu (html[data-lite], src/ui/perf.js): không khử răng cưa, độ nét 1× -> nhẹ card đồ hoạ hơn nhiều
+  const lite = document.documentElement.hasAttribute('data-lite');
+  const renderer = new WebGLRenderer({ canvas, antialias: !lite, alpha: false, powerPreference: 'low-power' });
+  renderer.setPixelRatio(lite ? 1 : Math.min(1.5, window.devicePixelRatio || 1));
   renderer.outputColorSpace = SRGBColorSpace;
   return renderer;
 }

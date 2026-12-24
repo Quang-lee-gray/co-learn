@@ -1,0 +1,174 @@
+{
+  "id": "2-1-dung-truoc-tuong",
+  "level": 2,
+  "order": 1,
+  "tags": [
+    "sensor"
+  ],
+  "title": {
+    "vi": "Dừng trước tường",
+    "en": "Stop before the wall"
+  },
+  "goal": {
+    "vi": "Cho robot chạy tới và dừng ngay trước bức tường mà không chạm vào.",
+    "en": "Drive up to the wall and stop just in front of it without touching."
+  },
+  "intro": {
+    "vi": "Bức tường ở mỗi **sân thử** một chỗ khác nhau (bấm Sân 1, 2, 3 để xem). Vì vậy robot không thể đi một quãng cố định — nó phải dùng **mắt (Eye Sensor)** để biết khi nào tường đã ở gần.",
+    "en": "The wall is in a different place on each **test field** (click Field 1, 2, 3). So the robot cannot drive a fixed distance — it must use its **Eye Sensor** to know when the wall is close."
+  },
+  "hints": [
+    {
+      "vi": "Khối **đi tiến cho đến khi gặp vật** cho robot đi tới khi mắt thấy vật cản thì tự dừng.",
+      "en": "**drive forward until object** drives until the eye sees something, then stops."
+    },
+    {
+      "vi": "Hoặc: **đi tiến** → **chờ đến khi (mắt thấy vật?)** → **dừng lại**.",
+      "en": "Or: **drive forward** → **wait until (eye found an object?)** → **stop driving**."
+    },
+    {
+      "vi": "Chỉ cần một khối: **đi tiến cho đến khi gặp vật**.",
+      "en": "One block is enough: **drive forward until object**."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_eye_found_object",
+    "go_set_eye_range",
+    "rb_wait_until",
+    "rb_repeat_until",
+    "rb_repeat",
+    "rb_wait",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_until",
+        "forward",
+        "object"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "stop",
+        "shape": "rect",
+        "x": 40,
+        "y": 133,
+        "w": 120,
+        "h": 10,
+        "color": "#E8590C",
+        "outline": true
+      }
+    ],
+    "walls": [
+      {
+        "x1": 0,
+        "y1": 150,
+        "x2": 200,
+        "y2": 150,
+        "t": 4
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "stop",
+          "shape": "rect",
+          "x": 40,
+          "y": 93,
+          "w": 120,
+          "h": 10,
+          "color": "#E8590C",
+          "outline": true
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 110,
+          "x2": 200,
+          "y2": 110,
+          "t": 4
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "stop",
+          "shape": "rect",
+          "x": 40,
+          "y": 168,
+          "w": 120,
+          "h": 10,
+          "color": "#E8590C",
+          "outline": true
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 185,
+          "x2": 200,
+          "y2": 185,
+          "t": 4
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "sensorRange",
+      "sensor": "distance",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "sensorRange",
+      "sensor": "distance",
+      "min": 5,
+      "max": 15
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 4
+    }
+  ]
+}

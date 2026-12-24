@@ -1,0 +1,126 @@
+{
+  "id": "sc-2-5-phim-cach-nhay",
+  "level": 22,
+  "order": 5,
+  "tags": [
+    "keys",
+    "motion"
+  ],
+  "title": {
+    "vi": "Bấm phím cách để nhảy",
+    "en": "Space to jump"
+  },
+  "goal": {
+    "vi": "Mỗi lần bấm phím cách, ếch nhảy lên cao 80 bước rồi rơi xuống chỗ cũ.",
+    "en": "Each time space is pressed, the frog jumps up 80 steps and lands back."
+  },
+  "intro": {
+    "vi": "Khối mũ **khi bấm phím …** chạy kịch bản bên dưới mỗi lần phím đó được bấm — trò chơi dùng cách này để điều khiển nhân vật.",
+    "en": "The hat **when … key pressed** runs its script every time that key is pressed — games use this to control characters."
+  },
+  "hints": [
+    {
+      "vi": "Dùng khối mũ **khi bấm phím cách**.",
+      "en": "Use the hat **when space key pressed**."
+    },
+    {
+      "vi": "Đi lên: lặp lại 8 lần thay đổi y một lượng 10.",
+      "en": "Up: repeat 8 change y by 10."
+    },
+    {
+      "vi": "Rơi xuống: lặp lại 8 lần thay đổi y một lượng −10.",
+      "en": "Down: repeat 8 change y by −10."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "key",
+    "change_y",
+    "set_y",
+    "repeat",
+    "wait",
+    "play",
+    "next_costume"
+  ],
+  "starter": {
+    "backdrop": "forest",
+    "sprites": [
+      {
+        "name": "Ếch",
+        "lib": "kFrog",
+        "x": 0,
+        "y": -100,
+        "scripts": [
+          {
+            "hat": "key",
+            "key": "space",
+            "do": []
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Ếch": [
+        {
+          "hat": "key",
+          "key": "space",
+          "do": [
+            [
+              "repeat",
+              8,
+              [
+                [
+                  "change_y",
+                  10
+                ]
+              ]
+            ],
+            [
+              "repeat",
+              8,
+              [
+                [
+                  "change_y",
+                  -10
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3,
+    "inputs": [
+      {
+        "t": 0.5,
+        "key": "space"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "reached",
+      "sprite": "Ếch",
+      "y1": -30,
+      "from": 0.5
+    }
+  ],
+  "stars2": [
+    {
+      "type": "endIn",
+      "sprite": "Ếch",
+      "y1": -105,
+      "y2": -95
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 5
+    }
+  ]
+}

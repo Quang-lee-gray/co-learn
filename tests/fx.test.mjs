@@ -34,7 +34,7 @@ test('dịp lễ: đúng ngày thì có, hết dịp thì tự về ngày thư�
   }
   for (const o of OCCASIONS) {
     ok(o.name.vi && o.name.en && o.greet.vi && o.greet.en, 'đủ chữ hai thứ tiếng: ' + o.id);
-    ok(AMBIENT_KINDS.includes(o.fx), 'kiểu hạt có thật: ' + o.id);
+    for (const k of [].concat(o.fx)) ok(AMBIENT_KINDS.includes(k), 'kiểu hạt có thật: ' + o.id + ' – ' + k);
     ok(DECO_IDS.includes(o.deco), 'phụ kiện logo có thật: ' + o.id);
   }
 });
@@ -54,7 +54,7 @@ test('mã thời tiết WMO + nhiệt độ -> kiểu hiệu ứng', () => {
   eq(fromOpenMeteo({ current: { temperature_2m: 24.44, weather_code: 61, is_day: 0, wind_speed_10m: 7.6 } }), { temp: 24.4, code: 61, isDay: false, wind: 8 });
   eq(fromOpenMeteo({}), null);
   eq(normalizeWeatherSettings({ city: 'hcm' }), { city: 'hcm' });
-  eq(normalizeWeatherSettings({ city: '<x>' }), { city: 'hanoi' });
+  eq(normalizeWeatherSettings({ city: '<x>' }), { city: 'thanhhoa' });
   eq(roundCoord(21.0368), 21);
   ok(validCoord(21, 105) && !validCoord(NaN, 1) && !validCoord(91, 0));
   ok(CITIES.length >= 10);

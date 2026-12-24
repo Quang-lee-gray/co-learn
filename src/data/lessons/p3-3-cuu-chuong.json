@@ -1,0 +1,68 @@
+{
+  "id": "p3-3-cuu-chuong",
+  "kind": "py",
+  "level": 33,
+  "order": 3,
+  "tags": [
+    "for"
+  ],
+  "title": {
+    "vi": "Bảng cửu chương",
+    "en": "Times table"
+  },
+  "goal": {
+    "vi": "Đọc `n`, in bảng nhân `n` từ 1 đến 10, mỗi dòng dạng `n x i = kết_quả`. Ví dụ `2 x 3 = 6`.",
+    "en": "Read `n` and print the `n` times table from 1 to 10, each line like `n x i = result`, e.g. `2 x 3 = 6`."
+  },
+  "intro": {
+    "vi": "Vòng lặp chạy `i` từ 1 đến 10; mỗi vòng in một dòng.\n`print(n, \"x\", i, \"=\", n * i)` tự thêm dấu cách giữa các phần.",
+    "en": "Loop `i` from 1 to 10 and print one line each time.\n`print(n, \"x\", i, \"=\", n * i)` adds spaces between the parts."
+  },
+  "hints": [
+    {
+      "vi": "`for i in range(1, 11):`",
+      "en": "`for i in range(1, 11):`"
+    },
+    {
+      "vi": "Kết quả của dòng là `n * i`.",
+      "en": "The result is `n * i`."
+    },
+    {
+      "vi": "`print(n, \"x\", i, \"=\", n * i)`",
+      "en": "`print(n, \"x\", i, \"=\", n * i)`"
+    }
+  ],
+  "starter": "n = int(input())\n# In bảng nhân n\n",
+  "solution": "n = int(input())\nfor i in range(1, 11):\n    print(n, \"x\", i, \"=\", n * i)\n",
+  "examples": [
+    {
+      "input": "2",
+      "output": "2 x 1 = 2\n2 x 2 = 4\n2 x 3 = 6\n2 x 4 = 8\n2 x 5 = 10\n2 x 6 = 12\n2 x 7 = 14\n2 x 8 = 16\n2 x 9 = 18\n2 x 10 = 20"
+    }
+  ],
+  "tests": [
+    {
+      "input": "9"
+    },
+    {
+      "input": "5"
+    },
+    {
+      "input": "1"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "p3-8-tong-chan",
+  "kind": "py",
+  "level": 33,
+  "order": 8,
+  "tags": [
+    "for",
+    "math"
+  ],
+  "title": {
+    "vi": "Tổng các số chẵn",
+    "en": "Sum of even numbers"
+  },
+  "goal": {
+    "vi": "Đọc `n`, in tổng các số chẵn từ 2 đến `n` (gồm cả `n` nếu `n` chẵn).",
+    "en": "Read `n` and print the sum of the even numbers from 2 to `n` (including `n` if it is even)."
+  },
+  "intro": {
+    "vi": "Dùng một biến **cộng dồn**: bắt đầu `tong = 0`, mỗi vòng cộng thêm một số.\n`range(2, n + 1, 2)` nhảy 2 bước một lần: 2, 4, 6, …",
+    "en": "Use an **accumulator**: start with `tong = 0` and add a number each loop.\n`range(2, n + 1, 2)` jumps 2 at a time: 2, 4, 6, …"
+  },
+  "hints": [
+    {
+      "vi": "`tong = 0` trước vòng lặp.",
+      "en": "`tong = 0` before the loop."
+    },
+    {
+      "vi": "`for i in range(2, n + 1, 2):` → `tong = tong + i`",
+      "en": "`for i in range(2, n + 1, 2):` → `tong = tong + i`"
+    },
+    {
+      "vi": "In `tong` sau vòng lặp.",
+      "en": "Print `tong` after the loop."
+    }
+  ],
+  "starter": "n = int(input())\ntong = 0\n",
+  "solution": "n = int(input())\ntong = 0\nfor i in range(2, n + 1, 2):\n    tong = tong + i\nprint(tong)\n",
+  "examples": [
+    {
+      "input": "6",
+      "output": "12"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1"
+    },
+    {
+      "input": "7"
+    },
+    {
+      "input": "100"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

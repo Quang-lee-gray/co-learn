@@ -1,0 +1,174 @@
+{
+  "id": "sc-2-10-dap-chuot",
+  "level": 22,
+  "order": 10,
+  "tags": [
+    "click",
+    "variable"
+  ],
+  "title": {
+    "vi": "Đập chuột chũi",
+    "en": "Whack-a-mole"
+  },
+  "goal": {
+    "vi": "Chuột cứ 0,8 giây lại nhảy tới một chỗ ngẫu nhiên. Mỗi lần bấm trúng, biến \"điểm\" tăng 1 và phát \"pop\". Khi bấm Chạy, điểm bắt đầu từ 0.",
+    "en": "Every 0.8 seconds the mouse jumps to a random spot. Each hit adds 1 to \"điểm\" and plays \"pop\". When Run is pressed, the score starts at 0."
+  },
+  "intro": {
+    "vi": "Một nhân vật có thể có **nhiều kịch bản chạy cùng lúc**: một kịch bản cho chuột chạy lung tung, một kịch bản khác chờ được bấm để cộng điểm.",
+    "en": "One character can have **several scripts running at once**: one moves the mouse around, another waits for clicks to add points."
+  },
+  "hints": [
+    {
+      "vi": "Khi bấm Chạy: đặt điểm = 0, hiện biến điểm, rồi **lặp lại mãi mãi** { đi tới vị trí ngẫu nhiên → đợi 0,8 giây }.",
+      "en": "When Run: set điểm to 0, show variable, then **forever** { go to random position → wait 0.8 }."
+    },
+    {
+      "vi": "Kịch bản thứ hai: **khi nhân vật này được bấm**.",
+      "en": "Second script: **when this sprite clicked**."
+    },
+    {
+      "vi": "Bên dưới: thay đổi điểm một lượng 1, phát âm thanh pop.",
+      "en": "Below: change điểm by 1, start sound pop."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "click",
+    "forever",
+    "goto",
+    "goto_xy",
+    "wait",
+    "set_var",
+    "change_var",
+    "show_var",
+    "play",
+    "random",
+    "hide",
+    "show"
+  ],
+  "starter": {
+    "backdrop": "kbFarm",
+    "variables": [
+      "điểm"
+    ],
+    "sprites": [
+      {
+        "name": "Chuột",
+        "lib": "nMouse",
+        "x": 0,
+        "y": 0,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "set_var",
+                "điểm",
+                0
+              ],
+              [
+                "forever",
+                [
+                  [
+                    "goto",
+                    "_random_"
+                  ],
+                  [
+                    "wait",
+                    0.8
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Chuột": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_var",
+              "điểm",
+              0
+            ],
+            [
+              "show_var",
+              "điểm"
+            ],
+            [
+              "forever",
+              [
+                [
+                  "goto",
+                  "_random_"
+                ],
+                [
+                  "wait",
+                  0.8
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "hat": "click",
+          "do": [
+            [
+              "change_var",
+              "điểm",
+              1
+            ],
+            [
+              "play",
+              "pop"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3,
+    "inputs": [
+      {
+        "t": 0.5,
+        "click": "Chuột"
+      },
+      {
+        "t": 1.3,
+        "click": "Chuột"
+      },
+      {
+        "t": 2.1,
+        "click": "Chuột"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "varEquals",
+      "name": "điểm",
+      "value": 3
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "sound": "pop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "show_var"
+      ]
+    }
+  ]
+}

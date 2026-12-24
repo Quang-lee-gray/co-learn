@@ -1,0 +1,66 @@
+{
+  "id": "p1-9-nam-sau",
+  "kind": "py",
+  "level": 31,
+  "order": 9,
+  "tags": [
+    "input",
+    "fstring"
+  ],
+  "title": {
+    "vi": "Năm sau em mấy tuổi?",
+    "en": "How old next year?"
+  },
+  "goal": {
+    "vi": "Đọc tên rồi tuổi. In `<tên> ơi, năm sau bạn <tuổi + 1> tuổi!`",
+    "en": "Read a name, then an age. Print `<name> ơi, năm sau bạn <age + 1> tuổi!`"
+  },
+  "intro": {
+    "vi": "**Chuỗi f** giúp ghép chữ với số thật gọn: đặt chữ `f` trước dấu nháy, và viết biểu thức trong ngoặc nhọn:\n`print(f\"{ten} ơi, năm sau bạn {tuoi + 1} tuổi!\")`",
+    "en": "An **f-string** joins text and numbers neatly: put `f` before the quote and write expressions in braces:\n`print(f\"{ten} ơi, năm sau bạn {tuoi + 1} tuổi!\")`"
+  },
+  "hints": [
+    {
+      "vi": "`ten = input()` và `tuoi = int(input())`.",
+      "en": "`ten = input()` and `tuoi = int(input())`."
+    },
+    {
+      "vi": "Tuổi năm sau là `tuoi + 1`.",
+      "en": "Next year's age is `tuoi + 1`."
+    },
+    {
+      "vi": "`print(f\"{ten} ơi, năm sau bạn {tuoi + 1} tuổi!\")`",
+      "en": "`print(f\"{ten} ơi, năm sau bạn {tuoi + 1} tuổi!\")`"
+    }
+  ],
+  "starter": "# Đọc tên và tuổi\n",
+  "solution": "ten = input()\ntuoi = int(input())\nprint(f\"{ten} ơi, năm sau bạn {tuoi + 1} tuổi!\")\n",
+  "examples": [
+    {
+      "input": "Lan\n9",
+      "output": "Lan ơi, năm sau bạn 10 tuổi!"
+    }
+  ],
+  "tests": [
+    {
+      "input": "Minh Khang\n11"
+    },
+    {
+      "input": "Bảo\n6"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

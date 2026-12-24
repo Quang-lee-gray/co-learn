@@ -1,0 +1,96 @@
+{
+  "id": "1-7-luc-giac",
+  "level": 1,
+  "order": 7,
+  "tags": [
+    "draw",
+    "loop"
+  ],
+  "title": {
+    "vi": "Tổ ong lục giác",
+    "en": "Honeycomb hexagon"
+  },
+  "goal": {
+    "vi": "Vẽ hình lục giác đều (6 cạnh, mỗi cạnh 60 cm) giống ô tổ ong.",
+    "en": "Draw a regular hexagon (6 sides of 60 cm) like a honeycomb cell."
+  },
+  "intro": {
+    "vi": "Hình có bao nhiêu cạnh thì lặp lại bấy nhiêu lần. Góc rẽ mỗi lần vẫn tính bằng **360 : số cạnh**.",
+    "en": "Repeat once per side. Each turn is still **360 ÷ number of sides**."
+  },
+  "hints": [
+    {
+      "vi": "Lục giác có 6 cạnh → lặp lại 6 lần.",
+      "en": "A hexagon has 6 sides → repeat 6 times."
+    },
+    {
+      "vi": "Góc rẽ: 360 : 6 = 60°.",
+      "en": "Turn: 360 ÷ 6 = 60°."
+    },
+    {
+      "vi": "lặp lại 6 { đi tiến 60 cm → rẽ phải 60 độ }.",
+      "en": "repeat 6 { drive forward 60 cm → turn right 60° }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat",
+        6,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            60,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            60
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 90,
+      "y": 60,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

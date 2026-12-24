@@ -332,7 +332,7 @@ export class StageWorld {
   constructor(scene, renderer, bdTex) {
     this.scene = scene;
     this.renderer = renderer;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !document.documentElement.hasAttribute('data-lite'); // máy yếu: bỏ bóng đổ
     renderer.shadowMap.type = PCFSoftShadowMap;
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.root = new Group();

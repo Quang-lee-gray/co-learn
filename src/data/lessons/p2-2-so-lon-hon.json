@@ -1,0 +1,72 @@
+{
+  "id": "p2-2-so-lon-hon",
+  "kind": "py",
+  "level": 32,
+  "order": 2,
+  "tags": [
+    "if"
+  ],
+  "title": {
+    "vi": "Số nào lớn hơn?",
+    "en": "Which is bigger?"
+  },
+  "goal": {
+    "vi": "Đọc **một dòng** có hai số nguyên. In số lớn hơn; nếu hai số bằng nhau thì in `Bằng nhau`.",
+    "en": "Read **one line** with two whole numbers. Print the bigger one; if they are equal print `Bằng nhau`."
+  },
+  "intro": {
+    "vi": "Có nhiều trường hợp thì dùng `if … elif … else`. Máy kiểm tra lần lượt từ trên xuống, gặp điều kiện đúng đầu tiên thì làm và bỏ qua phần còn lại.\nPhép so sánh: `>`, `<`, `>=`, `<=`, `==`, `!=`.",
+    "en": "For several cases use `if … elif … else`. Conditions are checked top to bottom; the first true one runs and the rest are skipped.\nComparisons: `>`, `<`, `>=`, `<=`, `==`, `!=`."
+  },
+  "hints": [
+    {
+      "vi": "`a, b = map(int, input().split())`",
+      "en": "`a, b = map(int, input().split())`"
+    },
+    {
+      "vi": "Ba trường hợp: `a > b`, `b > a`, và bằng nhau.",
+      "en": "Three cases: `a > b`, `b > a`, and equal."
+    },
+    {
+      "vi": "Thử tự viết bằng `if / elif / else` thay vì `max()`.",
+      "en": "Try `if / elif / else` instead of `max()`."
+    }
+  ],
+  "starter": "a, b = map(int, input().split())\n# In số lớn hơn\n",
+  "solution": "a, b = map(int, input().split())\nif a > b:\n    print(a)\nelif b > a:\n    print(b)\nelse:\n    print(\"Bằng nhau\")\n",
+  "examples": [
+    {
+      "input": "3 8",
+      "output": "8"
+    },
+    {
+      "input": "5 5",
+      "output": "Bằng nhau"
+    }
+  ],
+  "tests": [
+    {
+      "input": "10 -2"
+    },
+    {
+      "input": "-4 -9"
+    },
+    {
+      "input": "7 7"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 7
+    }
+  ]
+}

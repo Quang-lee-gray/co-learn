@@ -1,0 +1,70 @@
+{
+  "id": "p5-2-da-giac",
+  "kind": "py",
+  "level": 35,
+  "order": 2,
+  "tags": [
+    "turtle",
+    "for",
+    "input"
+  ],
+  "title": {
+    "vi": "Đa giác đều n cạnh",
+    "en": "Regular polygons"
+  },
+  "goal": {
+    "vi": "Đọc số cạnh `n` (3 ≤ n ≤ 12). Vẽ **đa giác đều** `n` cạnh, mỗi cạnh dài 80, bắt đầu ở giữa, đi sang phải và quay **trái**.",
+    "en": "Read the number of sides `n` (3 ≤ n ≤ 12). Draw a **regular polygon** with `n` sides of length 80, starting at the centre, going right and turning **left**."
+  },
+  "intro": {
+    "vi": "Đi hết một vòng đa giác, rùa quay tổng cộng 360°. Vậy mỗi góc quay là `360 / n`: tam giác quay 120°, lục giác quay 60°…",
+    "en": "Going once round any polygon, the turtle turns 360° in total. So each turn is `360 / n`: 120° for a triangle, 60° for a hexagon…"
+  },
+  "hints": [
+    {
+      "vi": "`n = int(input())`",
+      "en": "`n = int(input())`"
+    },
+    {
+      "vi": "Góc quay mỗi lần: `360 / n`.",
+      "en": "Each turn: `360 / n`."
+    },
+    {
+      "vi": "`for i in range(n): turtle.forward(80); turtle.left(360 / n)` (mỗi lệnh một dòng).",
+      "en": "`for i in range(n): turtle.forward(80); turtle.left(360 / n)` (one command per line)."
+    }
+  ],
+  "starter": "import turtle\nn = int(input())\n# Vẽ đa giác đều n cạnh, cạnh 80\n",
+  "solution": "import turtle\nn = int(input())\nfor i in range(n):\n    turtle.forward(80)\n    turtle.left(360 / n)\n",
+  "graphics": true,
+  "examples": [
+    {
+      "input": "5"
+    },
+    {
+      "input": "3"
+    }
+  ],
+  "tests": [
+    {
+      "input": "8"
+    },
+    {
+      "input": "12"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

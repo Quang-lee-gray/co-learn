@@ -1,0 +1,78 @@
+{
+  "id": "p2-3-xep-loai",
+  "kind": "py",
+  "level": 32,
+  "order": 3,
+  "tags": [
+    "if"
+  ],
+  "title": {
+    "vi": "Xếp loại học lực",
+    "en": "Grading a score"
+  },
+  "goal": {
+    "vi": "Đọc điểm (có thể là số thực, từ 0 đến 10). In `Giỏi` nếu ≥ 8, `Khá` nếu ≥ 6.5, `Trung bình` nếu ≥ 5, còn lại `Yếu`.",
+    "en": "Read a score (may be a decimal, 0 to 10). Print `Giỏi` if ≥ 8, `Khá` if ≥ 6.5, `Trung bình` if ≥ 5, otherwise `Yếu`."
+  },
+  "intro": {
+    "vi": "Số thực đọc bằng `float(input())`.\nVới nhiều mức, xếp điều kiện **từ cao xuống thấp**: `if d >= 8` … `elif d >= 6.5` … — khi tới `elif`, máy đã biết `d < 8` rồi.",
+    "en": "Read decimals with `float(input())`.\nWith several levels, order the conditions **from high to low**: `if d >= 8` … `elif d >= 6.5` … — by the `elif`, we already know `d < 8`."
+  },
+  "hints": [
+    {
+      "vi": "`d = float(input())`",
+      "en": "`d = float(input())`"
+    },
+    {
+      "vi": "Mức cao nhất trước: `if d >= 8:`.",
+      "en": "Highest level first: `if d >= 8:`."
+    },
+    {
+      "vi": "Dùng 2 lần `elif` cho Khá và Trung bình, `else` cho Yếu.",
+      "en": "Use two `elif`s for Khá and Trung bình, `else` for Yếu."
+    }
+  ],
+  "starter": "d = float(input())\n# Xếp loại\n",
+  "solution": "d = float(input())\nif d >= 8:\n    print(\"Giỏi\")\nelif d >= 6.5:\n    print(\"Khá\")\nelif d >= 5:\n    print(\"Trung bình\")\nelse:\n    print(\"Yếu\")\n",
+  "examples": [
+    {
+      "input": "9",
+      "output": "Giỏi"
+    },
+    {
+      "input": "6.5",
+      "output": "Khá"
+    }
+  ],
+  "tests": [
+    {
+      "input": "5"
+    },
+    {
+      "input": "4.9"
+    },
+    {
+      "input": "8"
+    },
+    {
+      "input": "10"
+    },
+    {
+      "input": "0"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 9
+    }
+  ]
+}

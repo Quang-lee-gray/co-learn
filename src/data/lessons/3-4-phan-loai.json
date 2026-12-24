@@ -1,0 +1,303 @@
+{
+  "id": "3-4-phan-loai",
+  "level": 3,
+  "order": 4,
+  "tags": [
+    "gripper",
+    "if",
+    "loop"
+  ],
+  "title": {
+    "vi": "Phân loại màu",
+    "en": "Colour sorting"
+  },
+  "goal": {
+    "vi": "Gắp lần lượt 3 khối và đưa mỗi khối vào thùng cùng màu: đỏ bên trái, xanh dương bên phải.",
+    "en": "Pick up the 3 cubes one by one and put each in the bin of its colour: red on the left, blue on the right."
+  },
+  "intro": {
+    "vi": "Màu các khối thay đổi theo sân thử. Với mỗi khối: đi tới khi mắt thấy khối, cho **nam châm hút**, xem **mắt thấy màu gì**, rồi rẽ sang thùng đúng màu, **thả** khối và quay về đường giữa. Làm 3 lần — dùng vòng lặp cho gọn!",
+    "en": "The cube colours change between test fields. For each cube: drive until the eye sees it, **energize the magnet to boost**, check the **colour the eye detects**, turn to the matching bin, **drop** the cube and come back to the middle. Do it 3 times — use a loop!"
+  },
+  "hints": [
+    {
+      "vi": "Đặt **tầm mắt gần** ở đầu chương trình, rồi **đi tiến cho đến khi gặp vật** để dừng sát khối.",
+      "en": "Set the **eye to near range** first, then **drive forward until object** to stop right at the cube."
+    },
+    {
+      "vi": "Nếu (mắt thấy màu đỏ?) thì: rẽ trái 90, đi tiến 60, nam châm thả, đi lùi 60, rẽ phải 90. Nếu không thì làm ngược lại (rẽ phải trước).",
+      "en": "If (eye detects red?): left 90, forward 60, magnet drop, reverse 60, right 90. Else do the opposite (right first)."
+    },
+    {
+      "vi": "Đặt tất cả vào **lặp lại 3**: đi tới khi gặp vật → nam châm hút → nếu … thì … nếu không thì ….",
+      "en": "Put it all in **repeat 3**: drive until object → magnet boost → if … then … else …."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_energize",
+    "go_eye_found_object",
+    "go_eye_detects",
+    "go_eye_brightness",
+    "go_set_eye_range",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_repeat_until",
+    "rb_while",
+    "variables",
+    "functions"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_set_eye_range",
+        "near"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_set_eye_range",
+        "near"
+      ],
+      [
+        "rb_repeat",
+        3,
+        [
+          [
+            "go_drive_until",
+            "forward",
+            "object"
+          ],
+          [
+            "go_energize",
+            "magnet",
+            "boost"
+          ],
+          [
+            "rb_if_else",
+            [
+              "go_eye_detects",
+              "red"
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                90
+              ],
+              [
+                "go_drive_for",
+                "forward",
+                60,
+                "cm"
+              ],
+              [
+                "go_energize",
+                "magnet",
+                "drop"
+              ],
+              [
+                "go_drive_for",
+                "reverse",
+                60,
+                "cm"
+              ],
+              [
+                "go_turn_for",
+                "right",
+                90
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                90
+              ],
+              [
+                "go_drive_for",
+                "forward",
+                60,
+                "cm"
+              ],
+              [
+                "go_energize",
+                "magnet",
+                "drop"
+              ],
+              [
+                "go_drive_for",
+                "reverse",
+                60,
+                "cm"
+              ],
+              [
+                "go_turn_for",
+                "left",
+                90
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "sort",
+    "name": {
+      "vi": "Băng chuyền phân loại",
+      "en": "Sorting lane"
+    },
+    "width": 200,
+    "height": 240,
+    "start": {
+      "x": 100,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "red_bin",
+        "shape": "rect",
+        "x": 5,
+        "y": 60,
+        "w": 40,
+        "h": 160,
+        "color": "#E5383B",
+        "label": {
+          "vi": "Đỏ",
+          "en": "Red"
+        }
+      },
+      {
+        "id": "blue_bin",
+        "shape": "rect",
+        "x": 155,
+        "y": 60,
+        "w": 40,
+        "h": 160,
+        "color": "#2F6FEB",
+        "label": {
+          "vi": "Xanh dương",
+          "en": "Blue"
+        }
+      }
+    ],
+    "objects": [
+      {
+        "type": "cube",
+        "x": 100,
+        "y": 90,
+        "color": "red"
+      },
+      {
+        "type": "cube",
+        "x": 100,
+        "y": 140,
+        "color": "blue"
+      },
+      {
+        "type": "cube",
+        "x": 100,
+        "y": 190,
+        "color": "red"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "objects": [
+        {
+          "type": "cube",
+          "x": 100,
+          "y": 90,
+          "color": "blue"
+        },
+        {
+          "type": "cube",
+          "x": 100,
+          "y": 140,
+          "color": "red"
+        },
+        {
+          "type": "cube",
+          "x": 100,
+          "y": 190,
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "objects": [
+        {
+          "type": "cube",
+          "x": 100,
+          "y": 90,
+          "color": "red"
+        },
+        {
+          "type": "cube",
+          "x": 100,
+          "y": 140,
+          "color": "red"
+        },
+        {
+          "type": "cube",
+          "x": 100,
+          "y": 190,
+          "color": "blue"
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "objectsInZone",
+      "zone": "red_bin",
+      "filter": {
+        "kind": "cube",
+        "color": "red"
+      }
+    },
+    {
+      "type": "objectsInZone",
+      "zone": "blue_bin",
+      "filter": {
+        "kind": "cube",
+        "color": "blue"
+      }
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "if"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 22
+    }
+  ]
+}

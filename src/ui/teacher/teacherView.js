@@ -123,7 +123,7 @@ export class TeacherView {
           <button class="btn btn-ghost" data-act="exit">${icon('home', 18)}<span>${escapeHtml(t('tv.toApp'))}</span></button>
         </div>
       </header>
-      <nav class="tv-tabs" role="tablist">${this.tabList().map((id) => `<button role="tab" data-tab="${id}" aria-selected="${id === this.tab}">${icon(TAB_ICONS[id], 18)}<span>${escapeHtml(t('adm.tab.' + id))}</span></button>`).join('')}</nav>
+      <nav class="tv-tabs" role="tablist">${this.tabList().map((id) => `<button role="tab" data-tab="${id}" aria-selected="${id === this.tab}" title="${escapeHtml(t('adm.tab.' + id))}">${icon(TAB_ICONS[id], 18)}<span>${escapeHtml(t('adm.tab.' + id))}</span></button>`).join('')}</nav>
       <div class="tv-body">${this.tabHtml(lang)}</div>
     </div>`;
   }

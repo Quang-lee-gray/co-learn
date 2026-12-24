@@ -1,0 +1,159 @@
+{
+  "id": "2-4-vach-do",
+  "level": 2,
+  "order": 4,
+  "tags": [
+    "sensor"
+  ],
+  "title": {
+    "vi": "Dừng ở vạch đỏ",
+    "en": "Stop at the red line"
+  },
+  "goal": {
+    "vi": "Chạy tới vạch đỏ, dừng ngay trên vạch rồi kêu \"bíp\".",
+    "en": "Drive to the red line, stop right on it and beep."
+  },
+  "intro": {
+    "vi": "Mắt (Eye Sensor) nằm ở **mũi robot**, nhìn xuống mặt sân. Vạch đỏ ở mỗi sân thử một chỗ — hãy để mắt báo cho robot biết khi nào tới vạch, rồi bật **đèn nút đệm màu đỏ** báo hiệu.",
+    "en": "The **Eye Sensor** sits on the robot's nose, looking down. The red line moves on each test field — let the eye tell the robot when it reaches the line, then turn the **LED Bumper red** as a signal."
+  },
+  "hints": [
+    {
+      "vi": "Giống bài \"Dừng trước tường\", nhưng lần này chờ **màu** chứ không chờ vật cản.",
+      "en": "Like \"Stop before the wall\", but now wait for a **colour** instead of an object."
+    },
+    {
+      "vi": "Dùng **chờ đến khi (mắt thấy màu đỏ?)**, sau đó **dừng lại** và **đặt nút đệm màu đỏ** (nhóm Hiển thị).",
+      "en": "Use **wait until (eye detects red?)**, then **stop driving** and **set bumper to red** (Looks)."
+    },
+    {
+      "vi": "đi tiến → chờ đến khi (mắt thấy màu đỏ?) → dừng lại → đặt nút đệm màu đỏ.",
+      "en": "drive forward → wait until (eye detects red?) → stop driving → set bumper to red."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_eye_detects",
+    "go_eye_brightness",
+    "go_set_bumper_color",
+    "go_set_bumper_brightness",
+    "rb_wait_until",
+    "rb_repeat_until",
+    "rb_repeat",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_drive",
+        "forward"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive",
+        "forward"
+      ],
+      [
+        "rb_wait_until",
+        [
+          "go_eye_detects",
+          "red"
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ],
+      [
+        "go_set_bumper_color",
+        "bumper",
+        "red"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 25,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "line",
+        "shape": "rect",
+        "x": 40,
+        "y": 120,
+        "w": 120,
+        "h": 6,
+        "color": "#E5383B"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "line",
+          "shape": "rect",
+          "x": 40,
+          "y": 80,
+          "w": 120,
+          "h": 6,
+          "color": "#E5383B"
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "line",
+          "shape": "rect",
+          "x": 40,
+          "y": 165,
+          "w": 120,
+          "h": 6,
+          "color": "#E5383B"
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "floorColor",
+      "color": "red"
+    },
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "led",
+      "color": "red"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 5
+    }
+  ]
+}

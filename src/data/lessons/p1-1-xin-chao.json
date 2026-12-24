@@ -1,0 +1,56 @@
+{
+  "id": "p1-1-xin-chao",
+  "kind": "py",
+  "level": 31,
+  "order": 1,
+  "tags": [
+    "print"
+  ],
+  "title": {
+    "vi": "Xin chào, Python!",
+    "en": "Hello, Python!"
+  },
+  "goal": {
+    "vi": "In ra đúng 2 dòng:\n`Xin chào, Cố Learn!`\n`Em đang học Python.`",
+    "en": "Print exactly 2 lines:\n`Xin chào, Cố Learn!`\n`Em đang học Python.`"
+  },
+  "intro": {
+    "vi": "Lệnh `print()` in chữ ra **bảng kết quả**. Chữ phải đặt trong dấu ngoặc kép, ví dụ `print(\"Chào em\")`. Mỗi lệnh `print` in một dòng.\nBấm **Chạy** để thử, rồi bấm **Nộp bài** để máy chấm.",
+    "en": "`print()` shows text in the **output panel**. Put the text in quotes, e.g. `print(\"Hi\")`. Each `print` prints one line.\nPress **Run** to try it, then **Submit** to have it graded."
+  },
+  "hints": [
+    {
+      "vi": "Mỗi dòng cần một lệnh `print(...)`.",
+      "en": "Each line needs its own `print(...)`."
+    },
+    {
+      "vi": "Chữ in ra phải giống đề từng ký tự, kể cả dấu phẩy và dấu chấm.",
+      "en": "The text must match exactly, including the comma and full stop."
+    },
+    {
+      "vi": "`print(\"Xin chào, Cố Learn!\")` rồi `print(\"Em đang học Python.\")`",
+      "en": "`print(\"Xin chào, Cố Learn!\")` then `print(\"Em đang học Python.\")`"
+    }
+  ],
+  "starter": "# In ra 2 dòng theo đề bài\nprint(\"Xin chào\")\n",
+  "solution": "print(\"Xin chào, Cố Learn!\")\nprint(\"Em đang học Python.\")\n",
+  "examples": [
+    {
+      "input": "",
+      "output": "Xin chào, Cố Learn!\nEm đang học Python."
+    }
+  ],
+  "tests": [],
+  "stars2": [
+    {
+      "type": "mustCall",
+      "name": "print"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 2
+    }
+  ]
+}

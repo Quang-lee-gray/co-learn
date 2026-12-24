@@ -1,0 +1,26 @@
+{
+  "id": "grid",
+  "version": 1,
+  "order": 1,
+  "name": { "vi": "Sân lưới tọa độ", "en": "Coordinate grid" },
+  "description": {
+    "vi": "Sân 200 × 200 cm, mỗi ô lưới 10 cm. Gốc tọa độ (0, 0) ở góc dưới bên trái. Có 4 điểm mốc A, B, C, D để luyện đi đến tọa độ.",
+    "en": "A 200 × 200 cm field with a 10 cm grid. The origin (0, 0) is the bottom-left corner. Points A, B, C, D help you practise coordinates."
+  },
+  "width": 200,
+  "height": 200,
+  "border": true,
+  "background": "#F6F3EA",
+  "grid": { "minor": 10, "major": 50, "labels": true, "axes": true, "style": "lines" },
+  "start": { "x": 100, "y": 100, "heading": 0 },
+  "zones": [
+    { "shape": "circle", "x": 50, "y": 150, "r": 7, "color": "#F77F00", "label": "A", "id": "A" },
+    { "shape": "circle", "x": 150, "y": 150, "r": 7, "color": "#2F6FEB", "label": "B", "id": "B" },
+    { "shape": "circle", "x": 150, "y": 50, "r": 7, "color": "#2DA44E", "label": "C", "id": "C" },
+    { "shape": "circle", "x": 50, "y": 50, "r": 7, "color": "#8B5CF6", "label": "D", "id": "D" }
+  ],
+  "lines": [],
+  "walls": [],
+  "boxes": [],
+  "objects": []
+}

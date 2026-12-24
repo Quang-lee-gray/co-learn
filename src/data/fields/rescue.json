@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [
+    {
+      "shape": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 70,
+      "h": 70,
+      "color": "#FFC300",
+      "label": {
+        "vi": "Căn cứ",
+        "en": "Base"
+      },
+      "id": "base",
+      "labelPos": "top"
+    }
+  ],
+  "lines": [],
+  "walls": [],
+  "boxes": [
+    {
+      "x": 110,
+      "y": 90,
+      "w": 20,
+      "h": 50,
+      "color": "#9C6644"
+    },
+    {
+      "x": 190,
+      "y": 180,
+      "w": 50,
+      "h": 15,
+      "color": "#9C6644"
+    }
+  ],
+  "objects": [
+    {
+      "type": "person",
+      "id": "person1",
+      "x": 220,
+      "y": 235
+    },
+    {
+      "type": "person",
+      "id": "person2",
+      "x": 230,
+      "y": 90
+    },
+    {
+      "type": "person",
+      "id": "person3",
+      "x": 90,
+      "y": 220
+    },
+    {
+      "type": "person",
+      "id": "person4",
+      "x": 165,
+      "y": 150
+    }
+  ],
+  "id": "rescue",
+  "order": 11,
+  "name": {
+    "vi": "Giải cứu",
+    "en": "Rescue"
+  },
+  "description": {
+    "vi": "Tìm và gắp từng người (hình tròn màu cam) rồi đưa về Căn cứ màu vàng ở góc dưới bên trái.",
+    "en": "Find each person (orange circles), pick them up and bring them back to the yellow Base in the bottom-left corner."
+  },
+  "width": 280,
+  "height": 280,
+  "background": "#EEF2E6",
+  "grid": {
+    "minor": 10,
+    "major": 50,
+    "labels": true,
+    "axes": true,
+    "style": "lines"
+  },
+  "start": {
+    "x": 35,
+    "y": 35,
+    "heading": 0
+  }
+}

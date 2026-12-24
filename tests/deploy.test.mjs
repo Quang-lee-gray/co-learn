@@ -132,7 +132,7 @@ test('không đưa dữ liệu riêng lên VPS / vào ảnh Docker (data/, .env,
   const di = read('.dockerignore').split(/\r?\n/).map((s) => s.trim());
   for (const x of ['data', '.env', 'node_modules', 'dist', '.git', '.claude']) ok(di.includes(x), `.dockerignore thiếu ${x}`);
   const gi = read('.gitignore').split(/\r?\n/).map((s) => s.trim());
-  ok(gi.includes('data/') && gi.includes('.env'), '.gitignore: data/, .env');
+  ok((gi.includes('/data/') || gi.includes('data/')) && gi.includes('.env'), '.gitignore: /data/, .env');
   const up = read('deploy/upload-to-vps.sh');
   for (const x of ['./data', './.env', './node_modules', './.git', './.claude', './dist']) {
     ok(new RegExp(`--exclude=${x.replace(/\./g, '\\.')}(\\s|$)`).test(up), `upload-to-vps.sh phải loại ${x}`);

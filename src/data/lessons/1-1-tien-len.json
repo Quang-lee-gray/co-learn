@@ -1,0 +1,102 @@
+{
+  "id": "1-1-tien-len",
+  "level": 1,
+  "order": 1,
+  "tags": [
+    "move"
+  ],
+  "title": {
+    "vi": "Tiến lên!",
+    "en": "Go forward!"
+  },
+  "goal": {
+    "vi": "Cho robot đi thẳng vào ô Đích màu xanh.",
+    "en": "Drive the robot straight into the green goal."
+  },
+  "intro": {
+    "vi": "Robot đang quay mặt lên trên. Kéo khối **đi tiến … cm** từ nhóm **Truyền động**, gắn vào dưới khối **khi bắt đầu**, sửa số rồi bấm **Chạy**. Mỗi ô lưới nhỏ dài **10 cm**.",
+    "en": "The robot faces up. Drag the **drive forward for … cm** block from **Drivetrain**, attach it under **when started**, change the number and press **Run**. Each small grid square is **10 cm**."
+  },
+  "hints": [
+    {
+      "vi": "Ô Đích ở ngay phía trước robot — robot chỉ cần đi thẳng.",
+      "en": "The Goal is straight ahead — the robot only needs to drive straight."
+    },
+    {
+      "vi": "Dùng khối **đi tiến 20 cm**, rồi bấm vào số 20 để sửa thành số khác.",
+      "en": "Use **drive forward for 20 cm**, then click 20 to change it."
+    },
+    {
+      "vi": "Robot đứng ở y = 40, giữa ô Đích ở y = 170. Vậy robot cần đi tiến 170 − 40 = **130 cm**.",
+      "en": "The robot is at y = 40 and the Goal centre at y = 170, so drive forward 170 − 40 = **130 cm**."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        130,
+        "cm"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 40,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "goal",
+        "shape": "rect",
+        "x": 80,
+        "y": 150,
+        "w": 40,
+        "h": 40,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Goal"
+        }
+      }
+    ]
+  },
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxBlocks",
+      "count": 2
+    }
+  ],
+  "stars3": [
+    {
+      "type": "pose",
+      "x": 100,
+      "y": 170,
+      "tolerance": 5
+    }
+  ],
+  "illustration": {
+    "path": true
+  }
+}

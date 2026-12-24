@@ -1,0 +1,196 @@
+{
+  "id": "2-2-cham-roi-lui",
+  "level": 2,
+  "order": 2,
+  "tags": [
+    "sensor"
+  ],
+  "title": {
+    "vi": "Chạm rồi lùi",
+    "en": "Touch and back up"
+  },
+  "goal": {
+    "vi": "Cho robot chạy tới chạm tường, rồi lùi lại vào ô \"Về đây\".",
+    "en": "Drive until the robot touches the wall, then back up into the “Back here” box."
+  },
+  "intro": {
+    "vi": "Mũi robot có **nút đệm (LED Bumper)**: khi chạm vật cản, khối **nút đệm được bấm?** cho kết quả **đúng**. Tường ở mỗi sân thử một chỗ, nên hãy để nút đệm báo cho robot biết lúc nào đã chạm.",
+    "en": "The robot has an **LED Bumper** on its nose: when it touches something, **bumper pressed?** is **true**. The wall moves on each test field, so let the bumper tell the robot when it has touched."
+  },
+  "hints": [
+    {
+      "vi": "Đi tiến tới khi nút đệm báo **đúng**.",
+      "en": "Drive forward until the bumper reports **true**."
+    },
+    {
+      "vi": "Dùng **chờ đến khi** với khối **nút đệm được bấm?** (nhóm Cảm biến).",
+      "en": "Use **wait until** with **bumper pressed?** (Sensing)."
+    },
+    {
+      "vi": "đi tiến → chờ đến khi (nút đệm được bấm?) → đi lùi 25 cm.",
+      "en": "drive forward → wait until (bumper pressed?) → drive reverse for 25 cm."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_bumper_pressed",
+    "go_detected_crash",
+    "rb_wait_until",
+    "rb_repeat_until",
+    "rb_repeat",
+    "rb_wait",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_drive",
+        "forward"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive",
+        "forward"
+      ],
+      [
+        "rb_wait_until",
+        [
+          "go_bumper_pressed",
+          "bumper"
+        ]
+      ],
+      [
+        "go_drive_for",
+        "reverse",
+        25,
+        "cm"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "back",
+        "shape": "rect",
+        "x": 70,
+        "y": 92,
+        "w": 60,
+        "h": 20,
+        "color": "#B2F2BB",
+        "label": {
+          "vi": "Về đây",
+          "en": "Back here"
+        }
+      }
+    ],
+    "walls": [
+      {
+        "x1": 0,
+        "y1": 140,
+        "x2": 200,
+        "y2": 140,
+        "t": 4
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "back",
+          "shape": "rect",
+          "x": 70,
+          "y": 52,
+          "w": 60,
+          "h": 20,
+          "color": "#B2F2BB",
+          "label": {
+            "vi": "Về đây",
+            "en": "Back here"
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 100,
+          "x2": 200,
+          "y2": 100,
+          "t": 4
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "back",
+          "shape": "rect",
+          "x": 70,
+          "y": 127,
+          "w": 60,
+          "h": 20,
+          "color": "#B2F2BB",
+          "label": {
+            "vi": "Về đây",
+            "en": "Back here"
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 175,
+          "x2": 200,
+          "y2": 175,
+          "t": 4
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "touch"
+    },
+    {
+      "type": "reachZone",
+      "zone": "back"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "sensor"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 4
+    }
+  ]
+}

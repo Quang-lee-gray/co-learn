@@ -1,0 +1,59 @@
+{
+  "id": "p5-1-hinh-vuong",
+  "kind": "py",
+  "level": 35,
+  "order": 1,
+  "tags": [
+    "turtle",
+    "for"
+  ],
+  "title": {
+    "vi": "Rùa vẽ hình vuông",
+    "en": "Turtle square"
+  },
+  "goal": {
+    "vi": "Dùng rùa vẽ **hình vuông** cạnh 100, bắt đầu từ giữa tờ giấy, đi sang phải rồi quay **trái**.",
+    "en": "Use the turtle to draw a **square** with side 100, starting at the centre, going right and turning **left**."
+  },
+  "intro": {
+    "vi": "Thư viện `turtle` có một chú **rùa** cầm bút: `turtle.forward(100)` đi tới 100 bước (và vẽ), `turtle.left(90)` quay trái 90°. Gốc tọa độ (0, 0) ở giữa tờ giấy, rùa bắt đầu ở đó và nhìn sang phải.\nHình vuông = 4 lần (đi 100, quay 90°) — dùng vòng lặp `for i in range(4):` cho gọn.",
+    "en": "The `turtle` library has a **turtle** holding a pen: `turtle.forward(100)` moves 100 steps (drawing), `turtle.left(90)` turns left 90°. (0, 0) is the centre of the paper; the turtle starts there facing right.\nA square = 4 × (move 100, turn 90°) — use a `for i in range(4):` loop."
+  },
+  "hints": [
+    {
+      "vi": "Dòng đầu: `import turtle`.",
+      "en": "First line: `import turtle`."
+    },
+    {
+      "vi": "Mỗi cạnh: `turtle.forward(100)` rồi `turtle.left(90)`.",
+      "en": "Each side: `turtle.forward(100)` then `turtle.left(90)`."
+    },
+    {
+      "vi": "Lặp 4 lần: `for i in range(4):`",
+      "en": "Repeat 4 times: `for i in range(4):`"
+    }
+  ],
+  "starter": "import turtle\n\n# Vẽ hình vuông cạnh 100\nturtle.forward(100)\n",
+  "solution": "import turtle\nfor i in range(4):\n    turtle.forward(100)\n    turtle.left(90)\n",
+  "graphics": true,
+  "examples": [
+    {
+      "input": ""
+    }
+  ],
+  "tests": [],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

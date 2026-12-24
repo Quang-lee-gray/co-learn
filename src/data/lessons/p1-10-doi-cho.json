@@ -1,0 +1,68 @@
+{
+  "id": "p1-10-doi-cho",
+  "kind": "py",
+  "level": 31,
+  "order": 10,
+  "tags": [
+    "variable"
+  ],
+  "title": {
+    "vi": "Đổi chỗ hai số",
+    "en": "Swap two numbers"
+  },
+  "goal": {
+    "vi": "Đọc hai số `a` rồi `b`. Đổi chỗ để `a` giữ số thứ hai, `b` giữ số thứ nhất, rồi in `a` và `b` trên hai dòng.",
+    "en": "Read two numbers `a` then `b`. Swap them so `a` holds the second and `b` the first, then print `a` and `b` on two lines."
+  },
+  "intro": {
+    "vi": "Đổi chỗ hai cốc nước cần một cốc thứ ba. Python có cách gọn hơn: `a, b = b, a` — gán cùng lúc cả hai biến.",
+    "en": "Swapping two cups of water needs a third cup. Python has a neater way: `a, b = b, a` assigns both variables at once."
+  },
+  "hints": [
+    {
+      "vi": "Đọc `a` và `b` bằng `int(input())`.",
+      "en": "Read `a` and `b` with `int(input())`."
+    },
+    {
+      "vi": "Đổi chỗ: `a, b = b, a`.",
+      "en": "Swap: `a, b = b, a`."
+    },
+    {
+      "vi": "Rồi `print(a)` và `print(b)`.",
+      "en": "Then `print(a)` and `print(b)`."
+    }
+  ],
+  "starter": "a = int(input())\nb = int(input())\n# Đổi chỗ a và b\nprint(a)\nprint(b)\n",
+  "solution": "a = int(input())\nb = int(input())\na, b = b, a\nprint(a)\nprint(b)\n",
+  "examples": [
+    {
+      "input": "3\n8",
+      "output": "8\n3"
+    }
+  ],
+  "tests": [
+    {
+      "input": "5\n5"
+    },
+    {
+      "input": "-2\n10"
+    },
+    {
+      "input": "100\n1"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

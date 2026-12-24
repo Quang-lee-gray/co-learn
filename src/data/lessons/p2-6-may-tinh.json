@@ -1,0 +1,75 @@
+{
+  "id": "p2-6-may-tinh",
+  "kind": "py",
+  "level": 32,
+  "order": 6,
+  "tags": [
+    "if"
+  ],
+  "title": {
+    "vi": "Máy tính bỏ túi",
+    "en": "Pocket calculator"
+  },
+  "goal": {
+    "vi": "Đọc **một dòng** dạng `a phép b`, ví dụ `8 / 2` (phép là `+`, `-`, `*` hoặc `/`). In kết quả. Nếu chia cho 0 thì in `Không chia được cho 0`.",
+    "en": "Read **one line** like `a op b`, e.g. `8 / 2` (op is `+`, `-`, `*` or `/`). Print the result. When dividing by 0 print `Không chia được cho 0`."
+  },
+  "intro": {
+    "vi": "`a, phep, b = input().split()` tách thành 3 phần **chữ**; đổi `a`, `b` sang số bằng `int(...)`.\nSo sánh chữ cũng dùng `==`: `if phep == \"+\":`. Phép `/` luôn ra số thực (`8 / 2` là `4.0`).",
+    "en": "`a, phep, b = input().split()` gives 3 pieces of **text**; turn `a` and `b` into numbers with `int(...)`.\nCompare text with `==` too: `if phep == \"+\":`. `/` always gives a decimal (`8 / 2` is `4.0`)."
+  },
+  "hints": [
+    {
+      "vi": "Đổi `a = int(a)`, `b = int(b)` sau khi tách.",
+      "en": "Convert `a = int(a)`, `b = int(b)` after splitting."
+    },
+    {
+      "vi": "Mỗi phép một nhánh `if / elif`.",
+      "en": "One `if / elif` branch per operator."
+    },
+    {
+      "vi": "Với `/`: kiểm tra `b == 0` trước khi chia.",
+      "en": "For `/`: check `b == 0` before dividing."
+    }
+  ],
+  "starter": "a, phep, b = input().split()\n# Tính và in kết quả\n",
+  "solution": "a, phep, b = input().split()\na = int(a)\nb = int(b)\nif phep == \"+\":\n    print(a + b)\nelif phep == \"-\":\n    print(a - b)\nelif phep == \"*\":\n    print(a * b)\nelif b == 0:\n    print(\"Không chia được cho 0\")\nelse:\n    print(a / b)\n",
+  "examples": [
+    {
+      "input": "3 + 4",
+      "output": "7"
+    },
+    {
+      "input": "8 / 2",
+      "output": "4.0"
+    }
+  ],
+  "tests": [
+    {
+      "input": "9 - 12"
+    },
+    {
+      "input": "6 * 7"
+    },
+    {
+      "input": "5 / 0"
+    },
+    {
+      "input": "7 / 2"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 13
+    }
+  ]
+}

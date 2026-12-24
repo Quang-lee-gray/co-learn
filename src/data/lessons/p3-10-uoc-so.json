@@ -1,0 +1,70 @@
+{
+  "id": "p3-10-uoc-so",
+  "kind": "py",
+  "level": 33,
+  "order": 10,
+  "tags": [
+    "for",
+    "if"
+  ],
+  "title": {
+    "vi": "Tìm các ước",
+    "en": "Find the divisors"
+  },
+  "goal": {
+    "vi": "Đọc `n` (lớn hơn 0), in mọi ước của `n` từ nhỏ đến lớn, mỗi ước một dòng.",
+    "en": "Read `n` (greater than 0) and print every divisor of `n` from smallest to largest, one per line."
+  },
+  "intro": {
+    "vi": "`d` là **ước** của `n` khi `n` chia hết cho `d`, tức `n % d == 0`.\nThử lần lượt mọi `d` từ 1 đến `n`; đặt một `if` **bên trong** vòng lặp.",
+    "en": "`d` is a **divisor** of `n` when `n % d == 0`.\nTry every `d` from 1 to `n`; put an `if` **inside** the loop."
+  },
+  "hints": [
+    {
+      "vi": "`for d in range(1, n + 1):`",
+      "en": "`for d in range(1, n + 1):`"
+    },
+    {
+      "vi": "Bên trong: `if n % d == 0:`",
+      "en": "Inside: `if n % d == 0:`"
+    },
+    {
+      "vi": "Đúng thì `print(d)` (thụt lề 2 bậc).",
+      "en": "If so, `print(d)` (indented twice)."
+    }
+  ],
+  "starter": "n = int(input())\n",
+  "solution": "n = int(input())\nfor d in range(1, n + 1):\n    if n % d == 0:\n        print(d)\n",
+  "examples": [
+    {
+      "input": "12",
+      "output": "1\n2\n3\n4\n6\n12"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1"
+    },
+    {
+      "input": "13"
+    },
+    {
+      "input": "36"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for",
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

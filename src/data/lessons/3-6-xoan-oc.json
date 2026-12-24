@@ -1,0 +1,118 @@
+{
+  "id": "3-6-xoan-oc",
+  "level": 3,
+  "order": 6,
+  "tags": [
+    "draw",
+    "variable",
+    "loop"
+  ],
+  "title": {
+    "vi": "Xoắn ốc",
+    "en": "Spiral"
+  },
+  "goal": {
+    "vi": "Vẽ đường xoắn ốc vuông: mỗi đoạn dài hơn đoạn trước 10 cm, tất cả 12 đoạn.",
+    "en": "Draw a square spiral: each line is 10 cm longer than the one before, 12 lines in all."
+  },
+  "intro": {
+    "vi": "Biến **độ dài** bắt đầu bằng 10. Mỗi vòng lặp: robot đi một đoạn dài bằng **độ dài**, rẽ phải 90 độ, rồi **tăng độ dài thêm 10**. Nhờ biến thay đổi sau mỗi lần lặp, các đoạn cứ dài dần ra — vệt đường đi thành hình xoắn ốc.",
+    "en": "The variable **length** starts at 10. Each loop: drive **length** cm, turn right 90°, then **change length by 10**. Because the variable grows every loop, the track becomes a spiral."
+  },
+  "hints": [
+    {
+      "vi": "Dùng **lặp lại 12**.",
+      "en": "Use **repeat 12**."
+    },
+    {
+      "vi": "Trong vòng lặp: đi tiến (**độ dài**) cm → rẽ phải 90 → **tăng độ dài thêm 10**.",
+      "en": "Inside the loop: drive forward (**length**) cm → turn right 90 → **change length by 10**."
+    },
+    {
+      "vi": "đặt độ dài thành 10 → lặp lại 12 { đi tiến (độ dài) → rẽ phải 90 → tăng độ dài thêm 10 }.",
+      "en": "set length to 10 → repeat 12 { forward (length) → right 90 → change length by 10 }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat",
+    "rb_arith",
+    "variables"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "set",
+        "độ dài",
+        10
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "set",
+        "độ dài",
+        10
+      ],
+      [
+        "rb_repeat",
+        12,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            [
+              "get",
+              "độ dài"
+            ],
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ],
+          [
+            "change",
+            "độ dài",
+            10
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 120,
+      "y": 120,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 90,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "variable"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 6
+    }
+  ]
+}

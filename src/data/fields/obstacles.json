@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [
+    {
+      "shape": "rect",
+      "x": 280,
+      "y": 70,
+      "w": 36,
+      "h": 60,
+      "color": "#2DA44E",
+      "label": {
+        "vi": "Đích",
+        "en": "Goal"
+      },
+      "id": "goal"
+    }
+  ],
+  "lines": [],
+  "walls": [],
+  "boxes": [
+    {
+      "x": 80,
+      "y": 70,
+      "w": 20,
+      "h": 130,
+      "color": "#8A94A6"
+    },
+    {
+      "x": 150,
+      "y": 0,
+      "w": 20,
+      "h": 125,
+      "color": "#8A94A6"
+    },
+    {
+      "x": 220,
+      "y": 80,
+      "w": 20,
+      "h": 120,
+      "color": "#8A94A6"
+    }
+  ],
+  "objects": [
+    {
+      "type": "can",
+      "id": "can1",
+      "x": 125,
+      "y": 40
+    },
+    {
+      "type": "can",
+      "id": "can2",
+      "x": 195,
+      "y": 165
+    }
+  ],
+  "id": "obstacles",
+  "order": 9,
+  "name": {
+    "vi": "Vượt chướng ngại",
+    "en": "Obstacle course"
+  },
+  "description": {
+    "vi": "Đi từ bên trái sang vùng Đích bên phải, tránh các khối chắn đường. Cảm biến khoảng cách sẽ giúp em phát hiện vật cản.",
+    "en": "Get from the left side to the Goal on the right without hitting the blocks. The distance sensor helps you detect obstacles."
+  },
+  "width": 320,
+  "height": 200,
+  "background": "#F6F3EA",
+  "grid": {
+    "minor": 10,
+    "major": 50,
+    "labels": true,
+    "axes": true,
+    "style": "lines"
+  },
+  "start": {
+    "x": 25,
+    "y": 100,
+    "heading": 90
+  }
+}

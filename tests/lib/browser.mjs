@@ -108,6 +108,8 @@ export async function openApp(browser, url, viewport = { width: 1366, height: 76
   // Hiệu ứng thời tiết / dịp lễ (2.21.0-beta.19): các bài khác tắt cho ổn định (opts.fx: bật như thật, máy ở Hà Nội)
   if (!opts.fx) await context.addInitScript(() => { try { localStorage.setItem('rn.fxOn', '0'); } catch (_) { /* trang trống */ } });
   else if (/^https?:/.test(url)) { await context.grantPermissions(['geolocation'], { origin: new URL(url).origin }); await context.setGeolocation({ latitude: 21.0368, longitude: 105.8342 }); }
+  // chế độ máy yếu tự động có thể bật giữa chừng khi máy chạy test đang bận -> tắt để kết quả ổn định (bài test riêng bật bằng opts.lite)
+  if (!opts.lite) await context.addInitScript(() => { try { localStorage.setItem('rn.lite', 'off'); } catch (_) { /* trang trống */ } });
   const page = await context.newPage();
   const problems = watchProblems(page);
   let account = null;

@@ -1,0 +1,69 @@
+{
+  "id": "p1-2-chao-ten",
+  "kind": "py",
+  "level": 31,
+  "order": 2,
+  "tags": [
+    "input"
+  ],
+  "title": {
+    "vi": "Chào tên em",
+    "en": "Say my name"
+  },
+  "goal": {
+    "vi": "Đọc **một dòng** là tên một bạn, rồi in `Xin chào, <tên>!`",
+    "en": "Read **one line** with a name, then print `Xin chào, <name>!`"
+  },
+  "intro": {
+    "vi": "`input()` đọc một dòng chữ người dùng gõ vào. Cất vào **biến** để dùng lại: `ten = input()`.\nNối chữ bằng dấu `+`: `\"Xin chào, \" + ten + \"!\"`.\nKhi chấm, máy tự đưa tên vào cho `input()` — em không cần in câu hỏi.",
+    "en": "`input()` reads one line typed by the user. Store it in a **variable**: `ten = input()`.\nJoin text with `+`: `\"Xin chào, \" + ten + \"!\"`.\nWhen grading, the computer types the name for `input()` — no need to print a question."
+  },
+  "hints": [
+    {
+      "vi": "Dòng đầu: `ten = input()`.",
+      "en": "First line: `ten = input()`."
+    },
+    {
+      "vi": "Nối chữ: `\"Xin chào, \" + ten + \"!\"`.",
+      "en": "Join: `\"Xin chào, \" + ten + \"!\"`."
+    },
+    {
+      "vi": "Đừng quên dấu cách sau dấu phẩy và dấu `!` ở cuối.",
+      "en": "Remember the space after the comma and the `!` at the end."
+    }
+  ],
+  "starter": "# Đọc tên rồi in lời chào\n",
+  "solution": "ten = input()\nprint(\"Xin chào, \" + ten + \"!\")\n",
+  "examples": [
+    {
+      "input": "Lan",
+      "output": "Xin chào, Lan!"
+    },
+    {
+      "input": "Minh Anh",
+      "output": "Xin chào, Minh Anh!"
+    }
+  ],
+  "tests": [
+    {
+      "input": "Bảo"
+    },
+    {
+      "input": "Hoa Mai Linh"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "canvas",
+  "version": 1,
+  "order": 2,
+  "name": { "vi": "Bảng vẽ", "en": "Drawing board" },
+  "description": {
+    "vi": "Tấm bảng trắng 240 × 240 cm để robot vẽ hình. Nhớ dùng khối \"hạ bút\" trước khi vẽ nhé!",
+    "en": "A 240 × 240 cm whiteboard for drawing. Remember to put the pen down first!"
+  },
+  "width": 240,
+  "height": 240,
+  "border": true,
+  "background": "#FFFFFF",
+  "grid": { "minor": 20, "major": 60, "labels": false, "axes": false, "style": "dots" },
+  "start": { "x": 120, "y": 120, "heading": 0 },
+  "zones": [],
+  "lines": [],
+  "walls": [],
+  "boxes": [],
+  "objects": []
+}

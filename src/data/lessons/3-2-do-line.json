@@ -1,0 +1,193 @@
+{
+  "id": "3-2-do-line",
+  "level": 3,
+  "order": 2,
+  "tags": [
+    "sensor",
+    "line",
+    "loop"
+  ],
+  "title": {
+    "vi": "Dò line",
+    "en": "Line following"
+  },
+  "goal": {
+    "vi": "Cho robot bám theo đường đen đi hết một vòng rồi về vạch Đích.",
+    "en": "Follow the black line all the way round and come back to the finish."
+  },
+  "intro": {
+    "vi": "Robot bám theo **mép trái** của đường: nếu mắt thấy **tối** (đang ở trên đường đen) thì rẽ trái một chút; nếu thấy **sáng** (nền trắng) thì rẽ phải một chút. Mỗi lần rẽ xong, đi tiến một đoạn ngắn. Lặp lại mãi — robot sẽ uốn lượn theo đường.",
+    "en": "The robot follows the **left edge** of the line: if the eye sees **dark** (on the black line) it turns left a little; if it sees **bright** (white floor) it turns right a little. After each turn it drives a short step. Repeat forever and the robot wiggles along the line."
+  },
+  "hints": [
+    {
+      "vi": "Dùng khối **độ sáng mắt đo (%)**: dưới 50 là đang ở trên đường đen.",
+      "en": "Use **eye brightness in %**: below 50 means you are on the black line."
+    },
+    {
+      "vi": "lặp lại mãi mãi { nếu (độ sáng mắt đo < 50) thì { rẽ trái 5 độ } nếu không thì { rẽ phải 5 độ } → đi tiến 1,5 cm }.",
+      "en": "forever { if (eye brightness < 50) { turn left 5° } else { turn right 5° } → drive forward 1.5 cm }."
+    },
+    {
+      "vi": "Đặt tốc độ đi và tốc độ rẽ khoảng 70% để chạy nhanh hơn mà không văng khỏi đường.",
+      "en": "Set drive and turn velocity to about 70% to go faster without losing the line."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_forever",
+    "rb_repeat",
+    "rb_repeat_until",
+    "rb_while",
+    "variables"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ],
+      [
+        "rb_forever",
+        [
+          [
+            "rb_if_else",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                5
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                5
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            1.5,
+            "cm"
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "line",
+    "zones": [
+      {
+        "id": "cp1",
+        "shape": "rect",
+        "x": 245,
+        "y": 90,
+        "w": 55,
+        "h": 40,
+        "hidden": true
+      },
+      {
+        "id": "cp2",
+        "shape": "rect",
+        "x": 140,
+        "y": 160,
+        "w": 40,
+        "h": 60,
+        "hidden": true
+      },
+      {
+        "id": "cp3",
+        "shape": "rect",
+        "x": 0,
+        "y": 90,
+        "w": 60,
+        "h": 40,
+        "hidden": true
+      },
+      {
+        "id": "finish",
+        "shape": "rect",
+        "x": 55,
+        "y": 15,
+        "w": 40,
+        "h": 50,
+        "color": "#2DA44E",
+        "outline": true,
+        "label": {
+          "vi": "Đích",
+          "en": "Finish"
+        }
+      }
+    ]
+  },
+  "end": "goal",
+  "timeLimit": 150,
+  "pass": [
+    {
+      "type": "visitZones",
+      "zones": [
+        "cp1",
+        "cp2",
+        "cp3",
+        "finish"
+      ]
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxTime",
+      "seconds": 70
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 9
+    }
+  ]
+}

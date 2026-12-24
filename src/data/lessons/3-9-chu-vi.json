@@ -1,0 +1,144 @@
+{
+  "id": "3-9-chu-vi",
+  "level": 3,
+  "order": 9,
+  "tags": [
+    "draw",
+    "variable"
+  ],
+  "title": {
+    "vi": "Đo chu vi",
+    "en": "Measure the perimeter"
+  },
+  "goal": {
+    "vi": "Đi một vòng hình chữ nhật 100 × 60 cm, vừa đi vừa cộng quãng đường vào biến, rồi in chu vi ra Bảng thông báo.",
+    "en": "Drive once round a 100 × 60 cm rectangle, adding each side to a variable as you go, then print the perimeter."
+  },
+  "intro": {
+    "vi": "Biến như một **cuốn sổ**: bắt đầu ghi 0, đi xong cạnh nào thì **cộng thêm** độ dài cạnh đó. Hết vòng, sổ ghi đúng chu vi.",
+    "en": "A variable is like a **notebook**: start at 0 and **add** each side's length after driving it. After the round, it holds the perimeter."
+  },
+  "hints": [
+    {
+      "vi": "Đặt **quãng đường** = 0.",
+      "en": "Set **quãng đường** to 0."
+    },
+    {
+      "vi": "Lặp lại 2 lần: đi 100 → thay đổi quãng đường thêm 100 → rẽ phải 90 → đi 60 → thay đổi thêm 60 → rẽ phải 90.",
+      "en": "Repeat 2 times: drive 100 → change quãng đường by 100 → turn right 90 → drive 60 → change by 60 → turn right 90."
+    },
+    {
+      "vi": "Sau vòng lặp: **in (quãng đường)**.",
+      "en": "After the loop: **print (quãng đường)**."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat",
+    "rb_arith",
+    "math_number",
+    "variables",
+    "go_print",
+    "rb_join"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "set",
+        "quãng đường",
+        0
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "set",
+        "quãng đường",
+        0
+      ],
+      [
+        "rb_repeat",
+        2,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            100,
+            "cm"
+          ],
+          [
+            "change",
+            "quãng đường",
+            100
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            60,
+            "cm"
+          ],
+          [
+            "change",
+            "quãng đường",
+            60
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ]
+        ]
+      ],
+      [
+        "go_print",
+        [
+          "get",
+          "quãng đường"
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 70,
+      "y": 60,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 60,
+  "pass": [
+    {
+      "type": "output",
+      "matchSolution": true
+    },
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "variable"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 10
+    }
+  ]
+}

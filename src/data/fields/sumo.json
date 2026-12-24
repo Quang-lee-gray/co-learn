@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [
+    {
+      "shape": "circle",
+      "x": 130,
+      "y": 130,
+      "r": 104,
+      "color": "#1F2430",
+      "id": "ring_edge"
+    },
+    {
+      "shape": "circle",
+      "x": 130,
+      "y": 130,
+      "r": 100,
+      "color": "#F8F9FA",
+      "id": "ring"
+    }
+  ],
+  "lines": [],
+  "walls": [],
+  "boxes": [],
+  "objects": [
+    {
+      "type": "can",
+      "id": "can1",
+      "x": 130,
+      "y": 190,
+      "color": "red"
+    },
+    {
+      "type": "can",
+      "id": "can2",
+      "x": 70,
+      "y": 130,
+      "color": "blue"
+    },
+    {
+      "type": "can",
+      "id": "can3",
+      "x": 190,
+      "y": 130,
+      "color": "green"
+    },
+    {
+      "type": "can",
+      "id": "can4",
+      "x": 130,
+      "y": 70,
+      "color": "orange"
+    },
+    {
+      "type": "can",
+      "id": "can5",
+      "x": 90,
+      "y": 90,
+      "color": "purple"
+    }
+  ],
+  "id": "sumo",
+  "order": 10,
+  "name": {
+    "vi": "Đẩy khối / Sumo",
+    "en": "Push / Sumo"
+  },
+  "description": {
+    "vi": "Đẩy hết các lon ra khỏi vòng tròn trắng. Mép vòng có viền đen — đừng để robot ra ngoài nhé!",
+    "en": "Push all the cans out of the white ring. The ring has a black edge — keep your robot inside!"
+  },
+  "width": 260,
+  "height": 260,
+  "background": "#CED4DA",
+  "grid": false,
+  "start": {
+    "x": 130,
+    "y": 130,
+    "heading": 0
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "id": "1-2-re-goc",
+  "level": 1,
+  "order": 2,
+  "tags": [
+    "move"
+  ],
+  "title": {
+    "vi": "Rẽ góc",
+    "en": "Turn the corner"
+  },
+  "goal": {
+    "vi": "Đi lên, rẽ phải rồi đi tiếp vào ô Đích.",
+    "en": "Drive up, turn right and drive on into the goal."
+  },
+  "intro": {
+    "vi": "Ô Đích không nằm thẳng phía trước nữa. Robot cần đi lên, **rẽ phải 90 độ** rồi đi tiếp. Khối **đi tiến 120 cm** đã có sẵn — em thêm các khối còn lại nhé.",
+    "en": "The Goal is not straight ahead any more. Drive up, **turn right for 90 degrees**, then keep going. **drive forward for 120 cm** is already there — add the rest."
+  },
+  "hints": [
+    {
+      "vi": "Sau khi đi lên, robot phải rẽ sang phải thì mới hướng về ô Đích.",
+      "en": "After driving up, the robot must turn right to face the Goal."
+    },
+    {
+      "vi": "Khối **rẽ phải 90 độ** làm robot quay sang phải một góc vuông.",
+      "en": "**turn right for 90 degrees** turns the robot a right angle."
+    },
+    {
+      "vi": "đi tiến 120 cm → rẽ phải 90 độ → đi tiến 120 cm.",
+      "en": "drive forward 120 cm → turn right 90° → drive forward 120 cm."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        120,
+        "cm"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        120,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        120,
+        "cm"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 40,
+      "y": 40,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "goal",
+        "shape": "rect",
+        "x": 140,
+        "y": 140,
+        "w": 40,
+        "h": 40,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Goal"
+        }
+      }
+    ]
+  },
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ],
+  "stars3": [
+    {
+      "type": "pose",
+      "x": 160,
+      "y": 160,
+      "tolerance": 5
+    }
+  ],
+  "illustration": {
+    "path": true
+  }
+}

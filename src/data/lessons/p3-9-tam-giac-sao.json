@@ -1,0 +1,69 @@
+{
+  "id": "p3-9-tam-giac-sao",
+  "kind": "py",
+  "level": 33,
+  "order": 9,
+  "tags": [
+    "for",
+    "string"
+  ],
+  "title": {
+    "vi": "Tam giác ngôi sao",
+    "en": "Star triangle"
+  },
+  "goal": {
+    "vi": "Đọc `n`, in tam giác `n` dòng: dòng thứ `i` có `i` dấu `*`.",
+    "en": "Read `n` and print a triangle of `n` lines: line `i` has `i` stars `*`."
+  },
+  "intro": {
+    "vi": "Nhân một chuỗi với một số sẽ **lặp lại** chuỗi đó: `\"*\" * 3` là `\"***\"`.",
+    "en": "Multiplying a string by a number **repeats** it: `\"*\" * 3` is `\"***\"`."
+  },
+  "hints": [
+    {
+      "vi": "`for i in range(1, n + 1):`",
+      "en": "`for i in range(1, n + 1):`"
+    },
+    {
+      "vi": "Dòng thứ `i` là `\"*\" * i`.",
+      "en": "Line `i` is `\"*\" * i`."
+    },
+    {
+      "vi": "`print(\"*\" * i)`",
+      "en": "`print(\"*\" * i)`"
+    }
+  ],
+  "starter": "n = int(input())\n",
+  "solution": "n = int(input())\nfor i in range(1, n + 1):\n    print(\"*\" * i)\n",
+  "examples": [
+    {
+      "input": "3",
+      "output": "*\n**\n***"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1"
+    },
+    {
+      "input": "5"
+    },
+    {
+      "input": "8"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

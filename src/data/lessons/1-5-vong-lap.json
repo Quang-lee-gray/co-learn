@@ -1,0 +1,102 @@
+{
+  "id": "1-5-vong-lap",
+  "level": 1,
+  "order": 5,
+  "tags": [
+    "draw",
+    "loop"
+  ],
+  "title": {
+    "vi": "Vòng lặp kỳ diệu",
+    "en": "Magic loop"
+  },
+  "goal": {
+    "vi": "Vẽ lại hình vuông, nhưng dùng khối lặp lại để chương trình thật ngắn.",
+    "en": "Draw the square again, but use a repeat block to make the program short."
+  },
+  "intro": {
+    "vi": "Bài trước em phải viết đi viết lại một cặp khối 4 lần. Khối **lặp lại 4** (nhóm **Điều khiển**) làm việc đó giúp em: các khối đặt bên trong sẽ chạy 4 lần. Robot vẫn để lại vệt đường đi.",
+    "en": "Last time you wrote the same pair of blocks 4 times. **repeat 4** (in **Control**) does that for you: the blocks inside run 4 times. The robot still leaves a track."
+  },
+  "hints": [
+    {
+      "vi": "Khối lặp lại đã có sẵn. Em chỉ cần đặt các khối vào bên trong nó.",
+      "en": "The repeat block is already there. Just put blocks inside it."
+    },
+    {
+      "vi": "Bên trong vòng lặp chỉ cần 2 khối: một khối đi thẳng và một khối rẽ.",
+      "en": "Inside the loop you only need 2 blocks: one drive and one turn."
+    },
+    {
+      "vi": "lặp lại 4 { đi tiến 100 cm → rẽ phải 90 độ }.",
+      "en": "repeat 4 { drive forward 100 cm → turn right 90° }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "rb_repeat",
+        4,
+        []
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat",
+        4,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            100,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 60,
+      "y": 60,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

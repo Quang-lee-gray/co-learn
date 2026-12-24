@@ -2,6 +2,7 @@
 // mặc định của trung tâm (khi máy không cho lấy vị trí). Hàm thuần, dùng chung máy chủ + trình duyệt.
 
 export const CITIES = [
+  { id: 'thanhhoa', name: 'Thanh Hóa', lat: 19.81, lon: 105.78 },
   { id: 'hanoi', name: 'Hà Nội', lat: 21.03, lon: 105.85 },
   { id: 'hcm', name: 'TP. Hồ Chí Minh', lat: 10.78, lon: 106.70 },
   { id: 'danang', name: 'Đà Nẵng', lat: 16.05, lon: 108.22 },
@@ -15,7 +16,7 @@ export const CITIES = [
   { id: 'sapa', name: 'Sa Pa', lat: 22.34, lon: 103.84 },
   { id: 'buonmathuot', name: 'Buôn Ma Thuột', lat: 12.67, lon: 108.04 },
 ];
-export const DEFAULT_CITY = 'hanoi';
+export const DEFAULT_CITY = 'thanhhoa';
 export const cityById = (id) => CITIES.find((c) => c.id === id) || CITIES.find((c) => c.id === DEFAULT_CITY);
 
 export function normalizeWeatherSettings(raw) {

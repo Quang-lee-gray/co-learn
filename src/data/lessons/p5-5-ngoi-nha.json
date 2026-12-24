@@ -1,0 +1,61 @@
+{
+  "id": "p5-5-ngoi-nha",
+  "kind": "py",
+  "level": 35,
+  "order": 5,
+  "tags": [
+    "turtle",
+    "fill",
+    "color"
+  ],
+  "title": {
+    "vi": "Ngôi nhà tô màu",
+    "en": "A coloured house"
+  },
+  "goal": {
+    "vi": "Vẽ ngôi nhà: **thân** là hình vuông cạnh 100 (bút `brown`, tô `gold`), **mái** là tam giác đều cạnh 100 đặt trên thân (bút `brown`, tô `red`). Bắt đầu ở giữa, đi sang phải, quay trái.",
+    "en": "Draw a house: the **body** is a square with side 100 (pen `brown`, fill `gold`); the **roof** is an equilateral triangle with side 100 on top (pen `brown`, fill `red`). Start at the centre, go right, turn left."
+  },
+  "intro": {
+    "vi": "Tô màu một hình: `turtle.color(\"brown\", \"gold\")` (màu bút, màu tô) → `turtle.begin_fill()` → vẽ hình kín → `turtle.end_fill()`.\nVẽ xong thân, rùa đã quay về góc dưới trái. Nhấc bút `penup()`, đi tới góc trên trái bằng `goto(0, 100)`, hạ bút `pendown()` rồi vẽ mái.",
+    "en": "Fill a shape: `turtle.color(\"brown\", \"gold\")` (pen, fill) → `turtle.begin_fill()` → draw a closed shape → `turtle.end_fill()`.\nAfter the body the turtle is back at the bottom-left corner. Lift the pen `penup()`, go to the top-left with `goto(0, 100)`, `pendown()`, then draw the roof."
+  },
+  "hints": [
+    {
+      "vi": "Thân: `color(\"brown\", \"gold\")`, `begin_fill()`, 4 lần (đi 100, quay trái 90), `end_fill()`.",
+      "en": "Body: `color(\"brown\", \"gold\")`, `begin_fill()`, 4 × (forward 100, left 90), `end_fill()`."
+    },
+    {
+      "vi": "Tới chân mái: `penup()`, `goto(0, 100)`, `pendown()`.",
+      "en": "To the roof: `penup()`, `goto(0, 100)`, `pendown()`."
+    },
+    {
+      "vi": "Mái: `color(\"brown\", \"red\")`, `begin_fill()`, 3 lần (đi 100, quay trái 120), `end_fill()`.",
+      "en": "Roof: `color(\"brown\", \"red\")`, `begin_fill()`, 3 × (forward 100, left 120), `end_fill()`."
+    }
+  ],
+  "starter": "import turtle\n# Thân nhà\n\n# Mái nhà\n",
+  "solution": "import turtle\nturtle.color(\"brown\", \"gold\")\nturtle.begin_fill()\nfor i in range(4):\n    turtle.forward(100)\n    turtle.left(90)\nturtle.end_fill()\nturtle.penup()\nturtle.goto(0, 100)\nturtle.pendown()\nturtle.color(\"brown\", \"red\")\nturtle.begin_fill()\nfor i in range(3):\n    turtle.forward(100)\n    turtle.left(120)\nturtle.end_fill()\n",
+  "graphics": true,
+  "colors": true,
+  "examples": [
+    {
+      "input": ""
+    }
+  ],
+  "tests": [],
+  "stars2": [
+    {
+      "type": "mustCall",
+      "name": "begin_fill"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ]
+}

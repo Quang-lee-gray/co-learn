@@ -1,0 +1,81 @@
+{
+  "id": "p2-10-gia-ve",
+  "kind": "py",
+  "level": 32,
+  "order": 10,
+  "tags": [
+    "if"
+  ],
+  "title": {
+    "vi": "Giá vé xem xiếc",
+    "en": "Circus ticket price"
+  },
+  "goal": {
+    "vi": "Đọc tuổi. Dưới 6 tuổi: `0`; từ 6 đến 17: `30`; từ 60 trở lên: `40`; còn lại: `80` (nghìn đồng). Chỉ in số.",
+    "en": "Read an age. Under 6: `0`; 6 to 17: `30`; 60 and over: `40`; everyone else: `80` (thousand dong). Print just the number."
+  },
+  "intro": {
+    "vi": "Điều kiện \"từ 6 đến 17\" viết được gọn như toán: `6 <= t <= 17`. Hoặc sắp xếp `if` / `elif` theo thứ tự tuổi tăng dần để mỗi nhánh tự biết tuổi đã lớn hơn mức trước.",
+    "en": "The condition \"6 to 17\" can be written like maths: `6 <= t <= 17`. Or order `if` / `elif` by increasing age so each branch already knows the age is above the previous level."
+  },
+  "hints": [
+    {
+      "vi": "`t = int(input())`",
+      "en": "`t = int(input())`"
+    },
+    {
+      "vi": "`if t < 6:` → 0, `elif t <= 17:` → 30.",
+      "en": "`if t < 6:` → 0, `elif t <= 17:` → 30."
+    },
+    {
+      "vi": "`elif t >= 60:` → 40, `else:` → 80.",
+      "en": "`elif t >= 60:` → 40, `else:` → 80."
+    }
+  ],
+  "starter": "t = int(input())\n",
+  "solution": "t = int(input())\nif t < 6:\n    print(0)\nelif t <= 17:\n    print(30)\nelif t >= 60:\n    print(40)\nelse:\n    print(80)\n",
+  "examples": [
+    {
+      "input": "10",
+      "output": "30"
+    },
+    {
+      "input": "35",
+      "output": "80"
+    }
+  ],
+  "tests": [
+    {
+      "input": "5"
+    },
+    {
+      "input": "6"
+    },
+    {
+      "input": "17"
+    },
+    {
+      "input": "18"
+    },
+    {
+      "input": "60"
+    },
+    {
+      "input": "59"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 9
+    }
+  ]
+}

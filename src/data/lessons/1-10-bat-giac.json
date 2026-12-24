@@ -1,0 +1,96 @@
+{
+  "id": "1-10-bat-giac",
+  "level": 1,
+  "order": 10,
+  "tags": [
+    "draw",
+    "loop"
+  ],
+  "title": {
+    "vi": "Biển báo bát giác",
+    "en": "Octagon sign"
+  },
+  "goal": {
+    "vi": "Vẽ hình bát giác đều (8 cạnh, mỗi cạnh 50 cm) giống biển báo STOP.",
+    "en": "Draw a regular octagon (8 sides of 50 cm) like a STOP sign."
+  },
+  "intro": {
+    "vi": "Đi hết một vòng thì robot quay đủ **360°**. Hình có 8 góc bằng nhau nên mỗi góc quay 360 : 8 độ. Cách này dùng được cho mọi hình đa giác đều!",
+    "en": "Going all the way round, the robot turns **360°** in total. With 8 equal corners each turn is 360 ÷ 8 degrees. This trick works for every regular polygon!"
+  },
+  "hints": [
+    {
+      "vi": "Lặp lại 8 lần: đi thẳng rồi rẽ.",
+      "en": "Repeat 8 times: drive, then turn."
+    },
+    {
+      "vi": "Mỗi lần rẽ 360 : 8 = ? độ.",
+      "en": "Each turn is 360 ÷ 8 = ? degrees."
+    },
+    {
+      "vi": "lặp lại 8 { đi tiến 50 cm → rẽ phải 45 độ }.",
+      "en": "repeat 8 { drive forward 50 cm → turn right 45° }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat",
+        8,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            50,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            45
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 70,
+      "y": 60,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 60,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

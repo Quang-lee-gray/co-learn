@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [
+    {
+      "shape": "rect",
+      "x": 20,
+      "y": 195,
+      "w": 60,
+      "h": 55,
+      "color": "#E5383B",
+      "label": {
+        "vi": "Đỏ",
+        "en": "Red"
+      },
+      "id": "red_bin"
+    },
+    {
+      "shape": "rect",
+      "x": 100,
+      "y": 195,
+      "w": 60,
+      "h": 55,
+      "color": "#2DA44E",
+      "label": {
+        "vi": "Xanh lá",
+        "en": "Green"
+      },
+      "id": "green_bin"
+    },
+    {
+      "shape": "rect",
+      "x": 180,
+      "y": 195,
+      "w": 60,
+      "h": 55,
+      "color": "#2F6FEB",
+      "label": {
+        "vi": "Xanh dương",
+        "en": "Blue"
+      },
+      "id": "blue_bin"
+    }
+  ],
+  "lines": [],
+  "walls": [],
+  "boxes": [],
+  "objects": [
+    {
+      "type": "cube",
+      "id": "cube1",
+      "x": 55,
+      "y": 110,
+      "color": "red"
+    },
+    {
+      "type": "cube",
+      "id": "cube2",
+      "x": 85,
+      "y": 110,
+      "color": "blue"
+    },
+    {
+      "type": "cube",
+      "id": "cube3",
+      "x": 115,
+      "y": 110,
+      "color": "green"
+    },
+    {
+      "type": "cube",
+      "id": "cube4",
+      "x": 145,
+      "y": 110,
+      "color": "blue"
+    },
+    {
+      "type": "cube",
+      "id": "cube5",
+      "x": 175,
+      "y": 110,
+      "color": "red"
+    },
+    {
+      "type": "cube",
+      "id": "cube6",
+      "x": 205,
+      "y": 110,
+      "color": "green"
+    }
+  ],
+  "id": "sort",
+  "order": 8,
+  "name": {
+    "vi": "Phân loại màu",
+    "en": "Color sorting"
+  },
+  "description": {
+    "vi": "Gắp từng khối màu và đặt vào ô cùng màu ở phía trên. Dùng khối \"màu của vật phía trước\" (robot.object_color()) để biết màu khối.",
+    "en": "Pick up each colored cube and drop it in the bin of the same color. Use robot.object_color() to see the cube color."
+  },
+  "width": 260,
+  "height": 260,
+  "background": "#F6F3EA",
+  "grid": {
+    "minor": 10,
+    "major": 50,
+    "labels": true,
+    "axes": true,
+    "style": "lines"
+  },
+  "start": {
+    "x": 130,
+    "y": 30,
+    "heading": 0
+  }
+}

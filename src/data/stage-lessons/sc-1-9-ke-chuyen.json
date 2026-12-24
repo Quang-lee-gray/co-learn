@@ -1,0 +1,123 @@
+{
+  "id": "sc-1-9-ke-chuyen",
+  "level": 21,
+  "order": 9,
+  "tags": [
+    "looks"
+  ],
+  "title": {
+    "vi": "Kể chuyện",
+    "en": "Tell a story"
+  },
+  "goal": {
+    "vi": "Hoa kể một câu chuyện 3 câu, mỗi câu 2 giây: \"Ngày xưa có một chú robot.\", \"Chú rất thích học lập trình.\", \"Hết chuyện!\".",
+    "en": "Hoa tells a 3-sentence story, 2 seconds each: \"Ngày xưa có một chú robot.\", \"Chú rất thích học lập trình.\", \"Hết chuyện!\"."
+  },
+  "intro": {
+    "vi": "Khối **nói … trong … giây** chờ nói xong mới chạy khối tiếp theo, nên các câu hiện lần lượt như đang kể chuyện.",
+    "en": "The **say … for … seconds** block finishes before the next block runs, so the sentences appear one after another like a story."
+  },
+  "hints": [
+    {
+      "vi": "Câu đầu đã có sẵn. Thêm 2 khối **nói … trong 2 giây** bên dưới.",
+      "en": "The first sentence is there. Add 2 more **say … for 2 seconds** blocks below."
+    },
+    {
+      "vi": "Câu thứ hai: \"Chú rất thích học lập trình.\"",
+      "en": "Second: \"Chú rất thích học lập trình.\""
+    },
+    {
+      "vi": "Câu cuối: \"Hết chuyện!\"",
+      "en": "Last: \"Hết chuyện!\""
+    }
+  ],
+  "blocks": [
+    "flag",
+    "say_secs",
+    "say",
+    "think_secs",
+    "wait",
+    "next_costume",
+    "switch_costume"
+  ],
+  "starter": {
+    "backdrop": "classroom",
+    "sprites": [
+      {
+        "name": "Hoa",
+        "lib": "kidHoa",
+        "x": -60,
+        "y": -60,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "say_secs",
+                "Ngày xưa có một chú robot.",
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Hoa": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "say_secs",
+              "Ngày xưa có một chú robot.",
+              2
+            ],
+            [
+              "say_secs",
+              "Chú rất thích học lập trình.",
+              2
+            ],
+            [
+              "say_secs",
+              "Hết chuyện!",
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 7
+  },
+  "pass": [
+    {
+      "type": "said",
+      "sprite": "Hoa",
+      "text": "lập trình",
+      "from": 1.9
+    },
+    {
+      "type": "said",
+      "sprite": "Hoa",
+      "text": "hết chuyện",
+      "from": 3.9
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "say_secs"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "p1-4-chu-vi-hcn",
+  "kind": "py",
+  "level": 31,
+  "order": 4,
+  "tags": [
+    "math"
+  ],
+  "title": {
+    "vi": "Chu vi và diện tích",
+    "en": "Perimeter and area"
+  },
+  "goal": {
+    "vi": "Đọc chiều dài và chiều rộng hình chữ nhật (mỗi số một dòng). In 2 dòng:\n`Chu vi: <số>`\n`Diện tích: <số>`",
+    "en": "Read the length and width of a rectangle (one per line). Print 2 lines:\n`Chu vi: <number>`\n`Diện tích: <number>`"
+  },
+  "intro": {
+    "vi": "Chu vi = (dài + rộng) × 2, diện tích = dài × rộng.\n`print` in được nhiều thứ cùng lúc, cách nhau bằng dấu phẩy, tự thêm dấu cách: `print(\"Chu vi:\", cv)`.",
+    "en": "Perimeter = (length + width) × 2, area = length × width.\n`print` can show several things separated by commas, with spaces added: `print(\"Chu vi:\", cv)`."
+  },
+  "hints": [
+    {
+      "vi": "Đọc 2 số bằng `int(input())`.",
+      "en": "Read 2 numbers with `int(input())`."
+    },
+    {
+      "vi": "Chu vi: `(d + r) * 2` — nhớ dấu ngoặc.",
+      "en": "Perimeter: `(d + r) * 2` — mind the brackets."
+    },
+    {
+      "vi": "`print(\"Chu vi:\", (d + r) * 2)` rồi `print(\"Diện tích:\", d * r)`.",
+      "en": "`print(\"Chu vi:\", (d + r) * 2)` then `print(\"Diện tích:\", d * r)`."
+    }
+  ],
+  "starter": "d = int(input())\nr = int(input())\n# In chu vi và diện tích\n",
+  "solution": "d = int(input())\nr = int(input())\nprint(\"Chu vi:\", (d + r) * 2)\nprint(\"Diện tích:\", d * r)\n",
+  "examples": [
+    {
+      "input": "5\n3",
+      "output": "Chu vi: 16\nDiện tích: 15"
+    }
+  ],
+  "tests": [
+    {
+      "input": "10\n10"
+    },
+    {
+      "input": "7\n2"
+    },
+    {
+      "input": "1\n100"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

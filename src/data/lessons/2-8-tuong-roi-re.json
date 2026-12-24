@@ -1,0 +1,191 @@
+{
+  "id": "2-8-tuong-roi-re",
+  "level": 2,
+  "order": 8,
+  "tags": [
+    "sensor"
+  ],
+  "title": {
+    "vi": "Gặp tường thì rẽ vào đích",
+    "en": "Wall, then turn to the goal"
+  },
+  "goal": {
+    "vi": "Chạy tới gần bức tường, dừng lại, rẽ phải rồi đi vào ô Đích.",
+    "en": "Drive up to the wall, stop, turn right and drive into the Goal."
+  },
+  "intro": {
+    "vi": "Tường ở mỗi sân thử gần xa khác nhau. Khối **lái tiến cho đến khi thấy vật** tự dừng khi mắt thấy tường ở gần — sau đó mới rẽ và đi tiếp.",
+    "en": "The wall is at a different distance on each test field. **Drive forward until object** stops by itself when the eye sees the wall close by — then turn and carry on."
+  },
+  "hints": [
+    {
+      "vi": "Khối đầu: **lái tiến cho đến khi thấy vật**.",
+      "en": "First block: **drive forward until object**."
+    },
+    {
+      "vi": "Ô Đích ở bên phải, sát chân tường: **rẽ phải 90 độ**.",
+      "en": "The Goal is to the right, next to the wall: **turn right 90°**."
+    },
+    {
+      "vi": "Cuối cùng **đi tiến 70 cm**.",
+      "en": "Finally **drive forward 70 cm**."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_eye_found_object",
+    "go_eye_detects",
+    "go_eye_brightness",
+    "go_bumper_pressed",
+    "go_set_bumper_color",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_wait_until",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_until",
+        "forward",
+        "object"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        70,
+        "cm"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "goal",
+        "shape": "rect",
+        "x": 150,
+        "y": 100,
+        "w": 45,
+        "h": 46,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Goal"
+        }
+      }
+    ],
+    "walls": [
+      {
+        "x1": 0,
+        "y1": 150,
+        "x2": 200,
+        "y2": 150,
+        "t": 4
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "goal",
+          "shape": "rect",
+          "x": 150,
+          "y": 60,
+          "w": 45,
+          "h": 46,
+          "color": "#2DA44E",
+          "label": {
+            "vi": "Đích",
+            "en": "Goal"
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 110,
+          "x2": 200,
+          "y2": 110,
+          "t": 4
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "goal",
+          "shape": "rect",
+          "x": 150,
+          "y": 135,
+          "w": 45,
+          "h": 46,
+          "color": "#2DA44E",
+          "label": {
+            "vi": "Đích",
+            "en": "Goal"
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 185,
+          "x2": 200,
+          "y2": 185,
+          "t": 4
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

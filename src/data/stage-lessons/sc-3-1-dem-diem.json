@@ -1,0 +1,139 @@
+{
+  "id": "sc-3-1-dem-diem",
+  "level": 23,
+  "order": 1,
+  "tags": [
+    "variable",
+    "click"
+  ],
+  "title": {
+    "vi": "Đếm điểm",
+    "en": "Keep score"
+  },
+  "goal": {
+    "vi": "Mỗi lần bấm vào đồng xu, biến \"điểm\" tăng 1. Khi bấm Chạy, điểm bắt đầu từ 0 và hiện trên sân khấu.",
+    "en": "Each click on the coin adds 1 to the variable \"điểm\" (score). When Run is pressed, the score starts at 0 and shows on the stage."
+  },
+  "intro": {
+    "vi": "**Biến** là chiếc hộp nhớ một con số, ví dụ điểm của trò chơi. Biến **điểm** đã được tạo sẵn ở nhóm Biến.",
+    "en": "A **variable** is a box that remembers a number, like a game score. The variable **điểm** (score) is already in the Variables group."
+  },
+  "hints": [
+    {
+      "vi": "**khi bấm vào nhân vật này** → **thay đổi điểm một lượng 1**.",
+      "en": "**when this character is clicked** → **change điểm by 1**."
+    },
+    {
+      "vi": "Khi bấm Chạy: **đặt điểm thành 0**, để mỗi ván chơi bắt đầu lại từ đầu.",
+      "en": "When Run is pressed: **set điểm to 0**, so every game starts over."
+    },
+    {
+      "vi": "Thêm **hiện biến điểm** để người chơi thấy điểm trên sân khấu.",
+      "en": "Add **show variable điểm** so players can see the score on the stage."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "click",
+    "set_var",
+    "change_var",
+    "show_var",
+    "hide_var",
+    "say_secs",
+    "play",
+    "next_costume",
+    "goto",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "space",
+    "variables": [
+      "điểm"
+    ],
+    "sprites": [
+      {
+        "name": "Đồng xu",
+        "lib": "kCoin",
+        "x": 0,
+        "y": 0,
+        "size": 140,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Đồng xu": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_var",
+              "điểm",
+              0
+            ],
+            [
+              "show_var",
+              "điểm"
+            ]
+          ]
+        },
+        {
+          "hat": "click",
+          "do": [
+            [
+              "change_var",
+              "điểm",
+              1
+            ],
+            [
+              "play",
+              "pop"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 2.5,
+    "inputs": [
+      {
+        "t": 0.5,
+        "click": "Đồng xu"
+      },
+      {
+        "t": 1,
+        "click": "Đồng xu"
+      },
+      {
+        "t": 1.5,
+        "click": "Đồng xu"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "varEquals",
+      "name": "điểm",
+      "value": 3
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "flag",
+        "set_var"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "show_var"
+      ]
+    }
+  ]
+}

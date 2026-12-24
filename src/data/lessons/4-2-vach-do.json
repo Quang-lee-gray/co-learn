@@ -1,0 +1,294 @@
+{
+  "level": 4,
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_eye_hue",
+    "go_eye_found_object",
+    "go_set_bumper_color",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_wait_until",
+    "variables"
+  ],
+  "end": "program",
+  "id": "4-2-vach-do",
+  "order": 2,
+  "tags": [
+    "line",
+    "sensor",
+    "loop"
+  ],
+  "title": {
+    "vi": "Dừng ở vạch đỏ",
+    "en": "Stop at the red mark"
+  },
+  "goal": {
+    "vi": "Bám vạch đen tới khi mắt thấy vạch đánh dấu màu đỏ thì dừng lại và bật đèn nút đệm màu đỏ. Vạch đỏ ở chỗ khác nhau trên mỗi sân thử.",
+    "en": "Follow the black line until the eye sees the red mark, then stop and turn the LED Bumper red. The mark moves on each test field."
+  },
+  "intro": {
+    "vi": "Vạch màu đánh dấu nằm ngay trên đường. Vẫn bám mép như bài trước, nhưng lần này **lặp cho đến khi (mắt thấy màu đỏ?)**. Vạch đỏ cũng tối (độ sáng dưới 50) nên robot đi qua vạch mà không bị lạc.",
+    "en": "The coloured mark sits on the line. Follow the edge as before, but this time **repeat until (eye detects red?)**. Red is dark too (brightness below 50), so the robot does not get lost on it."
+  },
+  "hints": [
+    {
+      "vi": "Một bước bám mép: **nếu (độ sáng mắt đo < 50) thì { rẽ trái 5 độ } nếu không thì { rẽ phải 5 độ }** → **đi tiến 1,5 cm**.",
+      "en": "One edge-following step: **if (eye brightness < 50) { turn left 5° } else { turn right 5° }** → **drive forward 1.5 cm**."
+    },
+    {
+      "vi": "**lặp cho đến khi (mắt thấy màu đỏ?)** { bước bám mép } → **dừng lại**.",
+      "en": "**repeat until (eye detects red?)** { edge step } → **stop driving**."
+    },
+    {
+      "vi": "Cuối cùng: **đặt nút đệm màu đỏ** (nhóm Hiển thị).",
+      "en": "Finally: **set bumper to red** (Looks)."
+    }
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat_until",
+        [
+          "go_eye_detects",
+          "red"
+        ],
+        [
+          [
+            "rb_if_else",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                5
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                5
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            1.5,
+            "cm"
+          ]
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ],
+      [
+        "go_set_bumper_color",
+        "bumper",
+        "red"
+      ]
+    ]
+  },
+  "field": {
+    "base": "line-junctions",
+    "start": {
+      "x": 30,
+      "y": 110,
+      "heading": 90
+    },
+    "lines": [
+      {
+        "points": [
+          [
+            18,
+            110
+          ],
+          [
+            194,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      },
+      {
+        "points": [
+          [
+            206,
+            110
+          ],
+          [
+            285,
+            110
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": false
+      }
+    ],
+    "zones": [
+      {
+        "id": "mark",
+        "shape": "rect",
+        "x": 194,
+        "y": 104,
+        "w": 12,
+        "h": 12,
+        "color": "#E03131"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "lines": [
+        {
+          "points": [
+            [
+              18,
+              110
+            ],
+            [
+              134,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              146,
+              110
+            ],
+            [
+              285,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "mark",
+          "shape": "rect",
+          "x": 134,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "points": [
+            [
+              18,
+              110
+            ],
+            [
+              244,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        },
+        {
+          "points": [
+            [
+              256,
+              110
+            ],
+            [
+              285,
+              110
+            ]
+          ],
+          "width": 3,
+          "color": "black",
+          "closed": false,
+          "curve": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "mark",
+          "shape": "rect",
+          "x": 244,
+          "y": 104,
+          "w": 12,
+          "h": 12,
+          "color": "#E03131"
+        }
+      ]
+    }
+  ],
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "mark",
+      "sensor": true
+    },
+    {
+      "type": "led",
+      "color": "red"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 10
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "sc-1-1-xin-chao",
+  "level": 21,
+  "order": 1,
+  "tags": [
+    "say"
+  ],
+  "title": {
+    "vi": "Xin chào!",
+    "en": "Hello!"
+  },
+  "goal": {
+    "vi": "Khi bấm Chạy, Nam nói \"Xin chào!\" trong 2 giây.",
+    "en": "When you press Run, Nam says \"Hello!\" for 2 seconds."
+  },
+  "intro": {
+    "vi": "Đây là **sân khấu**: mỗi nhân vật có những **kịch bản** riêng, ghép từ khối lệnh. Kịch bản bắt đầu bằng khối mũ **khi bấm Chạy**.",
+    "en": "This is the **stage**: each character has its own **scripts**, built from blocks. A script starts with the hat block **when Run is pressed**."
+  },
+  "hints": [
+    {
+      "vi": "Khối nói nằm ở nhóm **Hiển thị**.",
+      "en": "The say blocks are in the **Looks** group."
+    },
+    {
+      "vi": "Dùng khối **nói … trong … giây** để Nam thôi nói sau 2 giây.",
+      "en": "Use **say … for … seconds** so Nam stops talking after 2 seconds."
+    },
+    {
+      "vi": "khi bấm Chạy → nói \"Xin chào!\" trong 2 giây.",
+      "en": "when Run is pressed → say \"Hello!\" for 2 seconds."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "say_secs",
+    "say",
+    "think_secs",
+    "think"
+  ],
+  "starter": {
+    "backdrop": "park",
+    "sprites": [
+      {
+        "name": "Nam",
+        "lib": "kidNam",
+        "x": 0,
+        "y": -60,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": []
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Nam": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "say_secs",
+              "Xin chào!",
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3
+  },
+  "pass": [
+    {
+      "type": "said",
+      "sprite": "Nam",
+      "text": "chào"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "say_secs"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 2
+    }
+  ]
+}

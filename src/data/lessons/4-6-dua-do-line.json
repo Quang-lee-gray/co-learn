@@ -1,0 +1,196 @@
+{
+  "level": 4,
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_eye_hue",
+    "go_eye_found_object",
+    "go_set_bumper_color",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_wait_until",
+    "variables"
+  ],
+  "end": "goal",
+  "id": "4-6-dua-do-line",
+  "order": 6,
+  "tags": [
+    "line",
+    "sensor",
+    "loop"
+  ],
+  "title": {
+    "vi": "Đua dò line",
+    "en": "Line-following race"
+  },
+  "goal": {
+    "vi": "Chạy hết một vòng đường đua đen rồi về vạch Đích — càng nhanh càng nhiều sao.",
+    "en": "Ride the whole black race track back to the finish — the faster, the more stars."
+  },
+  "intro": {
+    "vi": "Tốc độ đi, tốc độ rẽ và góc rẽ mỗi bước quyết định robot chạy nhanh hay bị văng khỏi đường. Thử tăng **tốc độ đi** và **tốc độ rẽ**, hoặc đổi **góc rẽ** / **quãng đi** mỗi bước — xem cách nào về đích nhanh nhất mà không lạc.",
+    "en": "Drive speed, turn speed and the turn angle per step decide whether the robot is fast or flies off the track. Try higher **drive** and **turn velocity**, or change the **turn angle** / **step distance** — find the fastest setting that still stays on the line."
+  },
+  "hints": [
+    {
+      "vi": "Một bước bám mép: **nếu (độ sáng mắt đo < 50) thì { rẽ trái 5 độ } nếu không thì { rẽ phải 5 độ }** → **đi tiến 1,5 cm**.",
+      "en": "One edge-following step: **if (eye brightness < 50) { turn left 5° } else { turn right 5° }** → **drive forward 1.5 cm**."
+    },
+    {
+      "vi": "Đặt bước bám mép trong **lặp lại mãi mãi** — bài kết thúc khi robot về tới Đích.",
+      "en": "Put the edge step inside **forever** — the lesson ends when the robot reaches the Finish."
+    },
+    {
+      "vi": "Thử tốc độ đi 100%, tốc độ rẽ 100%, rẽ 6 độ, đi tiến 2 cm mỗi bước.",
+      "en": "Try drive 100%, turn 100%, turns of 6° and 2 cm steps."
+    }
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        100
+      ],
+      [
+        "go_set_turn_velocity",
+        100
+      ],
+      [
+        "rb_forever",
+        [
+          [
+            "rb_if_else",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                6
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                6
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            2,
+            "cm"
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "line",
+    "zones": [
+      {
+        "id": "cp1",
+        "shape": "rect",
+        "x": 245,
+        "y": 90,
+        "w": 55,
+        "h": 40,
+        "hidden": true
+      },
+      {
+        "id": "cp2",
+        "shape": "rect",
+        "x": 140,
+        "y": 160,
+        "w": 40,
+        "h": 60,
+        "hidden": true
+      },
+      {
+        "id": "cp3",
+        "shape": "rect",
+        "x": 0,
+        "y": 90,
+        "w": 60,
+        "h": 40,
+        "hidden": true
+      },
+      {
+        "id": "finish",
+        "shape": "rect",
+        "x": 55,
+        "y": 15,
+        "w": 40,
+        "h": 50,
+        "color": "#2DA44E",
+        "outline": true,
+        "label": {
+          "vi": "Đích",
+          "en": "Finish"
+        }
+      }
+    ]
+  },
+  "timeLimit": 150,
+  "pass": [
+    {
+      "type": "visitZones",
+      "zones": [
+        "cp1",
+        "cp2",
+        "cp3",
+        "finish"
+      ]
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxTime",
+      "seconds": 40
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxTime",
+      "seconds": 25
+    }
+  ]
+}

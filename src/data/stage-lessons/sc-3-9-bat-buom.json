@@ -1,0 +1,197 @@
+{
+  "id": "sc-3-9-bat-buom",
+  "level": 23,
+  "order": 9,
+  "tags": [
+    "game",
+    "variable"
+  ],
+  "title": {
+    "vi": "Mèo bắt bướm",
+    "en": "Cat catches butterflies"
+  },
+  "goal": {
+    "vi": "Mèo luôn quay về phía bướm và đi tới. Mỗi lần mèo chạm bướm: điểm tăng 1 và bướm bay tới một chỗ ngẫu nhiên. Bắt được ít nhất 2 con.",
+    "en": "The cat always turns towards the butterfly and walks to it. Each time it touches the butterfly: +1 point and the butterfly flies to a random place. Catch at least 2."
+  },
+  "intro": {
+    "vi": "**hướng về phía …** quay nhân vật nhìn về một nhân vật khác. Kết hợp với **đi … bước** trong vòng lặp mãi mãi là nhân vật tự đuổi theo!",
+    "en": "**point towards …** turns a character to face another one. Together with **move … steps** in a forever loop, the character chases it by itself!"
+  },
+  "hints": [
+    {
+      "vi": "Mèo: lặp lại mãi mãi { hướng về phía Bướm → đi 5 bước }.",
+      "en": "Cat: forever { point towards Bướm → move 5 steps }."
+    },
+    {
+      "vi": "Bướm: lặp lại mãi mãi { nếu đang chạm Mèo → … }.",
+      "en": "Butterfly: forever { if touching Mèo → … }."
+    },
+    {
+      "vi": "Bên trong: thay đổi điểm 1, đi tới vị trí ngẫu nhiên.",
+      "en": "Inside: change điểm by 1, go to random position."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "forever",
+    "if",
+    "point_towards",
+    "move",
+    "goto",
+    "goto_xy",
+    "touching",
+    "set_var",
+    "change_var",
+    "show_var",
+    "play",
+    "wait",
+    "rotation_style"
+  ],
+  "starter": {
+    "backdrop": "kbMeadow",
+    "variables": [
+      "điểm"
+    ],
+    "sprites": [
+      {
+        "name": "Mèo",
+        "lib": "nCat",
+        "x": -150,
+        "y": -80,
+        "scripts": []
+      },
+      {
+        "name": "Bướm",
+        "lib": "nButterfly",
+        "x": 120,
+        "y": 60,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "set_var",
+                "điểm",
+                0
+              ],
+              [
+                "show_var",
+                "điểm"
+              ]
+            ]
+          }
+        ],
+        "size": 60
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Mèo": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "goto_xy",
+              -150,
+              -80
+            ],
+            [
+              "forever",
+              [
+                [
+                  "point_towards",
+                  "Bướm"
+                ],
+                [
+                  "move",
+                  5
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "Bướm": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_var",
+              "điểm",
+              0
+            ],
+            [
+              "show_var",
+              "điểm"
+            ],
+            [
+              "goto_xy",
+              120,
+              60
+            ],
+            [
+              "forever",
+              [
+                [
+                  "if",
+                  [
+                    "touching",
+                    "Mèo"
+                  ],
+                  [
+                    [
+                      "change_var",
+                      "điểm",
+                      1
+                    ],
+                    [
+                      "play",
+                      "pop"
+                    ],
+                    [
+                      "goto",
+                      "_random_"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 10,
+    "seed": 3
+  },
+  "pass": [
+    {
+      "type": "touched",
+      "sprite": "Bướm",
+      "target": "Mèo"
+    },
+    {
+      "type": "varAtLeast",
+      "name": "điểm",
+      "min": 2
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "point_towards"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "soundPlayed",
+      "sound": "pop",
+      "min": 2
+    }
+  ]
+}

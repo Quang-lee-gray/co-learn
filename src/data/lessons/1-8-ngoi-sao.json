@@ -1,0 +1,96 @@
+{
+  "id": "1-8-ngoi-sao",
+  "level": 1,
+  "order": 8,
+  "tags": [
+    "draw",
+    "loop"
+  ],
+  "title": {
+    "vi": "Ngôi sao năm cánh",
+    "en": "Five-pointed star"
+  },
+  "goal": {
+    "vi": "Vẽ ngôi sao năm cánh theo nét đứt, mỗi nét dài 140 cm.",
+    "en": "Draw the five-pointed star on the dashed lines, each line 140 cm long."
+  },
+  "intro": {
+    "vi": "Ngôi sao cũng là một vòng lặp! Robot đi 5 nét thẳng, sau mỗi nét rẽ một góc **nhọn** để vòng sang đỉnh kế tiếp. Lần này robot đi vòng **2 vòng** mới về chỗ cũ, nên tổng góc rẽ là 720°.",
+    "en": "A star is a loop too! The robot drives 5 straight lines, turning a **sharp** angle after each to reach the next point. It goes round **twice**, so the turns add up to 720°."
+  },
+  "hints": [
+    {
+      "vi": "Có 5 nét → lặp lại 5 lần.",
+      "en": "5 lines → repeat 5 times."
+    },
+    {
+      "vi": "Góc rẽ: 720 : 5 = 144°.",
+      "en": "Turn: 720 ÷ 5 = 144°."
+    },
+    {
+      "vi": "lặp lại 5 { đi tiến 140 cm → rẽ phải 144 độ }.",
+      "en": "repeat 5 { drive forward 140 cm → turn right 144° }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_repeat",
+        5,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            140,
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            144
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 100,
+      "y": 50,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "loop"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "id": "sc-3-3-mua-sao",
+  "level": 23,
+  "order": 3,
+  "tags": [
+    "clone",
+    "game"
+  ],
+  "title": {
+    "vi": "Mưa sao",
+    "en": "Star shower"
+  },
+  "goal": {
+    "vi": "Dùng bản sao làm mưa sao: cứ 0,5 giây có một ngôi sao mới rơi xuống ở chỗ ngẫu nhiên, rơi tới đáy thì biến mất.",
+    "en": "Use clones to make a star shower: every 0.5 seconds a new star falls from a random place and disappears at the bottom."
+  },
+  "intro": {
+    "vi": "**Bản sao** là nhân vật giống hệt bản gốc, tạo ra khi chương trình đang chạy. Mỗi bản sao chạy kịch bản **khi bắt đầu là bản sao** của riêng nó.",
+    "en": "A **clone** is an exact copy of a character, created while the program runs. Each clone runs its own **when I start as a clone** script."
+  },
+  "hints": [
+    {
+      "vi": "Bản gốc: ẩn đi, rồi **lặp lại 6 lần**: **tạo bản sao của chính mình**, **đợi 0,5 giây**.",
+      "en": "Original: hide, then **repeat 6 times**: **create clone of myself**, **wait 0.5 seconds**."
+    },
+    {
+      "vi": "Bản sao: **đặt x bằng số ngẫu nhiên từ -200 đến 200**, **hiện**, rồi **lặp lại cho đến khi y < -160**: thay đổi y một lượng -8.",
+      "en": "Clone: **set x to pick random -200 to 200**, **show**, then **repeat until y < -160**: change y by -8."
+    },
+    {
+      "vi": "Cuối kịch bản bản sao, thêm **xóa bản sao này** để sao biến mất.",
+      "en": "At the end of the clone script, add **delete this clone** so the star disappears."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "clone",
+    "create_clone",
+    "delete_clone",
+    "repeat",
+    "forever",
+    "wait",
+    "show",
+    "hide",
+    "change_y",
+    "set_x",
+    "goto_xy",
+    "random",
+    "touching",
+    "if",
+    "repeat_until",
+    "compare",
+    "y",
+    "x"
+  ],
+  "starter": {
+    "backdrop": "space",
+    "sprites": [
+      {
+        "name": "Ngôi sao",
+        "lib": "kStar",
+        "x": 0,
+        "y": 170,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "hide"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Ngôi sao": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "hide"
+            ],
+            [
+              "repeat",
+              6,
+              [
+                [
+                  "create_clone",
+                  "_myself_"
+                ],
+                [
+                  "wait",
+                  0.5
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "hat": "clone",
+          "do": [
+            [
+              "set_x",
+              [
+                "random",
+                -200,
+                200
+              ]
+            ],
+            [
+              "show"
+            ],
+            [
+              "repeat_until",
+              [
+                "<",
+                [
+                  "y"
+                ],
+                -160
+              ],
+              [
+                [
+                  "change_y",
+                  -8
+                ]
+              ]
+            ],
+            [
+              "delete_clone"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 5
+  },
+  "pass": [
+    {
+      "type": "clones",
+      "min": 5
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "delete_clone"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "random"
+      ]
+    }
+  ]
+}

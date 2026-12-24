@@ -1,0 +1,187 @@
+{
+  "id": "sc-2-1-phim-mui-ten",
+  "level": 22,
+  "order": 1,
+  "tags": [
+    "keys"
+  ],
+  "title": {
+    "vi": "Điều khiển bằng phím mũi tên",
+    "en": "Arrow-key control"
+  },
+  "goal": {
+    "vi": "Bấm phím mũi tên phải / trái thì xe chạy sang phải / trái; lên / xuống thì xe đi lên / xuống.",
+    "en": "Right / left arrow moves the car right / left; up / down moves it up / down."
+  },
+  "intro": {
+    "vi": "Khối mũ **khi bấm phím …** chạy kịch bản mỗi lần em bấm phím đó. Sang phải là **x tăng**, sang trái là **x giảm**; lên trên là **y tăng**.",
+    "en": "The hat **when … key pressed** runs its script every time you press that key. Right means **x goes up**, left means **x goes down**; up means **y goes up**."
+  },
+  "hints": [
+    {
+      "vi": "Một kịch bản cho mỗi phím: **khi bấm phím mũi tên phải** → **thay đổi x một lượng 10**.",
+      "en": "One script per key: **when right arrow pressed** → **change x by 10**."
+    },
+    {
+      "vi": "Phím trái: thay đổi x một lượng **-10**. Phím lên / xuống: dùng **thay đổi y**.",
+      "en": "Left key: change x by **-10**. Up / down keys: use **change y**."
+    },
+    {
+      "vi": "4 kịch bản: phải → x +10; trái → x -10; lên → y +10; xuống → y -10.",
+      "en": "4 scripts: right → x +10; left → x -10; up → y +10; down → y -10."
+    }
+  ],
+  "blocks": [
+    "key",
+    "flag",
+    "change_x",
+    "change_y",
+    "move",
+    "point_dir",
+    "set_x",
+    "forever",
+    "if",
+    "key_pressed"
+  ],
+  "starter": {
+    "backdrop": "city",
+    "sprites": [
+      {
+        "name": "Xe",
+        "lib": "kCar",
+        "x": 0,
+        "y": -100,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Xe": [
+        {
+          "hat": "key",
+          "key": "right",
+          "do": [
+            [
+              "change_x",
+              10
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "left",
+          "do": [
+            [
+              "change_x",
+              -10
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "up",
+          "do": [
+            [
+              "change_y",
+              10
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "down",
+          "do": [
+            [
+              "change_y",
+              -10
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 4,
+    "inputs": [
+      {
+        "t": 0.5,
+        "key": "right"
+      },
+      {
+        "t": 0.8,
+        "key": "right"
+      },
+      {
+        "t": 1.1,
+        "key": "right"
+      },
+      {
+        "t": 1.6,
+        "key": "left"
+      },
+      {
+        "t": 1.9,
+        "key": "left"
+      },
+      {
+        "t": 2.4,
+        "key": "up"
+      },
+      {
+        "t": 2.7,
+        "key": "up"
+      },
+      {
+        "t": 3.2,
+        "key": "down"
+      },
+      {
+        "t": 3.5,
+        "key": "down"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "axisMoved",
+      "sprite": "Xe",
+      "axis": "x",
+      "min": 25,
+      "from": 0.4,
+      "to": 1.4
+    },
+    {
+      "type": "axisMoved",
+      "sprite": "Xe",
+      "axis": "x",
+      "min": -15,
+      "from": 1.5,
+      "to": 2.2
+    }
+  ],
+  "stars2": [
+    {
+      "type": "axisMoved",
+      "sprite": "Xe",
+      "axis": "y",
+      "min": 15,
+      "from": 2.3,
+      "to": 3
+    },
+    {
+      "type": "axisMoved",
+      "sprite": "Xe",
+      "axis": "y",
+      "min": -15,
+      "from": 3.1,
+      "to": 3.8
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 8
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "1-4-hinh-vuong",
+  "level": 1,
+  "order": 4,
+  "tags": [
+    "draw"
+  ],
+  "title": {
+    "vi": "Vẽ hình vuông",
+    "en": "Draw a square"
+  },
+  "goal": {
+    "vi": "Vẽ hình vuông cạnh 100 cm theo nét đứt, rồi quay về chỗ cũ.",
+    "en": "Draw a 100 cm square on the dashed lines, then end where you started."
+  },
+  "intro": {
+    "vi": "Robot để lại **vệt đường đi** trên sân (như bánh xe lăn qua sơn) — hãy cho robot đi đúng theo nét đứt. Hình vuông có **4 cạnh bằng nhau** và **4 góc vuông** (90°).",
+    "en": "The robot leaves a **track** on the field (like wheels rolling through paint) — drive along the dashed outline. A square has **4 equal sides** and **4 right angles** (90°)."
+  },
+  "hints": [
+    {
+      "vi": "Mỗi cạnh: đi thẳng một đoạn rồi rẽ một góc vuông.",
+      "en": "Each side: drive straight, then turn a right angle."
+    },
+    {
+      "vi": "Lặp lại 4 lần cặp khối: **đi tiến 100 cm** và **rẽ phải 90 độ**.",
+      "en": "Repeat this pair 4 times: **drive forward for 100 cm** and **turn right for 90 degrees**."
+    },
+    {
+      "vi": "Sau góc cuối cùng, robot quay lại đúng hướng ban đầu. Tất cả có 8 khối.",
+      "en": "After the last corner the robot faces its starting direction again. 8 blocks in all."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        100,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        100,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        100,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        100,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 60,
+      "y": 60,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxBlocks",
+      "count": 8
+    }
+  ],
+  "stars3": [
+    {
+      "type": "pose",
+      "x": 60,
+      "y": 60,
+      "tolerance": 3,
+      "heading": 0,
+      "headingTolerance": 5
+    }
+  ]
+}

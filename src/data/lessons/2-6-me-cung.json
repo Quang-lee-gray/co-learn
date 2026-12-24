@@ -1,0 +1,157 @@
+{
+  "id": "2-6-me-cung",
+  "level": 2,
+  "order": 6,
+  "tags": [
+    "sensor",
+    "maze",
+    "loop"
+  ],
+  "title": {
+    "vi": "Thoát mê cung (bám tường)",
+    "en": "Escape the maze (wall following)"
+  },
+  "goal": {
+    "vi": "Đưa robot tới ô Đích của mê cung — mê cung ở mỗi sân thử đều khác nhau.",
+    "en": "Get the robot to the goal of the maze — every test field has a different maze."
+  },
+  "intro": {
+    "vi": "Mẹo **bám tường trái**: ở mỗi ô, robot thử rẽ trái trước; nếu mắt thấy tường phía trước thì rẽ phải cho tới khi đường thông, rồi đi tới ô kế tiếp (mỗi ô rộng **50 cm**). Cứ làm vậy cho tới khi mắt thấy mặt sân màu **xanh lá**.",
+    "en": "The **left-hand rule**: in every cell try turning left first; if the eye sees a wall ahead, turn right until the way is clear, then drive to the next cell (each cell is **50 cm**). Keep going until the eye sees the **green** floor."
+  },
+  "hints": [
+    {
+      "vi": "Vòng ngoài: **lặp cho đến khi (mắt thấy màu xanh lá?)**.",
+      "en": "Outer loop: **repeat until (eye detects green?)**."
+    },
+    {
+      "vi": "Bên trong: rẽ trái 90 → **lặp khi (mắt thấy vật?)** { rẽ phải 90 } → đi tiến 50 cm.",
+      "en": "Inside: turn left 90 → **while (eye found an object?)** { turn right 90 } → drive forward 50 cm."
+    },
+    {
+      "vi": "Đặt tốc độ đi và tốc độ rẽ 100% ở đầu chương trình để thoát nhanh hơn (được thêm sao).",
+      "en": "Set drive and turn velocity to 100% at the start to escape faster (extra star)."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_eye_found_object",
+    "go_eye_detects",
+    "go_bumper_pressed",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_wait_until",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        100
+      ],
+      [
+        "go_set_turn_velocity",
+        100
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        100
+      ],
+      [
+        "go_set_turn_velocity",
+        100
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "go_eye_detects",
+          "green"
+        ],
+        [
+          [
+            "go_turn_for",
+            "left",
+            90
+          ],
+          [
+            "rb_while",
+            [
+              "go_eye_found_object"
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                90
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            50,
+            "cm"
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": "maze-easy",
+  "variants": [
+    {
+      "generator": {
+        "seed": 2
+      }
+    },
+    {
+      "generator": {
+        "seed": 3
+      }
+    }
+  ],
+  "end": "goal",
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    },
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxBlocks",
+      "count": 10
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxTime",
+      "seconds": 40
+    }
+  ]
+}

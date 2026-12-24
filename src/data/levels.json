@@ -1,0 +1,62 @@
+[
+  {
+    "level": 1, "track": "robotics", "order": 1, "color": "#15803D", "icon": "arrowUp",
+    "title": { "vi": "Làm quen", "en": "Getting started" },
+    "desc": { "vi": "Đi thẳng, rẽ, vẽ hình và vòng lặp", "en": "Driving, turning, drawing and loops" }
+  },
+  {
+    "level": 2, "track": "robotics", "order": 2, "color": "#0E7490", "icon": "eye",
+    "title": { "vi": "Cảm biến & điều kiện", "en": "Sensors & conditions" },
+    "desc": { "vi": "Dừng trước tường, nếu–thì, thoát mê cung", "en": "Stop before walls, if–then, escape a maze" }
+  },
+  {
+    "level": 3, "track": "robotics", "order": 3, "color": "#6D28D9", "icon": "box",
+    "title": { "vi": "Biến & hàm", "en": "Variables & functions" },
+    "desc": { "vi": "Dò line, đếm vạch, phân loại màu, Khối của em", "en": "Line following, counting, sorting, your own blocks" }
+  },
+  {
+    "level": 4, "track": "robotics", "order": 4, "color": "#334155", "icon": "line",
+    "title": { "vi": "Dò line đen", "en": "Black line following" },
+    "desc": { "vi": "Bám mép vạch bằng mắt robot, vạch màu đánh dấu, rẽ đúng nhánh, đếm vạch, đua dò line", "en": "Edge-following with the Eye Sensor, coloured marks, picking branches, counting, a line race" }
+  },
+  {
+    "level": 21, "track": "scratch", "order": 1, "color": "#7C3AED", "icon": "sparkle",
+    "title": { "vi": "Hoạt hình", "en": "Animation" },
+    "desc": { "vi": "Nhân vật nói, di chuyển, đổi trang phục, vẽ bằng bút", "en": "Characters talk, move, change costumes, draw with the pen" }
+  },
+  {
+    "level": 22, "track": "scratch", "order": 2, "color": "#BE185D", "icon": "hand",
+    "title": { "vi": "Sự kiện & tương tác", "en": "Events & interaction" },
+    "desc": { "vi": "Điều khiển bằng phím, bấm chuột, gửi tin giữa các nhân vật", "en": "Keyboard control, clicks, messages between characters" }
+  },
+  {
+    "level": 23, "track": "scratch", "order": 3, "color": "#B45309", "icon": "trophy",
+    "title": { "vi": "Làm trò chơi", "en": "Making games" },
+    "desc": { "vi": "Biến điểm số, va chạm, ngẫu nhiên, bản sao", "en": "Score variables, collisions, randomness, clones" }
+  },
+  {
+    "level": 31, "track": "python", "order": 1, "color": "#1D4ED8", "icon": "python",
+    "title": { "vi": "Nhập, xuất & biến", "en": "Input, output & variables" },
+    "desc": { "vi": "print, input, biến, phép tính", "en": "print, input, variables, arithmetic" }
+  },
+  {
+    "level": 32, "track": "python", "order": 2, "color": "#0F766E", "icon": "calc",
+    "title": { "vi": "Điều kiện", "en": "Conditions" },
+    "desc": { "vi": "if, elif, else, so sánh, và / hoặc", "en": "if, elif, else, comparisons, and / or" }
+  },
+  {
+    "level": 33, "track": "python", "order": 3, "color": "#C2410C", "icon": "loop",
+    "title": { "vi": "Vòng lặp", "en": "Loops" },
+    "desc": { "vi": "for, while, range, tổng, đếm, chữ số", "en": "for, while, range, sums, counting, digits" }
+  },
+  {
+    "level": 34, "track": "python", "order": 4, "color": "#7C3AED", "icon": "list",
+    "title": { "vi": "Danh sách, chuỗi & thuật toán", "en": "Lists, strings & algorithms" },
+    "desc": { "vi": "tìm lớn nhất, đếm, đảo chuỗi, số nguyên tố, sắp xếp", "en": "max, counting, reversing, primes, sorting" }
+  },
+  {
+    "level": 35, "track": "python", "order": 5, "color": "#BE185D", "icon": "pen",
+    "title": { "vi": "Đồ họa với rùa", "en": "Turtle graphics" },
+    "desc": { "vi": "Vẽ hình, màu sắc, đường tròn, hoa văn bằng turtle", "en": "Shapes, colours, circles and patterns with turtle" }
+  }
+]

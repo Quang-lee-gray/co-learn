@@ -98,7 +98,7 @@ export function register(router, ctx) {
     const lesson = r.query.get('lesson');
     if (!lesson || !LESSON_RE.test(lesson)) throw new HttpError(400, 'badLesson');
     const staff = isStaff(u);
-    const rows = (await db.query(`SELECT c.id, c.body, c.hidden, c.created_at, u.id AS uid, u.display_name, u.avatar, u.role, u.level
+    const rows = (await db.query(`SELECT c.id, c.body, c.hidden, c.created_at, c.edited_at, u.id AS uid, u.display_name, u.avatar, u.role, u.level
         FROM lesson_comments c JOIN users u ON u.id = c.user_id
         WHERE c.lesson = ? AND NOT c.hidden ORDER BY c.created_at DESC, c.id DESC LIMIT ${COMMENT_LIMITS.page}`, [lesson])).rows;
     const users = [...new Map(rows.map((x) => [x.uid, { id: x.uid, role: x.role, level: x.level }])).values()];
@@ -108,8 +108,11 @@ export function register(router, ctx) {
         const m = maskProfanity(x.body);
         return {
         id: Number(x.id), body: m.text, hidden: !!x.hidden, at: ms(x.created_at),
+        ...(x.edited_at ? { editedAt: ms(x.edited_at) } : {}),
         ...(m.masked ? { masked: true } : {}),
         mine: x.uid === u.id,
+        // lời của chính em: gửi kèm nguyên văn để sửa (người khác chỉ thấy bản đã che)
+        ...(x.uid === u.id && m.masked ? { mineBody: x.body } : {}),
         author: { id: x.uid, name: x.display_name, avatar: Number(x.avatar) || 0, role: x.role, ...badges.get(x.uid) },
         };
       }),
@@ -135,6 +138,27 @@ export function register(router, ctx) {
       const res = await q.query('INSERT INTO lesson_comments (lesson, user_id, body) VALUES (?, ?, ?)', [lesson, u.id, body]);
       return { ok: true, id: Number(res.insertId), masked: maskProfanity(body).masked };
     }).then((out) => { hub.send(lesson, { type: 'add', id: out.id }); return out; });
+  });
+
+  // sửa bình luận: chỉ tác giả (thầy cô không sửa thay lời của em — chỉ xoá được); cùng kiểm tra như khi gửi;
+  // mọi người đang xem bài thấy nội dung mới ngay. Sửa liên tục quá nhanh thì từ chối (chống spam).
+  router.patch('/comments/:id', async (r) => {
+    const u = requireUser(r);
+    const id = Number(r.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'badComment');
+    const body = cleanBody((r.body || {}).body);
+    if (!body) throw new HttpError(400, 'emptyComment');
+    if ([...body].length > COMMENT_LIMITS.body) throw new HttpError(400, 'commentTooLong');
+    return db.tx(async (q) => {
+      const c = (await q.query('SELECT id, user_id, lesson, body, edited_at FROM lesson_comments WHERE id = ? AND NOT hidden FOR UPDATE', [id])).rows[0];
+      if (!c) throw new HttpError(404, 'commentNotFound');
+      if (c.user_id !== u.id) throw new HttpError(403, 'forbidden');
+      if (c.body === body) return { ok: true, lesson: c.lesson, same: true, masked: maskProfanity(body).masked };
+      const fast = (await q.query('SELECT COUNT(*) AS n FROM lesson_comments WHERE id = ? AND edited_at > NOW(3) - INTERVAL 3 SECOND', [id])).rows[0];
+      if (Number(fast.n) > 0) throw new HttpError(429, 'commentTooFast', { retryAfter: 3 });
+      await q.query('UPDATE lesson_comments SET body = ?, edited_at = NOW(3) WHERE id = ?', [body, id]);
+      return { ok: true, lesson: c.lesson, masked: maskProfanity(body).masked };
+    }).then((out) => { if (!out.same) hub.send(out.lesson, { type: 'edit', id }); return { ok: true, masked: out.masked }; });
   });
 
   // xoá hẳn bình luận: tác giả hoặc thầy cô / quản trị; mọi người đang xem bài thấy nó biến mất ngay

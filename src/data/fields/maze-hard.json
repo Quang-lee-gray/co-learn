@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [],
+  "lines": [],
+  "walls": [],
+  "boxes": [],
+  "objects": [],
+  "id": "maze-hard",
+  "order": 5,
+  "name": {
+    "vi": "Mê cung khó",
+    "en": "Hard maze"
+  },
+  "description": {
+    "vi": "Mê cung 8 × 8 ô, lối đi hẹp 34 cm. Cần dùng cảm biến khoảng cách thật khéo.",
+    "en": "An 8 × 8 maze with narrow 34 cm corridors. Use the distance sensor carefully."
+  },
+  "background": "#F4F1E8",
+  "grid": false,
+  "generator": {
+    "type": "maze",
+    "cols": 8,
+    "rows": 8,
+    "cell": 34,
+    "wall": 2.5,
+    "seed": 21
+  }
+}

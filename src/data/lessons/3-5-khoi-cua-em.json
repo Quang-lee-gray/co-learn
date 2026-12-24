@@ -1,0 +1,136 @@
+{
+  "id": "3-5-khoi-cua-em",
+  "level": 3,
+  "order": 5,
+  "tags": [
+    "draw",
+    "function"
+  ],
+  "title": {
+    "vi": "Khối của em: hình vuông",
+    "en": "Your own block: square"
+  },
+  "goal": {
+    "vi": "Tự tạo khối \"hình vuông (cạnh)\" rồi dùng nó vẽ 3 hình vuông cạnh 40, 70 và 100 cm.",
+    "en": "Make your own block “square (side)” and use it to draw 3 squares: 40, 70 and 100 cm."
+  },
+  "intro": {
+    "vi": "Khối **định nghĩa hình vuông (cạnh)** đã có sẵn trong khu lập trình (nhóm **Khối của tôi**). Hãy lắp vào bên trong các lệnh đi một vòng hình vuông, dùng **cạnh** làm độ dài. Sau đó gọi khối **hình vuông** 3 lần với 3 độ dài khác nhau. Robot để lại vệt đường đi trên sân.",
+    "en": "The **define square (side)** block is already in the workspace (**My Blocks**). Put inside it the blocks that drive one square, using **side** as the length. Then call **square** 3 times with 3 different lengths. The robot leaves a track on the field."
+  },
+  "hints": [
+    {
+      "vi": "Trong khối định nghĩa: **lặp lại 4 { đi tiến (cạnh) cm → rẽ phải 90 độ }**. Khối **cạnh** nằm ở nhóm **Biến**.",
+      "en": "Inside the definition: **repeat 4 { drive forward (side) cm → turn right 90° }**. The **side** block is in **Variables**."
+    },
+    {
+      "vi": "Dưới **khi bắt đầu**: gắn 3 khối **hình vuông**, ô số lần lượt là 40, 70, 100.",
+      "en": "Under **when started**: attach 3 **square** blocks with 40, 70 and 100."
+    },
+    {
+      "vi": "Cả 3 hình vuông đều bắt đầu ở cùng một góc, nên giữa các lần đi không cần di chuyển robot.",
+      "en": "All 3 squares start at the same corner, so no extra moves are needed between them."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat",
+    "rb_arith",
+    "math_number",
+    "variables",
+    "functions"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "def",
+        "hình vuông",
+        [
+          "cạnh"
+        ],
+        []
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "def",
+        "hình vuông",
+        [
+          "cạnh"
+        ],
+        [
+          [
+            "rb_repeat",
+            4,
+            [
+              [
+                "go_drive_for",
+                "forward",
+                [
+                  "get",
+                  "cạnh"
+                ],
+                "cm"
+              ],
+              [
+                "go_turn_for",
+                "right",
+                90
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "call",
+        "hình vuông",
+        40
+      ],
+      [
+        "call",
+        "hình vuông",
+        70
+      ],
+      [
+        "call",
+        "hình vuông",
+        100
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 60,
+      "y": 60,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 90,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "function"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 11
+    }
+  ]
+}

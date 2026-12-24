@@ -1,0 +1,69 @@
+{
+  "id": "p1-7-mua-vo",
+  "kind": "py",
+  "level": 31,
+  "order": 7,
+  "tags": [
+    "input",
+    "math"
+  ],
+  "title": {
+    "vi": "Mua vở",
+    "en": "Buying notebooks"
+  },
+  "goal": {
+    "vi": "Đọc số quyển vở `n` rồi giá một quyển `g` (nghìn đồng), mỗi số một dòng. In `Tổng: <tiền> nghìn đồng`.",
+    "en": "Read the number of notebooks `n`, then the price of one `g` (thousand dong), one per line. Print `Tổng: <money> nghìn đồng`."
+  },
+  "intro": {
+    "vi": "Số đọc bằng `int(input())`. Phép nhân trong Python là dấu `*`.\n`print(\"Tổng:\", n * g, \"nghìn đồng\")` tự thêm dấu cách giữa các phần.",
+    "en": "Read numbers with `int(input())`. Multiplication in Python is `*`.\n`print(\"Tổng:\", n * g, \"nghìn đồng\")` adds spaces between the parts."
+  },
+  "hints": [
+    {
+      "vi": "`n = int(input())` rồi `g = int(input())`.",
+      "en": "`n = int(input())` then `g = int(input())`."
+    },
+    {
+      "vi": "Tổng tiền là `n * g`.",
+      "en": "The total is `n * g`."
+    },
+    {
+      "vi": "`print(\"Tổng:\", n * g, \"nghìn đồng\")`",
+      "en": "`print(\"Tổng:\", n * g, \"nghìn đồng\")`"
+    }
+  ],
+  "starter": "# Đọc số vở và giá một quyển\n",
+  "solution": "n = int(input())\ng = int(input())\nprint(\"Tổng:\", n * g, \"nghìn đồng\")\n",
+  "examples": [
+    {
+      "input": "3\n12",
+      "output": "Tổng: 36 nghìn đồng"
+    }
+  ],
+  "tests": [
+    {
+      "input": "10\n8"
+    },
+    {
+      "input": "1\n15"
+    },
+    {
+      "input": "0\n9"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "id": "2-7-do-xe",
+  "level": 2,
+  "order": 7,
+  "tags": [
+    "sensor"
+  ],
+  "title": {
+    "vi": "Đỗ xe vào ô xanh",
+    "en": "Park on the blue spot"
+  },
+  "goal": {
+    "vi": "Chạy tới ô đỗ xe màu xanh dương, dừng lại trên ô rồi bật đèn xanh lá.",
+    "en": "Drive to the blue parking spot, stop on it and turn the light green."
+  },
+  "intro": {
+    "vi": "Ô đỗ xe ở mỗi sân thử xa gần khác nhau, nên không thể đo trước số cm. Hãy cho robot **chạy mãi** và dùng **mắt** nhìn xuống sàn: **đợi đến khi** mắt thấy màu xanh dương thì dừng.",
+    "en": "The parking spot is at a different distance on each test field, so you cannot measure the cm in advance. Let the robot **drive** and use its **eye** on the floor: **wait until** it sees blue, then stop."
+  },
+  "hints": [
+    {
+      "vi": "Bắt đầu bằng **lái tiến** (chạy mãi, không có số cm).",
+      "en": "Start with **drive forward** (keeps going, no cm)."
+    },
+    {
+      "vi": "Dùng **đợi đến khi (mắt thấy màu xanh dương?)** rồi **dừng lái**.",
+      "en": "Use **wait until (eye detects blue?)** then **stop driving**."
+    },
+    {
+      "vi": "Cuối cùng: **đặt màu đèn cản: xanh lá**.",
+      "en": "Finally: **set bumper light: green**."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_eye_found_object",
+    "go_eye_detects",
+    "go_eye_brightness",
+    "go_bumper_pressed",
+    "go_set_bumper_color",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_wait_until",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_drive",
+        "forward"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive",
+        "forward"
+      ],
+      [
+        "rb_wait_until",
+        [
+          "go_eye_detects",
+          "blue"
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ],
+      [
+        "go_set_bumper_color",
+        "bumper",
+        "green"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 25,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "park",
+        "shape": "rect",
+        "x": 60,
+        "y": 110,
+        "w": 80,
+        "h": 30,
+        "color": "#1C7ED6",
+        "label": {
+          "vi": "P",
+          "en": "P"
+        }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "park",
+          "shape": "rect",
+          "x": 60,
+          "y": 70,
+          "w": 80,
+          "h": 30,
+          "color": "#1C7ED6",
+          "label": {
+            "vi": "P",
+            "en": "P"
+          }
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "park",
+          "shape": "rect",
+          "x": 60,
+          "y": 155,
+          "w": 80,
+          "h": 30,
+          "color": "#1C7ED6",
+          "label": {
+            "vi": "P",
+            "en": "P"
+          }
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 30,
+  "pass": [
+    {
+      "type": "floorColor",
+      "color": "blue"
+    },
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "led",
+      "color": "green"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 5
+    }
+  ]
+}

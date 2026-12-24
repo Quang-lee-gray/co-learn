@@ -1,0 +1,136 @@
+{
+  "id": "3-8-tam-giac-cua-em",
+  "level": 3,
+  "order": 8,
+  "tags": [
+    "draw",
+    "function"
+  ],
+  "title": {
+    "vi": "Khối của em: tam giác",
+    "en": "My block: triangle"
+  },
+  "goal": {
+    "vi": "Tự tạo khối \"tam giác (cạnh)\" rồi dùng nó vẽ 3 tam giác đều cạnh 50, 80 và 110 cm chung một góc.",
+    "en": "Make your own block \"tam giác (cạnh)\" and use it to draw 3 equilateral triangles with sides 50, 80 and 110 cm sharing one corner."
+  },
+  "intro": {
+    "vi": "Một **khối của em** (hàm) gói nhiều khối thành một lệnh mới, có **tham số** để mỗi lần gọi vẽ một cỡ khác nhau.",
+    "en": "A **my block** (function) packs several blocks into one new command, with a **parameter** so each call draws a different size."
+  },
+  "hints": [
+    {
+      "vi": "Trong khối định nghĩa: lặp lại 3 { đi tiến (cạnh) cm → rẽ phải 120 }.",
+      "en": "Inside the definition: repeat 3 { drive (cạnh) cm → turn right 120 }."
+    },
+    {
+      "vi": "Robot về đúng chỗ cũ sau mỗi tam giác, nên chỉ cần gọi khối 3 lần.",
+      "en": "The robot is back where it started after each triangle, so just call the block 3 times."
+    },
+    {
+      "vi": "tam giác (50) → tam giác (80) → tam giác (110).",
+      "en": "tam giác (50) → tam giác (80) → tam giác (110)."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat",
+    "rb_arith",
+    "math_number",
+    "variables",
+    "functions"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "def",
+        "tam giác",
+        [
+          "cạnh"
+        ],
+        []
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "def",
+        "tam giác",
+        [
+          "cạnh"
+        ],
+        [
+          [
+            "rb_repeat",
+            3,
+            [
+              [
+                "go_drive_for",
+                "forward",
+                [
+                  "get",
+                  "cạnh"
+                ],
+                "cm"
+              ],
+              [
+                "go_turn_for",
+                "right",
+                120
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "call",
+        "tam giác",
+        50
+      ],
+      [
+        "call",
+        "tam giác",
+        80
+      ],
+      [
+        "call",
+        "tam giác",
+        110
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 60,
+      "y": 50,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 90,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "function"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 11
+    }
+  ]
+}

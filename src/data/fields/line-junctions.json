@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [
+    {
+      "id": "finish",
+      "shape": "rect",
+      "x": 262,
+      "y": 172,
+      "w": 34,
+      "h": 36,
+      "color": "#2DA44E",
+      "label": {
+        "vi": "Đích",
+        "en": "Finish"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "points": [
+        [
+          15,
+          40
+        ],
+        [
+          260,
+          40
+        ],
+        [
+          260,
+          190
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": false,
+      "curve": false
+    },
+    {
+      "points": [
+        [
+          150,
+          40
+        ],
+        [
+          150,
+          190
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": false,
+      "curve": false
+    },
+    {
+      "points": [
+        [
+          40,
+          190
+        ],
+        [
+          278,
+          190
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": false,
+      "curve": false
+    },
+    {
+      "points": [
+        [
+          90,
+          40
+        ],
+        [
+          90,
+          120
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": false,
+      "curve": false
+    },
+    {
+      "points": [
+        [
+          210,
+          115
+        ],
+        [
+          260,
+          115
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": false,
+      "curve": false
+    }
+  ],
+  "walls": [],
+  "boxes": [],
+  "objects": [],
+  "id": "line-junctions",
+  "order": 13,
+  "name": {
+    "vi": "Ngã rẽ vạch đen",
+    "en": "Black line junctions"
+  },
+  "description": {
+    "vi": "Mạng đường đen có ngã ba, chỗ rẽ trái, rẽ phải và cua vuông. Dùng mắt robot (độ sáng, màu) để bám vạch tới Đích.",
+    "en": "A black line network with T-junctions, left and right turns and square corners. Use the Eye Sensor (brightness, colour) to follow the line to the Finish."
+  },
+  "width": 300,
+  "height": 220,
+  "background": "#FFFFFF",
+  "grid": {
+    "minor": 20,
+    "major": 100,
+    "labels": false,
+    "axes": false,
+    "style": "dots"
+  },
+  "start": {
+    "x": 30,
+    "y": 40,
+    "heading": 90
+  }
+}

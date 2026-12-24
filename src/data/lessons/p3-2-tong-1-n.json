@@ -1,0 +1,73 @@
+{
+  "id": "p3-2-tong-1-n",
+  "kind": "py",
+  "level": 33,
+  "order": 2,
+  "tags": [
+    "for",
+    "sum"
+  ],
+  "title": {
+    "vi": "Tổng từ 1 đến n",
+    "en": "Sum from 1 to n"
+  },
+  "goal": {
+    "vi": "Đọc `n`, in tổng `1 + 2 + … + n`.",
+    "en": "Read `n` and print `1 + 2 + … + n`."
+  },
+  "intro": {
+    "vi": "Mẹo \"cộng dồn\": tạo biến `tong = 0`, rồi trong vòng lặp cộng thêm từng số: `tong = tong + i` (viết gọn `tong += i`).\nIn kết quả **sau** vòng lặp (không thụt lề).",
+    "en": "The \"running total\" trick: start with `tong = 0`, then add each number in the loop: `tong = tong + i` (short: `tong += i`).\nPrint the result **after** the loop (not indented)."
+  },
+  "hints": [
+    {
+      "vi": "Trước vòng lặp: `tong = 0`.",
+      "en": "Before the loop: `tong = 0`."
+    },
+    {
+      "vi": "Trong vòng lặp: `tong += i`.",
+      "en": "In the loop: `tong += i`."
+    },
+    {
+      "vi": "`print(tong)` đặt ngoài vòng lặp, nếu không sẽ in nhiều lần.",
+      "en": "Put `print(tong)` outside the loop, or it prints many times."
+    }
+  ],
+  "starter": "n = int(input())\ntong = 0\n# Cộng dồn từ 1 đến n\n",
+  "solution": "n = int(input())\ntong = 0\nfor i in range(1, n + 1):\n    tong += i\nprint(tong)\n",
+  "examples": [
+    {
+      "input": "4",
+      "output": "10"
+    },
+    {
+      "input": "100",
+      "output": "5050"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1"
+    },
+    {
+      "input": "10"
+    },
+    {
+      "input": "1000"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "loop"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

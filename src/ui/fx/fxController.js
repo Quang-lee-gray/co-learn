@@ -1,14 +1,16 @@
 // Giao diện theo trời & theo ngày (bản 2.21.0-beta.19): mỗi máy lấy thời tiết thật nơi mình đang ở (trình duyệt hỏi quyền vị trí;
 // không cho thì dùng thành phố mặc định của trung tâm), ghép với dịp lễ / mùa trong năm để chọn hiệu ứng hạt bay, phụ kiện logo,
-// lời chúc. Hết dịp / trời đổi thì tự đổi lại. Hiệu ứng hạt chỉ chạy ở trang chủ, đăng nhập, Bảng quản lý, Luyện tiếng Anh —
-// không bao giờ chạy trong khu lập trình (đỡ rối mắt, không làm robot chạy chậm). Em tắt được trong ô thời tiết.
+// lời chúc. Hết dịp / trời đổi thì tự đổi lại. Hạt rơi liên tục ở mọi màn; trong khu lập trình thưa hơn (60%) và hơi mờ hơn cho đỡ
+// rối mắt. Em tắt được trong ô thời tiết.
 import { apiGet } from '../api.js';
 import { getLang, onLangChange } from '../i18n.js';
 import { occasionOn, occasionById, seasonOf, SEASON_NAME } from '../../fx/occasions.js';
 import { weatherKind, tempFeel, KIND_NAME, FEEL_NAME, roundCoord } from '../../fx/weatherCore.js';
 import { Ambient } from './ambient.js';
+import { CssFx } from './cssFx.js';
 import { applyLogoDeco, decoSvg } from './logoDeco.js';
 import { mocEmblem } from '../emblem.js';
+import { isLite, onLiteChange, liteSetting, setLiteSetting, liteReason } from '../perf.js';
 
 const LS_ON = 'rn.fxOn';
 const LS_GEO = 'rn.fxGeo';        // { lat, lon, at } toạ độ đã làm tròn 0,1° | { denied: true, at }
@@ -21,8 +23,10 @@ const FX_VIEWS = new Set(['home', 'teacher', 'english']);
 const TXT = {
   vi: { weather: 'Thời tiết', here: 'Vị trí máy này', useHere: 'Dùng vị trí máy này', fx: 'Hiệu ứng trang trí', on: 'Bật', off: 'Tắt',
     wind: 'Gió', updated: 'Cập nhật lúc', noWx: 'Chưa lấy được thời tiết (máy chủ không ra được Internet).', geoDenied: 'Máy này chưa cho lấy vị trí — đang dùng thành phố mặc định của trung tâm.',
-    geoInsecure: 'Trình duyệt chỉ cho lấy vị trí khi vào bằng https — đang dùng thành phố mặc định.', close: 'Đóng', today: 'Hôm nay', season: 'Mùa' },
+    geoInsecure: 'Trình duyệt chỉ cho lấy vị trí khi vào bằng https — đang dùng thành phố mặc định.', close: 'Đóng', today: 'Hôm nay', season: 'Mùa',
+    lite: 'Chế độ máy yếu', liteAuto: 'Tự động', liteOn: 'Luôn bật', liteOff: 'Tắt', liteNow: 'đang bật', liteNote: 'Hiệu ứng nhẹ hơn, tắt hoạt ảnh trang trí để máy chạy mượt.' },
   en: { weather: 'Weather', here: 'This device', useHere: 'Use this device’s location', fx: 'Decorations', on: 'On', off: 'Off',
+    lite: 'Low-power mode', liteAuto: 'Auto', liteOn: 'Always on', liteOff: 'Off', liteNow: 'on now', liteNote: 'Lighter effects and no looping decorations so slower computers stay smooth.',
     wind: 'Wind', updated: 'Updated', noWx: 'Weather unavailable (server is offline).', geoDenied: 'Location not allowed on this device — using the centre’s default city.',
     geoInsecure: 'Browsers only share location over https — using the default city.', close: 'Close', today: 'Today', season: 'Season' },
 };
@@ -38,7 +42,7 @@ export function pickLook({ occasion, wx, season, isDay = true }) {
   const kind = wx ? weatherKind(wx.code) : null;
   const feel = wx ? tempFeel(wx.temp) : null;
   let fx = [], deco = null;
-  if (occasion) { fx = [occasion.fx]; deco = occasion.deco; }
+  if (occasion) { fx = [].concat(occasion.fx); deco = occasion.deco; }
   else if (kind === 'storm') fx = ['rain', 'storm'];
   else if (kind === 'rain') fx = ['rain'];
   else if (kind === 'drizzle') fx = ['drizzle'];
@@ -68,6 +72,7 @@ export function refreshWeather() { if (active) active.refresh(); }
 
 export function startFx({ chip } = {}) {
   const amb = new Ambient();
+  const light = new CssFx();
   const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const st = {
     on: localStorage.getItem(LS_ON) !== '0',
@@ -101,10 +106,17 @@ export function startFx({ chip } = {}) {
     const v = document.body.dataset.view;
     return !!document.querySelector('.auth-screen:not([hidden])') || !v || FX_VIEWS.has(v);
   }
-  function fxAllowed() { return st.on && !reduce.matches && !document.hidden && viewOk(); }
+  // hạt rơi liên tục ở mọi màn (cả khu lập trình, nhưng thưa và mờ hơn cho đỡ rối mắt)
+  function fxAllowed() { return st.on && !reduce.matches && !document.hidden; }
   function syncView() {
-    if (greet) greet.classList.toggle('show', viewOk());
-    if (fxAllowed()) amb.start(); else amb.stop();
+    const full = viewOk();
+    if (greet) greet.classList.toggle('show', full);
+    // trang chủ / đăng nhập / quản trị: canvas đầy đủ; khu lập trình: hạt CSS nhẹ (robot vẫn chạy mượt)
+    if (!fxAllowed()) { amb.stop(); light.stop(); return; }
+    // máy yếu: canvas thưa hơn, 20 khung/giây; khu lập trình không có hạt rơi để dành sức cho robot / sân khấu
+    const lite = isLite();
+    amb.setDensity(lite ? 0.45 : 1); amb.frameMs = lite ? 48 : 31;
+    if (full) { light.stop(); amb.start(); } else if (lite) { amb.stop(); light.stop(); } else { amb.stop(); light.start(st.look ? st.look.fx : []); }
   }
 
   function paint() {
@@ -179,8 +191,10 @@ export function startFx({ chip } = {}) {
       ${st.geoNote ? `<p class="wx-pop-note">${esc(tx(st.geoNote))}</p>` : ''}
       <div class="wx-pop-row"><span>${esc(tx('fx'))}</span>
         <button type="button" class="wx-toggle" role="switch" aria-checked="${st.on}" data-act="fx">${esc(tx(st.on ? 'on' : 'off'))}</button></div>
+      <div class="wx-pop-row" title="${esc(tx('liteNote'))}"><span>${esc(tx('lite'))}${liteSetting() === 'auto' && isLite() ? ` <small class="wx-lite-now">(${esc(tx('liteNow'))})</small>` : ''}</span>
+        <button type="button" class="wx-toggle wx-lite" data-mode="${liteSetting()}" aria-checked="${isLite()}" data-act="lite">${esc(tx({ auto: 'liteAuto', on: 'liteOn', off: 'liteOff' }[liteSetting()]))}</button></div>
       ${canGeo ? `<button type="button" class="btn btn-ghost wx-geo" data-act="geo">${esc(tx('useHere'))}</button>` : ''}
-      ${at ? `<p class="wx-pop-at">${esc(tx('updated'))} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')} · Open-Meteo</p>` : ''}`;
+      ${at ? `<p class="wx-pop-at" title="Weather data by Open-Meteo.com (CC BY 4.0)">${esc(tx('updated'))} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}</p>` : ''}`;
   }
 
   function openPop() {
@@ -197,6 +211,7 @@ export function startFx({ chip } = {}) {
       const b = e.target.closest('[data-act]');
       if (!b) return;
       if (b.dataset.act === 'fx') { st.on = !st.on; localStorage.setItem(LS_ON, st.on ? '1' : '0'); paint(); }
+      if (b.dataset.act === 'lite') { const order = ['auto', 'on', 'off']; setLiteSetting(order[(order.indexOf(liteSetting()) + 1) % 3]); renderPop(); }
       if (b.dataset.act === 'geo') { writeLS(LS_GEO, null); await locate(true); refresh(); }
     });
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
@@ -254,6 +269,7 @@ export function startFx({ chip } = {}) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) amb.stop(); else { paint(); if (st.data && Date.now() - (st.data.at || 0) > POLL) refresh(); } });
   if (reduce.addEventListener) reduce.addEventListener('change', paint);
   onLangChange(paint);
+  onLiteChange(() => { syncView(); if (pop) renderPop(); });
   // qua nửa đêm: dịp lễ đổi — kiểm tra lại mỗi phút (rẻ)
   let day = ymd(now());
   setInterval(() => { const d = ymd(now()); if (d !== day) { day = d; paint(); } }, 60_000);
@@ -263,7 +279,7 @@ export function startFx({ chip } = {}) {
     refresh,
     // xem thử (Cài đặt của thầy cô / kiểm thử): { occasion: id | 'none' | null, weather: kind | null, temp, isDay }
     preview(p) { st.preview = p && (p.occasion || p.weather) ? p : null; paint(); return st.look; },
-    state: () => ({ on: st.on, look: st.look && { occasion: st.look.occasion && st.look.occasion.id, kind: st.look.kind, feel: st.look.feel, fx: st.look.fx, deco: st.look.deco, season: st.look.season }, running: amb.running, place: st.data && st.data.place }),
+    state: () => ({ on: st.on, light: light.running, look: st.look && { occasion: st.look.occasion && st.look.occasion.id, kind: st.look.kind, feel: st.look.feel, fx: st.look.fx, deco: st.look.deco, season: st.look.season }, running: amb.running || light.running, canvas: amb.running, place: st.data && st.data.place }),
     applyLogos() { const deco = st.on && st.look ? st.look.deco : null; document.querySelectorAll('.brand-logo, .auth-emblem').forEach((el) => applyLogoDeco(el, deco)); },
   };
   active = api;

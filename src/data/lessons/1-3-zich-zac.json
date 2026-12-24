@@ -1,0 +1,184 @@
+{
+  "id": "1-3-zich-zac",
+  "level": 1,
+  "order": 3,
+  "tags": [
+    "move"
+  ],
+  "title": {
+    "vi": "Đường zích zắc",
+    "en": "Zig-zag road"
+  },
+  "goal": {
+    "vi": "Đi lần lượt qua các điểm 1, 2, 3 rồi vào ô Đích, không va vào khối xám.",
+    "en": "Pass points 1, 2, 3 in order, then reach the goal without hitting the grey blocks."
+  },
+  "intro": {
+    "vi": "Con đường uốn khúc giữa các khối xám. Robot phải đi qua đúng từng điểm đánh số. Rẽ trái dùng khối **rẽ trái … độ**, rẽ phải dùng khối **rẽ phải … độ** (bấm vào chữ phải / trái để đổi).",
+    "en": "The path winds between the grey blocks. Visit each numbered point. Use **turn left / right for … degrees** (click right / left to switch)."
+  },
+  "hints": [
+    {
+      "vi": "Mỗi đoạn thẳng dài bằng nhau: từ điểm này tới điểm kế tiếp là 7 ô lưới.",
+      "en": "Every straight part is the same: 7 grid squares from one point to the next."
+    },
+    {
+      "vi": "Thứ tự rẽ: phải, trái, phải.",
+      "en": "Turn order: right, left, right."
+    },
+    {
+      "vi": "đi tiến 70 → rẽ phải 90 → đi tiến 70 → rẽ trái 90 → đi tiến 70 → rẽ phải 90 → đi tiến 70.",
+      "en": "forward 70 → right 90 → forward 70 → left 90 → forward 70 → right 90 → forward 70."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_for",
+        "forward",
+        70,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        70,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "left",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        70,
+        "cm"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        90
+      ],
+      [
+        "go_drive_for",
+        "forward",
+        70,
+        "cm"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 30,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "p1",
+        "shape": "circle",
+        "x": 30,
+        "y": 100,
+        "r": 9,
+        "color": "#F77F00",
+        "label": "1"
+      },
+      {
+        "id": "p2",
+        "shape": "circle",
+        "x": 100,
+        "y": 100,
+        "r": 9,
+        "color": "#F77F00",
+        "label": "2"
+      },
+      {
+        "id": "p3",
+        "shape": "circle",
+        "x": 100,
+        "y": 170,
+        "r": 9,
+        "color": "#F77F00",
+        "label": "3"
+      },
+      {
+        "id": "goal",
+        "shape": "rect",
+        "x": 150,
+        "y": 150,
+        "w": 40,
+        "h": 40,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Goal"
+        }
+      }
+    ],
+    "boxes": [
+      {
+        "x": 55,
+        "y": 0,
+        "w": 145,
+        "h": 75
+      },
+      {
+        "x": 0,
+        "y": 125,
+        "w": 75,
+        "h": 75
+      },
+      {
+        "x": 125,
+        "y": 75,
+        "w": 75,
+        "h": 60
+      }
+    ]
+  },
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "visitZones",
+      "zones": [
+        "p1",
+        "p2",
+        "p3"
+      ]
+    },
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 7
+    }
+  ]
+}

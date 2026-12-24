@@ -1,0 +1,135 @@
+{
+  "id": "3-7-cau-thang",
+  "level": 3,
+  "order": 7,
+  "tags": [
+    "draw",
+    "variable",
+    "loop"
+  ],
+  "title": {
+    "vi": "Cầu thang lớn dần",
+    "en": "Growing staircase"
+  },
+  "goal": {
+    "vi": "Vẽ cầu thang 5 bậc: bậc đầu cao 10 cm và rộng 10 cm, mỗi bậc sau lớn hơn bậc trước 10 cm.",
+    "en": "Draw a 5-step staircase: the first step is 10 cm high and 10 cm wide, each next step is 10 cm bigger."
+  },
+  "intro": {
+    "vi": "Một **biến** giữ độ dài bậc hiện tại. Sau mỗi bậc, **thay đổi biến thêm 10** — vòng lặp sau tự vẽ bậc to hơn mà không cần viết thêm khối.",
+    "en": "A **variable** holds the current step size. After each step, **change it by 10** — the next loop round draws a bigger step without extra blocks."
+  },
+  "hints": [
+    {
+      "vi": "Đặt biến **bậc** = 10 trước vòng lặp.",
+      "en": "Set variable **bậc** to 10 before the loop."
+    },
+    {
+      "vi": "Mỗi bậc: đi tiến (bậc) cm → rẽ phải 90 → đi tiến (bậc) cm → rẽ trái 90.",
+      "en": "Each step: drive (bậc) cm → turn right 90 → drive (bậc) cm → turn left 90."
+    },
+    {
+      "vi": "Cuối mỗi vòng: **thay đổi bậc thêm 10**; lặp lại 5 lần.",
+      "en": "End of each round: **change bậc by 10**; repeat 5 times."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat",
+    "rb_arith",
+    "math_number",
+    "variables",
+    "go_print",
+    "rb_join"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "set",
+        "bậc",
+        10
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "set",
+        "bậc",
+        10
+      ],
+      [
+        "rb_repeat",
+        5,
+        [
+          [
+            "go_drive_for",
+            "forward",
+            [
+              "get",
+              "bậc"
+            ],
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "right",
+            90
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            [
+              "get",
+              "bậc"
+            ],
+            "cm"
+          ],
+          [
+            "go_turn_for",
+            "left",
+            90
+          ],
+          [
+            "change",
+            "bậc",
+            10
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 40,
+      "y": 40,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 60,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "variable"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 9
+    }
+  ]
+}

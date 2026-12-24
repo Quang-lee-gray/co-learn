@@ -1,0 +1,217 @@
+{
+  "id": "sc-3-5-an-sao",
+  "level": 23,
+  "order": 5,
+  "tags": [
+    "game",
+    "keys",
+    "variable"
+  ],
+  "title": {
+    "vi": "Ăn sao",
+    "en": "Collect the stars"
+  },
+  "goal": {
+    "vi": "Dùng phím mũi tên trái / phải điều khiển ong. Chạm ngôi sao thì điểm tăng 1, phát \"ding\" và sao nhảy về bên trái (x = −200).",
+    "en": "Steer the bee with the left / right arrows. Touching the star adds 1 point, plays \"ding\" and sends the star to the left (x = −200)."
+  },
+  "intro": {
+    "vi": "Trong trò chơi, mỗi nhân vật lo việc của mình trong **vòng lặp mãi mãi**: ong nghe phím bấm, sao canh xem có bị ong **chạm** vào không.",
+    "en": "In a game each character does its own job in a **forever** loop: the bee listens to keys, the star watches whether the bee **touches** it."
+  },
+  "hints": [
+    {
+      "vi": "Ong: lặp lại mãi mãi { nếu phím phải được bấm → thay đổi x 6; nếu phím trái → thay đổi x −6 }.",
+      "en": "Bee: forever { if right arrow pressed → change x by 6; if left → change x by −6 }."
+    },
+    {
+      "vi": "Sao: lặp lại mãi mãi { nếu đang chạm Ong → … }.",
+      "en": "Star: forever { if touching Ong → … }."
+    },
+    {
+      "vi": "Bên trong: thay đổi điểm 1, phát ding, đặt x = −200.",
+      "en": "Inside: change điểm by 1, play ding, set x to −200."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "forever",
+    "if",
+    "key_pressed",
+    "change_x",
+    "set_x",
+    "goto_xy",
+    "touching",
+    "set_var",
+    "change_var",
+    "show_var",
+    "play",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "kbMeadow",
+    "variables": [
+      "điểm"
+    ],
+    "sprites": [
+      {
+        "name": "Ong",
+        "lib": "kBee",
+        "x": -150,
+        "y": 0,
+        "scripts": []
+      },
+      {
+        "name": "Sao",
+        "lib": "kStar",
+        "x": 80,
+        "y": 0,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "set_var",
+                "điểm",
+                0
+              ],
+              [
+                "show_var",
+                "điểm"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Ong": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "goto_xy",
+              -150,
+              0
+            ],
+            [
+              "forever",
+              [
+                [
+                  "if",
+                  [
+                    "key_pressed",
+                    "right"
+                  ],
+                  [
+                    [
+                      "change_x",
+                      6
+                    ]
+                  ]
+                ],
+                [
+                  "if",
+                  [
+                    "key_pressed",
+                    "left"
+                  ],
+                  [
+                    [
+                      "change_x",
+                      -6
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ],
+      "Sao": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_var",
+              "điểm",
+              0
+            ],
+            [
+              "show_var",
+              "điểm"
+            ],
+            [
+              "set_x",
+              80
+            ],
+            [
+              "forever",
+              [
+                [
+                  "if",
+                  [
+                    "touching",
+                    "Ong"
+                  ],
+                  [
+                    [
+                      "change_var",
+                      "điểm",
+                      1
+                    ],
+                    [
+                      "play",
+                      "ding"
+                    ],
+                    [
+                      "set_x",
+                      -200
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3.5,
+    "inputs": [
+      {
+        "t": 0.2,
+        "key": "right",
+        "dur": 1.8
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "touched",
+      "sprite": "Sao",
+      "target": "Ong"
+    },
+    {
+      "type": "varAtLeast",
+      "name": "điểm",
+      "min": 1
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "sound": "ding"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "varEquals",
+      "name": "điểm",
+      "value": 1
+    }
+  ]
+}

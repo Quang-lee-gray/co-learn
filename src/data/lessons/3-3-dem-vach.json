@@ -1,0 +1,263 @@
+{
+  "id": "3-3-dem-vach",
+  "level": 3,
+  "order": 3,
+  "tags": [
+    "sensor",
+    "variable"
+  ],
+  "title": {
+    "vi": "Đếm vạch",
+    "en": "Count the stripes"
+  },
+  "goal": {
+    "vi": "Chạy tới ô Đích xanh, vừa chạy vừa đếm số vạch đen, rồi in ra số vạch.",
+    "en": "Drive to the green goal, counting the black stripes on the way, then print how many."
+  },
+  "intro": {
+    "vi": "Mỗi sân thử có số vạch khác nhau. Khi mắt thấy **tối** (độ sáng dưới 50 — vạch đen), tăng biến **số vạch** thêm 1 — rồi **chờ cho tới khi sáng trở lại** để một vạch không bị đếm nhiều lần.",
+    "en": "Each test field has a different number of stripes. When the eye sees **dark** (brightness below 50 — a black stripe), change **stripes** by 1 — then **wait until it is bright again**, so one stripe is not counted many times."
+  },
+  "hints": [
+    {
+      "vi": "Cho robot đi tiến, rồi **lặp cho đến khi (mắt thấy màu xanh lá?)**.",
+      "en": "Drive forward, then **repeat until (eye detects green?)**."
+    },
+    {
+      "vi": "Trong vòng lặp: **nếu (độ sáng mắt đo < 50) thì** { tăng số vạch thêm 1 → chờ đến khi (độ sáng mắt đo > 50) }.",
+      "en": "Inside the loop: **if (eye brightness < 50)** { change stripes by 1 → wait until (eye brightness > 50) }."
+    },
+    {
+      "vi": "Sau vòng lặp: dừng lại, rồi **in** biến số vạch.",
+      "en": "After the loop: stop driving, then **print** the stripes variable."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat_until",
+    "rb_wait_until",
+    "rb_while",
+    "rb_forever",
+    "variables",
+    "go_print",
+    "go_next_row",
+    "rb_join"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "set",
+        "số vạch",
+        0
+      ],
+      [
+        "go_drive",
+        "forward"
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "set",
+        "số vạch",
+        0
+      ],
+      [
+        "go_drive",
+        "forward"
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "go_eye_detects",
+          "green"
+        ],
+        [
+          [
+            "rb_if",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "change",
+                "số vạch",
+                1
+              ],
+              [
+                "rb_wait_until",
+                [
+                  "go_compare",
+                  [
+                    "go_eye_brightness"
+                  ],
+                  "GT",
+                  50
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ],
+      [
+        "go_print",
+        [
+          "get",
+          "số vạch"
+        ]
+      ]
+    ]
+  },
+  "field": "line-count",
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "s1",
+          "shape": "rect",
+          "x": 80,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "s2",
+          "shape": "rect",
+          "x": 150,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "s3",
+          "shape": "rect",
+          "x": 220,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "goal",
+          "shape": "rect",
+          "x": 270,
+          "y": 30,
+          "w": 40,
+          "h": 60,
+          "color": "#2DA44E",
+          "label": {
+            "vi": "Đích",
+            "en": "Goal"
+          }
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "s1",
+          "shape": "rect",
+          "x": 60,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "s2",
+          "shape": "rect",
+          "x": 100,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "s3",
+          "shape": "rect",
+          "x": 180,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "s4",
+          "shape": "rect",
+          "x": 230,
+          "y": 30,
+          "w": 6,
+          "h": 60,
+          "color": "black"
+        },
+        {
+          "id": "goal",
+          "shape": "rect",
+          "x": 270,
+          "y": 30,
+          "w": 40,
+          "h": 60,
+          "color": "#2DA44E",
+          "label": {
+            "vi": "Đích",
+            "en": "Goal"
+          }
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "output",
+      "matchSolution": true
+    },
+    {
+      "type": "reachZone",
+      "zone": "goal",
+      "sensor": true
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "variable"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 14
+    }
+  ]
+}

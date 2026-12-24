@@ -1,0 +1,125 @@
+{
+  "id": "sc-1-5-ve-hinh-vuong",
+  "level": 21,
+  "order": 5,
+  "tags": [
+    "pen",
+    "loop"
+  ],
+  "title": {
+    "vi": "Vẽ hình vuông bằng bút",
+    "en": "Draw a square with the pen"
+  },
+  "goal": {
+    "vi": "Hạ bút rồi cho Nam vẽ một hình vuông cạnh 100 bước.",
+    "en": "Put the pen down and make Nam draw a square with sides of 100 steps."
+  },
+  "intro": {
+    "vi": "Khi **hạ bút**, nhân vật đi đến đâu thì vẽ đến đó. Hình vuông có 4 cạnh bằng nhau và 4 góc vuông (quay 90 độ).",
+    "en": "With the **pen down**, the character draws wherever it goes. A square has 4 equal sides and 4 right angles (turn 90 degrees)."
+  },
+  "hints": [
+    {
+      "vi": "Mỗi cạnh: **đi 100 bước** rồi **quay ↻ 90 độ**.",
+      "en": "Each side: **move 100 steps** then **turn ↻ 90 degrees**."
+    },
+    {
+      "vi": "Lặp lại cặp khối đó **4 lần**.",
+      "en": "Repeat that pair **4 times**."
+    },
+    {
+      "vi": "khi bấm Chạy → hạ bút → lặp lại 4 lần: đi 100 bước, quay ↻ 90 độ → nhấc bút.",
+      "en": "when Run is pressed → pen down → repeat 4 times: move 100 steps, turn ↻ 90 degrees → pen up."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "pen_down",
+    "pen_up",
+    "pen_color",
+    "pen_size",
+    "pen_clear",
+    "move",
+    "turn_right",
+    "turn_left",
+    "repeat",
+    "point_dir",
+    "goto_xy"
+  ],
+  "starter": {
+    "backdrop": "grid",
+    "sprites": [
+      {
+        "name": "Nam",
+        "lib": "kidNam",
+        "x": -50,
+        "y": -50,
+        "size": 50,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "pen_down"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Nam": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "pen_down"
+            ],
+            [
+              "repeat",
+              4,
+              [
+                [
+                  "move",
+                  100
+                ],
+                [
+                  "turn_right",
+                  90
+                ]
+              ]
+            ],
+            [
+              "pen_up"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 4
+  },
+  "pass": [
+    {
+      "type": "penLength",
+      "min": 380
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "repeat"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 6
+    }
+  ]
+}

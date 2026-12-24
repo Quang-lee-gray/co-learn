@@ -1,0 +1,68 @@
+{
+  "id": "p3-1-dem-so",
+  "kind": "py",
+  "level": 33,
+  "order": 1,
+  "tags": [
+    "for"
+  ],
+  "title": {
+    "vi": "Đếm từ 1 đến n",
+    "en": "Counting to n"
+  },
+  "goal": {
+    "vi": "Đọc `n`, in các số từ 1 đến `n`, mỗi số một dòng.",
+    "en": "Read `n` and print the numbers 1 to `n`, one per line."
+  },
+  "intro": {
+    "vi": "Vòng lặp `for` lặp lại một đoạn code nhiều lần. `range(1, n + 1)` cho các số 1, 2, …, n (không gồm số cuối `n + 1`):\n`for i in range(1, n + 1):` → thụt lề → `print(i)`.",
+    "en": "A `for` loop repeats some code. `range(1, n + 1)` gives 1, 2, …, n (the end `n + 1` is not included):\n`for i in range(1, n + 1):` → indent → `print(i)`."
+  },
+  "hints": [
+    {
+      "vi": "`for i in range(1, n + 1):`",
+      "en": "`for i in range(1, n + 1):`"
+    },
+    {
+      "vi": "`range(n)` bắt đầu từ 0 — ở đây cần bắt đầu từ 1.",
+      "en": "`range(n)` starts at 0 — here we need to start at 1."
+    },
+    {
+      "vi": "Trong vòng lặp: `print(i)`.",
+      "en": "Inside the loop: `print(i)`."
+    }
+  ],
+  "starter": "n = int(input())\n# In 1, 2, ..., n\n",
+  "solution": "n = int(input())\nfor i in range(1, n + 1):\n    print(i)\n",
+  "examples": [
+    {
+      "input": "3",
+      "output": "1\n2\n3"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1"
+    },
+    {
+      "input": "10"
+    },
+    {
+      "input": "5"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

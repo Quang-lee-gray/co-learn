@@ -1,0 +1,169 @@
+{
+  "id": "2-5-ne-vat-can",
+  "level": 2,
+  "order": 5,
+  "tags": [
+    "sensor",
+    "if",
+    "loop"
+  ],
+  "title": {
+    "vi": "Gặp tường thì rẽ",
+    "en": "Turn at the walls"
+  },
+  "goal": {
+    "vi": "Đi vòng theo mép sân tới ô Đích: cứ gặp tường là rẽ phải.",
+    "en": "Go round the edge of the field to the goal: whenever there is a wall ahead, turn right."
+  },
+  "intro": {
+    "vi": "Robot xuất phát ở chỗ khác nhau trong mỗi sân thử. Hãy dạy robot một **quy tắc** dùng mãi: *nếu mắt thấy tường ở gần thì rẽ phải, không thì đi tiếp một chút*. Đặt quy tắc đó trong khối **lặp lại mãi mãi** — bài sẽ kết thúc khi robot vào ô Đích.",
+    "en": "The robot starts somewhere different on each test field. Teach it a **rule** to use forever: *if the eye sees a wall close by, turn right, otherwise drive on a little*. Put the rule inside **forever** — the lesson ends when the robot reaches the Goal."
+  },
+  "hints": [
+    {
+      "vi": "Bên trong **lặp lại mãi mãi** chỉ cần một khối **nếu … thì … nếu không thì …**.",
+      "en": "Inside **forever** you need just one **if … then … else …**."
+    },
+    {
+      "vi": "Điều kiện: **mắt thấy vật?**. Đúng thì rẽ phải 90 độ, sai thì đi tiến 5 cm.",
+      "en": "Condition: **eye found an object?**. True → turn right 90°, false → drive forward 5 cm."
+    },
+    {
+      "vi": "lặp lại mãi mãi { nếu (mắt thấy vật?) thì { rẽ phải 90 } nếu không thì { đi tiến 5 cm } }.",
+      "en": "forever { if (eye found an object?) { turn right 90 } else { drive forward 5 cm } }."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_eye_found_object",
+    "go_bumper_pressed",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_wait_until",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "rb_forever",
+        [
+          [
+            "go_drive_for",
+            "forward",
+            5,
+            "cm"
+          ]
+        ]
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "rb_forever",
+        [
+          [
+            "rb_if_else",
+            [
+              "go_eye_found_object"
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                90
+              ]
+            ],
+            [
+              [
+                "go_drive_for",
+                "forward",
+                5,
+                "cm"
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 30,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "goal",
+        "shape": "rect",
+        "x": 140,
+        "y": 5,
+        "w": 55,
+        "h": 50,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Goal"
+        }
+      }
+    ]
+  },
+  "variants": [
+    {
+      "start": {
+        "x": 30,
+        "y": 100,
+        "heading": 0
+      }
+    },
+    {
+      "start": {
+        "x": 100,
+        "y": 30,
+        "heading": 0
+      }
+    }
+  ],
+  "end": "goal",
+  "timeLimit": 60,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "goal"
+    },
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "if"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 6
+    }
+  ]
+}

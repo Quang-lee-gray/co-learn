@@ -1,0 +1,164 @@
+{
+  "id": "3-1-dem-buoc",
+  "level": 3,
+  "order": 1,
+  "tags": [
+    "variable",
+    "sensor"
+  ],
+  "title": {
+    "vi": "Biến đếm bước",
+    "en": "Counting steps"
+  },
+  "goal": {
+    "vi": "Đi từng bước 10 cm tới gần tường, đếm số bước rồi in ra Bảng thông báo.",
+    "en": "Step forward 10 cm at a time until you are near the wall, count the steps and print the number."
+  },
+  "intro": {
+    "vi": "**Biến** giống một chiếc hộp có tên để robot ghi nhớ một con số. Tạo biến **số bước** (nhóm **Biến**), đặt bằng 0, mỗi lần đi một bước thì **tăng thêm 1**. Khi mắt thấy tường ở gần thì dừng và **in** số bước lên **Bảng in**.",
+    "en": "A **variable** is a named box where the robot remembers a number. Make the variable **steps** (in **Variables**), set it to 0, and **change it by 1** after every step. When the eye sees the wall close by, stop and **print** the steps on the **Console**."
+  },
+  "hints": [
+    {
+      "vi": "Khối **đặt số bước thành 0** đã có. Tiếp theo dùng **lặp cho đến khi (mắt thấy vật?)**.",
+      "en": "**set steps to 0** is there. Next use **repeat until (eye found an object?)**."
+    },
+    {
+      "vi": "Bên trong vòng lặp: **đi tiến 10 cm** rồi **tăng số bước thêm 1**.",
+      "en": "Inside the loop: **drive forward for 10 cm**, then **change steps by 1**."
+    },
+    {
+      "vi": "Sau vòng lặp: khối **in** (nhóm Bảng in) với khối biến **số bước** bên trong.",
+      "en": "After the loop: **print** (Console) with the **steps** variable inside."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_eye_found_object",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_repeat",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_if",
+    "variables",
+    "go_print",
+    "go_next_row",
+    "rb_join"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "set",
+        "số bước",
+        0
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "set",
+        "số bước",
+        0
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "go_eye_found_object"
+        ],
+        [
+          [
+            "go_drive_for",
+            "forward",
+            10,
+            "cm"
+          ],
+          [
+            "change",
+            "số bước",
+            1
+          ]
+        ]
+      ],
+      [
+        "go_print",
+        [
+          "get",
+          "số bước"
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 30,
+      "heading": 0
+    },
+    "zones": [],
+    "walls": [
+      {
+        "x1": 0,
+        "y1": 150,
+        "x2": 200,
+        "y2": 150,
+        "t": 4
+      }
+    ]
+  },
+  "variants": [
+    {
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 110,
+          "x2": 200,
+          "y2": 110,
+          "t": 4
+        }
+      ]
+    },
+    {
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 180,
+          "x2": 200,
+          "y2": 180,
+          "t": 4
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 60,
+  "pass": [
+    {
+      "type": "output",
+      "matchSolution": true
+    },
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "variable"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 8
+    }
+  ]
+}

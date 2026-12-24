@@ -1,0 +1,253 @@
+{
+  "id": "2-10-di-ve",
+  "level": 2,
+  "order": 10,
+  "tags": [
+    "sensor"
+  ],
+  "title": {
+    "vi": "Đi rồi quay về",
+    "en": "There and back"
+  },
+  "goal": {
+    "vi": "Chạy tới tường phía trên (ô 1), quay đầu rồi chạy tới tường phía dưới (ô 2) — không đâm vào tường.",
+    "en": "Drive to the top wall (box 1), turn around, then drive to the bottom wall (box 2) — without hitting a wall."
+  },
+  "intro": {
+    "vi": "Mỗi sân thử, tường trên ở một chỗ khác. Robot không cần biết trước khoảng cách: dùng **lái tiến cho đến khi thấy vật** hai lần, ở giữa là **quay đầu** (rẽ 180 độ).",
+    "en": "On each test field the top wall is somewhere else. The robot need not know the distance: use **drive forward until object** twice, with a **U-turn** (turn 180°) in between."
+  },
+  "hints": [
+    {
+      "vi": "Lần 1: lái tiến cho đến khi thấy vật.",
+      "en": "First: drive forward until object."
+    },
+    {
+      "vi": "Quay đầu: rẽ phải 180 độ.",
+      "en": "U-turn: turn right 180°."
+    },
+    {
+      "vi": "Lần 2: lại lái tiến cho đến khi thấy vật.",
+      "en": "Second: drive forward until object again."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_turn_to_heading",
+    "go_drive_until",
+    "go_eye_found_object",
+    "go_eye_detects",
+    "go_eye_brightness",
+    "go_bumper_pressed",
+    "go_set_bumper_color",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_wait_until",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith"
+  ],
+  "starter": {
+    "blocks": []
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_drive_until",
+        "forward",
+        "object"
+      ],
+      [
+        "go_turn_for",
+        "right",
+        180
+      ],
+      [
+        "go_drive_until",
+        "forward",
+        "object"
+      ]
+    ]
+  },
+  "field": {
+    "base": "grid",
+    "start": {
+      "x": 100,
+      "y": 90,
+      "heading": 0
+    },
+    "zones": [
+      {
+        "id": "top",
+        "shape": "rect",
+        "x": 50,
+        "y": 122,
+        "w": 100,
+        "h": 44,
+        "color": "#FFD8A8",
+        "label": {
+          "vi": "1",
+          "en": "1"
+        }
+      },
+      {
+        "id": "bottom",
+        "shape": "rect",
+        "x": 50,
+        "y": 24,
+        "w": 100,
+        "h": 44,
+        "color": "#A5D8FF",
+        "label": {
+          "vi": "2",
+          "en": "2"
+        }
+      }
+    ],
+    "walls": [
+      {
+        "x1": 0,
+        "y1": 170,
+        "x2": 200,
+        "y2": 170,
+        "t": 4
+      },
+      {
+        "x1": 0,
+        "y1": 20,
+        "x2": 200,
+        "y2": 20,
+        "t": 4
+      }
+    ]
+  },
+  "variants": [
+    {
+      "zones": [
+        {
+          "id": "top",
+          "shape": "rect",
+          "x": 50,
+          "y": 92,
+          "w": 100,
+          "h": 44,
+          "color": "#FFD8A8",
+          "label": {
+            "vi": "1",
+            "en": "1"
+          }
+        },
+        {
+          "id": "bottom",
+          "shape": "rect",
+          "x": 50,
+          "y": 24,
+          "w": 100,
+          "h": 44,
+          "color": "#A5D8FF",
+          "label": {
+            "vi": "2",
+            "en": "2"
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 140,
+          "x2": 200,
+          "y2": 140,
+          "t": 4
+        },
+        {
+          "x1": 0,
+          "y1": 20,
+          "x2": 200,
+          "y2": 20,
+          "t": 4
+        }
+      ]
+    },
+    {
+      "zones": [
+        {
+          "id": "top",
+          "shape": "rect",
+          "x": 50,
+          "y": 142,
+          "w": 100,
+          "h": 44,
+          "color": "#FFD8A8",
+          "label": {
+            "vi": "1",
+            "en": "1"
+          }
+        },
+        {
+          "id": "bottom",
+          "shape": "rect",
+          "x": 50,
+          "y": 24,
+          "w": 100,
+          "h": 44,
+          "color": "#A5D8FF",
+          "label": {
+            "vi": "2",
+            "en": "2"
+          }
+        }
+      ],
+      "walls": [
+        {
+          "x1": 0,
+          "y1": 190,
+          "x2": 200,
+          "y2": 190,
+          "t": 4
+        },
+        {
+          "x1": 0,
+          "y1": 20,
+          "x2": 200,
+          "y2": 20,
+          "t": 4
+        }
+      ]
+    }
+  ],
+  "end": "program",
+  "timeLimit": 40,
+  "pass": [
+    {
+      "type": "visitZones",
+      "zones": [
+        "top",
+        "bottom"
+      ]
+    }
+  ],
+  "stars2": [
+    {
+      "type": "noCollision"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 3
+    }
+  ]
+}

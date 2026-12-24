@@ -1,0 +1,174 @@
+{
+  "id": "sc-3-7-ban-laze",
+  "level": 23,
+  "order": 7,
+  "tags": [
+    "clone",
+    "keys"
+  ],
+  "title": {
+    "vi": "Bắn tia laze",
+    "en": "Laser shots"
+  },
+  "goal": {
+    "vi": "Mỗi lần bấm phím cách, tạo một bản sao tia laze xuất hiện ở tàu, phát âm \"laser\", bay lên tới cạnh trên rồi tự xóa.",
+    "en": "Each time space is pressed, create a clone of the laser that appears at the ship, plays \"laser\", flies up to the top edge and deletes itself."
+  },
+  "intro": {
+    "vi": "**Bản sao** giúp có nhiều tia laze cùng lúc mà chỉ cần một nhân vật. Bản sao nào bay hết đường thì **xóa bản sao này** để sân khấu không đầy ắp.",
+    "en": "**Clones** let you have many lasers at once from one sprite. When a clone has finished, **delete this clone** so the stage does not fill up."
+  },
+  "hints": [
+    {
+      "vi": "Tia laze: **khi bấm phím cách** → **tạo bản sao của chính mình**.",
+      "en": "Laser: **when space key pressed** → **create clone of myself**."
+    },
+    {
+      "vi": "**khi tôi bắt đầu là bản sao** → đi tới Tàu → hiện → phát laser.",
+      "en": "**when I start as a clone** → go to Tàu → show → play laser."
+    },
+    {
+      "vi": "Rồi **lặp lại cho đến khi chạm cạnh** { thay đổi y 12 } → **xóa bản sao này**.",
+      "en": "Then **repeat until touching edge** { change y by 12 } → **delete this clone**."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "key",
+    "clone",
+    "create_clone",
+    "delete_clone",
+    "goto",
+    "goto_xy",
+    "show",
+    "hide",
+    "play",
+    "repeat_until",
+    "touching",
+    "change_y",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "sdGalaxy",
+    "sprites": [
+      {
+        "name": "Tàu",
+        "lib": "nUfo",
+        "x": 0,
+        "y": -130,
+        "scripts": []
+      },
+      {
+        "name": "Laze",
+        "lib": "kGem",
+        "x": 0,
+        "y": -130,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "hide"
+              ]
+            ]
+          }
+        ],
+        "size": 40
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Laze": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "hide"
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "space",
+          "do": [
+            [
+              "create_clone",
+              "_myself_"
+            ]
+          ]
+        },
+        {
+          "hat": "clone",
+          "do": [
+            [
+              "goto",
+              "Tàu"
+            ],
+            [
+              "show"
+            ],
+            [
+              "play",
+              "laser"
+            ],
+            [
+              "repeat_until",
+              [
+                "touching",
+                "_edge_"
+              ],
+              [
+                [
+                  "change_y",
+                  12
+                ]
+              ]
+            ],
+            [
+              "delete_clone"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3,
+    "inputs": [
+      {
+        "t": 0.4,
+        "key": "space"
+      },
+      {
+        "t": 1,
+        "key": "space"
+      },
+      {
+        "t": 1.6,
+        "key": "space"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "clones",
+      "min": 3
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "delete_clone"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "soundPlayed",
+      "sound": "laser",
+      "min": 3
+    }
+  ]
+}

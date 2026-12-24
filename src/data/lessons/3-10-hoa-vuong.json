@@ -1,0 +1,138 @@
+{
+  "id": "3-10-hoa-vuong",
+  "level": 3,
+  "order": 10,
+  "tags": [
+    "draw",
+    "function",
+    "loop"
+  ],
+  "title": {
+    "vi": "Bông hoa hình vuông",
+    "en": "Square flower"
+  },
+  "goal": {
+    "vi": "Tạo khối \"hình vuông (cạnh)\" rồi vẽ 6 hình vuông cạnh 50 cm, mỗi hình xoay 60 độ so với hình trước, thành một bông hoa.",
+    "en": "Make a \"hình vuông (cạnh)\" block, then draw 6 squares of 50 cm, each turned 60° from the last, to make a flower."
+  },
+  "intro": {
+    "vi": "Gọi **khối của em** bên trong một **vòng lặp** — một vòng lặp chứa vòng lặp khác (lồng nhau). Chỉ vài khối mà vẽ được hình rất đẹp!",
+    "en": "Call **my block** inside a **loop** — a loop containing another loop (nested). Just a few blocks draw a beautiful picture!"
+  },
+  "hints": [
+    {
+      "vi": "Định nghĩa: lặp lại 4 { đi tiến (cạnh) cm → rẽ phải 90 }.",
+      "en": "Definition: repeat 4 { drive (cạnh) cm → turn right 90 }."
+    },
+    {
+      "vi": "Vòng lặp chính: lặp lại 6 lần.",
+      "en": "Main loop: repeat 6 times."
+    },
+    {
+      "vi": "Mỗi lần: hình vuông (50) → rẽ phải 60 độ.",
+      "en": "Each time: hình vuông (50) → turn right 60°."
+    }
+  ],
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "rb_repeat",
+    "rb_arith",
+    "math_number",
+    "variables",
+    "functions"
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "def",
+        "hình vuông",
+        [
+          "cạnh"
+        ],
+        []
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "def",
+        "hình vuông",
+        [
+          "cạnh"
+        ],
+        [
+          [
+            "rb_repeat",
+            4,
+            [
+              [
+                "go_drive_for",
+                "forward",
+                [
+                  "get",
+                  "cạnh"
+                ],
+                "cm"
+              ],
+              [
+                "go_turn_for",
+                "right",
+                90
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "rb_repeat",
+        6,
+        [
+          [
+            "call",
+            "hình vuông",
+            50
+          ],
+          [
+            "go_turn_for",
+            "right",
+            60
+          ]
+        ]
+      ]
+    ]
+  },
+  "field": {
+    "base": "canvas",
+    "start": {
+      "x": 120,
+      "y": 120,
+      "heading": 0
+    },
+    "penDown": true
+  },
+  "end": "program",
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "drawShape",
+      "tolerance": 4
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "feature": "function"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 10
+    }
+  ]
+}

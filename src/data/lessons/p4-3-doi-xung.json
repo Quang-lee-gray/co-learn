@@ -1,0 +1,75 @@
+{
+  "id": "p4-3-doi-xung",
+  "kind": "py",
+  "level": 34,
+  "order": 3,
+  "tags": [
+    "string"
+  ],
+  "title": {
+    "vi": "Chuỗi đối xứng",
+    "en": "Palindromes"
+  },
+  "goal": {
+    "vi": "Đọc một từ. In `Đối xứng` nếu đọc xuôi hay ngược đều giống nhau (không phân biệt chữ hoa / thường), ngược lại in `Không đối xứng`.",
+    "en": "Read a word. Print `Đối xứng` if it reads the same backwards (ignoring upper / lower case), otherwise `Không đối xứng`."
+  },
+  "intro": {
+    "vi": "Chuỗi cũng giống danh sách các chữ cái: `s[0]` là chữ đầu, `s[::-1]` là chuỗi **đảo ngược**.\n`s.lower()` đổi hết thành chữ thường.",
+    "en": "A string is like a list of letters: `s[0]` is the first letter and `s[::-1]` is the string **reversed**.\n`s.lower()` makes everything lower case."
+  },
+  "hints": [
+    {
+      "vi": "`s = input().lower()`",
+      "en": "`s = input().lower()`"
+    },
+    {
+      "vi": "Chuỗi đảo ngược: `s[::-1]`.",
+      "en": "Reversed string: `s[::-1]`."
+    },
+    {
+      "vi": "`if s == s[::-1]:`",
+      "en": "`if s == s[::-1]:`"
+    }
+  ],
+  "starter": "s = input()\n# Kiểm tra đối xứng\n",
+  "solution": "s = input().lower()\nif s == s[::-1]:\n    print(\"Đối xứng\")\nelse:\n    print(\"Không đối xứng\")\n",
+  "examples": [
+    {
+      "input": "level",
+      "output": "Đối xứng"
+    },
+    {
+      "input": "Python",
+      "output": "Không đối xứng"
+    }
+  ],
+  "tests": [
+    {
+      "input": "Anna"
+    },
+    {
+      "input": "a"
+    },
+    {
+      "input": "abca"
+    },
+    {
+      "input": "racecar"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 5
+    }
+  ]
+}

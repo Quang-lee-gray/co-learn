@@ -1,0 +1,76 @@
+{
+  "id": "p2-8-fizz-buzz",
+  "kind": "py",
+  "level": 32,
+  "order": 8,
+  "tags": [
+    "if",
+    "math"
+  ],
+  "title": {
+    "vi": "Fizz Buzz",
+    "en": "Fizz Buzz"
+  },
+  "goal": {
+    "vi": "Đọc `n`. Chia hết cho cả 3 và 5 thì in `FizzBuzz`, chỉ chia hết cho 3 thì in `Fizz`, chỉ chia hết cho 5 thì in `Buzz`, còn lại in chính số đó.",
+    "en": "Read `n`. Divisible by both 3 and 5 → print `FizzBuzz`; only by 3 → `Fizz`; only by 5 → `Buzz`; otherwise print the number."
+  },
+  "intro": {
+    "vi": "`n % 3 == 0` nghĩa là `n` chia hết cho 3. Nối hai điều kiện bằng `and`: cả hai phải cùng đúng.\nKiểm tra trường hợp **khó nhất trước** (chia hết cả 3 và 5), nếu không `Fizz` sẽ \"cướp\" mất số 15.",
+    "en": "`n % 3 == 0` means `n` is divisible by 3. Join two conditions with `and`: both must be true.\nCheck the **hardest case first** (divisible by both), otherwise `Fizz` would \"steal\" 15."
+  },
+  "hints": [
+    {
+      "vi": "`if n % 3 == 0 and n % 5 == 0:` → `FizzBuzz`",
+      "en": "`if n % 3 == 0 and n % 5 == 0:` → `FizzBuzz`"
+    },
+    {
+      "vi": "Rồi `elif n % 3 == 0:` và `elif n % 5 == 0:`.",
+      "en": "Then `elif n % 3 == 0:` and `elif n % 5 == 0:`."
+    },
+    {
+      "vi": "`else: print(n)`",
+      "en": "`else: print(n)`"
+    }
+  ],
+  "starter": "n = int(input())\n",
+  "solution": "n = int(input())\nif n % 3 == 0 and n % 5 == 0:\n    print(\"FizzBuzz\")\nelif n % 3 == 0:\n    print(\"Fizz\")\nelif n % 5 == 0:\n    print(\"Buzz\")\nelse:\n    print(n)\n",
+  "examples": [
+    {
+      "input": "15",
+      "output": "FizzBuzz"
+    },
+    {
+      "input": "9",
+      "output": "Fizz"
+    }
+  ],
+  "tests": [
+    {
+      "input": "10"
+    },
+    {
+      "input": "7"
+    },
+    {
+      "input": "30"
+    },
+    {
+      "input": "1"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 9
+    }
+  ]
+}

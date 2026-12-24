@@ -1,0 +1,59 @@
+{
+  "id": "p5-4-bong-hoa",
+  "kind": "py",
+  "level": 35,
+  "order": 4,
+  "tags": [
+    "turtle",
+    "circle"
+  ],
+  "title": {
+    "vi": "Bông hoa vòng tròn",
+    "en": "Circle flower"
+  },
+  "goal": {
+    "vi": "Vẽ bông hoa gồm **12 đường tròn** bán kính 50: vẽ một đường tròn rồi quay **trái** 30°, lặp 12 lần.",
+    "en": "Draw a flower of **12 circles** with radius 50: draw a circle, turn **left** 30°, repeat 12 times."
+  },
+  "intro": {
+    "vi": "`turtle.circle(50)` vẽ đường tròn bán kính 50; tâm nằm **bên trái** rùa, vẽ xong rùa quay về chỗ cũ.\nQuay 30° × 12 lần = 360°: các đường tròn xếp đều quanh tâm thành bông hoa. Muốn nhanh: `turtle.speed(0)`.",
+    "en": "`turtle.circle(50)` draws a circle of radius 50 with its centre on the turtle's **left**; the turtle ends where it started.\nTurning 30° × 12 = 360° spreads the circles evenly into a flower. For speed: `turtle.speed(0)`."
+  },
+  "hints": [
+    {
+      "vi": "`for i in range(12):`",
+      "en": "`for i in range(12):`"
+    },
+    {
+      "vi": "Trong vòng lặp: `turtle.circle(50)` rồi `turtle.left(30)`.",
+      "en": "In the loop: `turtle.circle(50)` then `turtle.left(30)`."
+    },
+    {
+      "vi": "Thêm màu cho vui: `turtle.pencolor(\"pink\")` (không bắt buộc).",
+      "en": "Add colour for fun: `turtle.pencolor(\"pink\")` (optional)."
+    }
+  ],
+  "starter": "import turtle\nturtle.speed(0)\n# Vẽ bông hoa 12 đường tròn\n",
+  "solution": "import turtle\nturtle.speed(0)\nfor i in range(12):\n    turtle.circle(50)\n    turtle.left(30)\n",
+  "graphics": true,
+  "examples": [
+    {
+      "input": ""
+    }
+  ],
+  "tests": [],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "mustCall",
+      "name": "circle"
+    }
+  ]
+}

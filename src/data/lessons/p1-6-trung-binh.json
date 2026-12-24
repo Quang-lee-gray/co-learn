@@ -1,0 +1,71 @@
+{
+  "id": "p1-6-trung-binh",
+  "kind": "py",
+  "level": 31,
+  "order": 6,
+  "tags": [
+    "math",
+    "split"
+  ],
+  "title": {
+    "vi": "Điểm trung bình",
+    "en": "Average score"
+  },
+  "goal": {
+    "vi": "Đọc **một dòng** gồm 3 điểm cách nhau dấu cách. In điểm trung bình, làm tròn **1 chữ số** sau dấu phẩy (ví dụ `7.7`).",
+    "en": "Read **one line** with 3 scores separated by spaces. Print the average rounded to **1 decimal place** (e.g. `7.7`)."
+  },
+  "intro": {
+    "vi": "Đọc nhiều số trên một dòng: `a, b, c = map(int, input().split())`.\n`.split()` tách dòng chữ theo dấu cách; `map(int, ...)` đổi từng phần thành số.\nIn số thực với 1 chữ số thập phân: `print(f\"{tb:.1f}\")`.",
+    "en": "Read several numbers on one line: `a, b, c = map(int, input().split())`.\n`.split()` cuts the line at spaces; `map(int, ...)` turns each piece into a number.\nPrint a decimal number with 1 digit: `print(f\"{tb:.1f}\")`."
+  },
+  "hints": [
+    {
+      "vi": "`a, b, c = map(int, input().split())`",
+      "en": "`a, b, c = map(int, input().split())`"
+    },
+    {
+      "vi": "Trung bình: `(a + b + c) / 3`.",
+      "en": "Average: `(a + b + c) / 3`."
+    },
+    {
+      "vi": "In 1 chữ số thập phân: `print(f\"{tb:.1f}\")`.",
+      "en": "One decimal place: `print(f\"{tb:.1f}\")`."
+    }
+  ],
+  "starter": "# Đọc 3 điểm trên một dòng\n",
+  "solution": "a, b, c = map(int, input().split())\ntb = (a + b + c) / 3\nprint(f\"{tb:.1f}\")\n",
+  "examples": [
+    {
+      "input": "8 9 10",
+      "output": "9.0"
+    },
+    {
+      "input": "7 8 8",
+      "output": "7.7"
+    }
+  ],
+  "tests": [
+    {
+      "input": "10 10 9"
+    },
+    {
+      "input": "5 6 8"
+    },
+    {
+      "input": "0 0 1"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustCall",
+      "name": "split"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "sc-2-8-dan-phim",
+  "level": 22,
+  "order": 8,
+  "tags": [
+    "keys",
+    "sound"
+  ],
+  "title": {
+    "vi": "Đàn phím mũi tên",
+    "en": "Arrow-key piano"
+  },
+  "goal": {
+    "vi": "Bấm phím lên: phát \"ding\"; phím trái: phát \"drum\"; phím phải: phát \"boing\".",
+    "en": "Press up: play \"ding\"; left: play \"drum\"; right: play \"boing\"."
+  },
+  "intro": {
+    "vi": "Mỗi phím có thể có một kịch bản riêng: kéo ba khối mũ **khi bấm phím …**, mỗi khối chọn một phím và một âm thanh khác nhau.",
+    "en": "Each key can have its own script: drag three **when … key pressed** hats, each with a different key and sound."
+  },
+  "hints": [
+    {
+      "vi": "Cần **3** khối mũ **khi bấm phím …**.",
+      "en": "You need **3** hats **when … key pressed**."
+    },
+    {
+      "vi": "Phím lên → phát âm thanh ding.",
+      "en": "Up → start sound ding."
+    },
+    {
+      "vi": "Phím trái → drum, phím phải → boing.",
+      "en": "Left → drum, right → boing."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "key",
+    "play",
+    "play_wait",
+    "next_costume",
+    "change_size",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "sdMusicRoom",
+    "sprites": [
+      {
+        "name": "Đàn",
+        "lib": "nPiano",
+        "x": 0,
+        "y": -40,
+        "scripts": [
+          {
+            "hat": "key",
+            "key": "up",
+            "do": []
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Đàn": [
+        {
+          "hat": "key",
+          "key": "up",
+          "do": [
+            [
+              "play",
+              "ding"
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "left",
+          "do": [
+            [
+              "play",
+              "drum"
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "right",
+          "do": [
+            [
+              "play",
+              "boing"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 2.5,
+    "inputs": [
+      {
+        "t": 0.4,
+        "key": "up"
+      },
+      {
+        "t": 1,
+        "key": "left"
+      },
+      {
+        "t": 1.6,
+        "key": "right"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "soundPlayed",
+      "sound": "ding"
+    },
+    {
+      "type": "soundPlayed",
+      "sound": "drum"
+    },
+    {
+      "type": "soundPlayed",
+      "sound": "boing"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "min": 3
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 6
+    }
+  ]
+}

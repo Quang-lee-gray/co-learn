@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "border": true,
+  "zones": [],
+  "lines": [
+    {
+      "points": [
+        [
+          60,
+          40
+        ],
+        [
+          150,
+          40
+        ],
+        [
+          240,
+          40
+        ],
+        [
+          275,
+          80
+        ],
+        [
+          270,
+          140
+        ],
+        [
+          230,
+          178
+        ],
+        [
+          160,
+          182
+        ],
+        [
+          115,
+          158
+        ],
+        [
+          70,
+          180
+        ],
+        [
+          32,
+          145
+        ],
+        [
+          30,
+          75
+        ]
+      ],
+      "width": 3,
+      "color": "black",
+      "closed": true,
+      "curve": true
+    }
+  ],
+  "walls": [],
+  "boxes": [],
+  "objects": [],
+  "id": "line",
+  "order": 6,
+  "name": {
+    "vi": "Đường dò line",
+    "en": "Line track"
+  },
+  "description": {
+    "vi": "Đường đen khép kín trên nền trắng, có khúc cua và đoạn uốn lượn. Dùng cảm biến màu / độ sáng để bám theo đường.",
+    "en": "A closed black track with curves. Use the color / brightness sensor to follow it."
+  },
+  "width": 300,
+  "height": 220,
+  "background": "#FFFFFF",
+  "grid": {
+    "minor": 20,
+    "major": 100,
+    "labels": false,
+    "axes": false,
+    "style": "dots"
+  },
+  "start": {
+    "x": 100,
+    "y": 38.1,
+    "heading": 90
+  }
+}

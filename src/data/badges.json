@@ -1,0 +1,509 @@
+[
+  {
+    "id": "first-step",
+    "icon": "flag",
+    "color": "#12A150",
+    "name": {
+      "vi": "Bước đầu tiên",
+      "en": "First step"
+    },
+    "desc": {
+      "vi": "Hoàn thành bài học đầu tiên",
+      "en": "Finish your first lesson"
+    },
+    "rule": {
+      "type": "lessonsDone",
+      "count": 1
+    }
+  },
+  {
+    "id": "artist",
+    "icon": "palette",
+    "color": "#E8590C",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Họa sĩ robot",
+      "en": "Robot artist"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài vẽ hình",
+      "en": "Finish every drawing lesson"
+    },
+    "rule": {
+      "type": "tagDone",
+      "tag": "draw",
+      "all": true
+    }
+  },
+  {
+    "id": "loop-master",
+    "icon": "loop",
+    "color": "#0CA678",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Bậc thầy vòng lặp",
+      "en": "Loop master"
+    },
+    "desc": {
+      "vi": "Đạt 3 sao mọi bài của chương Làm quen",
+      "en": "Get 3 stars in every Getting started lesson"
+    },
+    "rule": {
+      "type": "levelStars",
+      "level": 1,
+      "stars": 3
+    }
+  },
+  {
+    "id": "level-1",
+    "icon": "check",
+    "color": "#12A150",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Xong chương Làm quen",
+      "en": "Getting started done"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Làm quen",
+      "en": "Finish every Getting started lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 1
+    }
+  },
+  {
+    "id": "sensor-scientist",
+    "icon": "eye",
+    "color": "#2F6FEB",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Nhà khoa học cảm biến",
+      "en": "Sensor scientist"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Cảm biến & điều kiện",
+      "en": "Finish every Sensors & conditions lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 2
+    }
+  },
+  {
+    "id": "maze-runner",
+    "icon": "compass",
+    "color": "#5F3DC4",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Thoát mê cung",
+      "en": "Maze runner"
+    },
+    "desc": {
+      "vi": "Giải một bài mê cung",
+      "en": "Solve a maze lesson"
+    },
+    "rule": {
+      "type": "tagDone",
+      "tag": "maze",
+      "count": 1
+    }
+  },
+  {
+    "id": "line-tracker",
+    "icon": "gauge",
+    "color": "#1F2430",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Thợ dò line",
+      "en": "Line tracker"
+    },
+    "desc": {
+      "vi": "Cho robot chạy hết một vòng đường line",
+      "en": "Follow a line all the way round"
+    },
+    "rule": {
+      "type": "tagDone",
+      "tag": "line",
+      "count": 1
+    }
+  },
+  {
+    "id": "inventor",
+    "icon": "box",
+    "color": "#8B5CF6",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Nhà chế tạo khối",
+      "en": "Block inventor"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Biến & hàm",
+      "en": "Finish every Variables & functions lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 3
+    }
+  },
+  {
+    "id": "line-master",
+    "icon": "line",
+    "color": "#334155",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Bậc thầy dò line",
+      "en": "Line master"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Dò line đen",
+      "en": "Finish every Black line following lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 4
+    }
+  },
+  {
+    "id": "py-start",
+    "icon": "python",
+    "color": "#1C7ED6",
+    "tracks": [
+      "python"
+    ],
+    "name": {
+      "vi": "Xin chào Python",
+      "en": "Hello Python"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Nhập, xuất & biến",
+      "en": "Finish every Input, output & variables lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 31
+    }
+  },
+  {
+    "id": "py-sensors",
+    "icon": "calc",
+    "color": "#0CA678",
+    "tracks": [
+      "python"
+    ],
+    "name": {
+      "vi": "Bậc thầy điều kiện",
+      "en": "Condition master"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Điều kiện",
+      "en": "Finish every Conditions lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 32
+    }
+  },
+  {
+    "id": "pythonista",
+    "icon": "loop",
+    "color": "#E8590C",
+    "tracks": [
+      "python"
+    ],
+    "name": {
+      "vi": "Vua vòng lặp",
+      "en": "Loop king"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Vòng lặp",
+      "en": "Finish every Loops lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 33
+    }
+  },
+  {
+    "id": "python-pro",
+    "icon": "list",
+    "color": "#C2410C",
+    "tracks": [
+      "python"
+    ],
+    "name": {
+      "vi": "Nhà thuật toán",
+      "en": "Algorithm ace"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Danh sách, chuỗi & thuật toán",
+      "en": "Finish every Lists, strings & algorithms lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 34
+    }
+  },
+  {
+    "id": "rescuer",
+    "icon": "pen",
+    "color": "#E03131",
+    "tracks": [
+      "python"
+    ],
+    "name": {
+      "vi": "Rùa con tập vẽ",
+      "en": "Turtle beginner"
+    },
+    "desc": {
+      "vi": "Hoàn thành bài vẽ đầu tiên bằng rùa",
+      "en": "Finish your first turtle drawing"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 35,
+      "count": 1
+    }
+  },
+  {
+    "id": "champion",
+    "icon": "trophy",
+    "color": "#F59F00",
+    "tracks": [
+      "python"
+    ],
+    "name": {
+      "vi": "Họa sĩ rùa",
+      "en": "Turtle artist"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Đồ họa với rùa",
+      "en": "Finish every Turtle graphics lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 35
+    }
+  },
+  {
+    "id": "animator",
+    "icon": "sparkle",
+    "color": "#7048E8",
+    "tracks": [
+      "scratch"
+    ],
+    "name": {
+      "vi": "Nhà làm phim hoạt hình",
+      "en": "Animator"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Hoạt hình",
+      "en": "Finish every Animation lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 21
+    }
+  },
+  {
+    "id": "interactive",
+    "icon": "hand",
+    "color": "#D6336C",
+    "tracks": [
+      "scratch"
+    ],
+    "name": {
+      "vi": "Bậc thầy tương tác",
+      "en": "Interaction master"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Sự kiện & tương tác",
+      "en": "Finish every Events & interaction lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 22
+    }
+  },
+  {
+    "id": "game-maker",
+    "icon": "trophy",
+    "color": "#F08C00",
+    "tracks": [
+      "scratch"
+    ],
+    "name": {
+      "vi": "Nhà làm trò chơi",
+      "en": "Game maker"
+    },
+    "desc": {
+      "vi": "Hoàn thành mọi bài chương Làm trò chơi",
+      "en": "Finish every Making games lesson"
+    },
+    "rule": {
+      "type": "levelDone",
+      "level": 23
+    }
+  },
+  {
+    "id": "star-collector",
+    "icon": "starFill",
+    "color": "#F59F00",
+    "name": {
+      "vi": "Nhà sưu tập sao",
+      "en": "Star collector"
+    },
+    "desc": {
+      "vi": "Đạt tổng cộng 30 sao",
+      "en": "Collect 30 stars in total"
+    },
+    "rule": {
+      "type": "starsTotal",
+      "count": 30
+    }
+  },
+  {
+    "id": "perfect-ten",
+    "icon": "sparkle",
+    "color": "#D6336C",
+    "name": {
+      "vi": "Mười bài hoàn hảo",
+      "en": "Perfect ten"
+    },
+    "desc": {
+      "vi": "Đạt 3 sao ở 10 bài",
+      "en": "Get 3 stars in 10 lessons"
+    },
+    "rule": {
+      "type": "threeStars",
+      "count": 10
+    }
+  },
+  {
+    "id": "never-give-up",
+    "icon": "reset",
+    "color": "#495057",
+    "name": {
+      "vi": "Không bỏ cuộc",
+      "en": "Never give up"
+    },
+    "desc": {
+      "vi": "Thử ít nhất 5 lần rồi hoàn thành một bài",
+      "en": "Finish a lesson after at least 5 tries"
+    },
+    "rule": {
+      "type": "persistence",
+      "attempts": 5
+    }
+  },
+  {
+    "id": "self-made",
+    "icon": "bulb",
+    "color": "#0891B2",
+    "name": {
+      "vi": "Tự lực",
+      "en": "Self-made"
+    },
+    "desc": {
+      "vi": "Đạt 3 sao mà không mở gợi ý nào (từ chương thứ ba của Robotics, hoặc ở Scratch / Python)",
+      "en": "Get 3 stars without opening any hint (from the third Robotics chapter, or in Scratch / Python)"
+    },
+    "rule": {
+      "type": "noHints",
+      "minLevel": 3
+    }
+  },
+  {
+    "id": "creator",
+    "icon": "folder",
+    "color": "#C2389E",
+    "name": {
+      "vi": "Nhà sáng tạo",
+      "en": "Creator"
+    },
+    "desc": {
+      "vi": "Tạo 3 dự án của riêng em",
+      "en": "Create 3 projects of your own"
+    },
+    "rule": {
+      "type": "projects",
+      "count": 3
+    }
+  },
+  {
+    "id": "curse-breaker",
+    "icon": "bug",
+    "color": "#7C3AED",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Phá giải lời nguyền",
+      "en": "Curse breaker"
+    },
+    "desc": {
+      "vi": "Sửa xong code bị nguyền của một bài trong thời gian Debug Rush",
+      "en": "Fix a cursed program in time in Debug Rush"
+    },
+    "rule": {
+      "type": "rushWins",
+      "count": 1
+    }
+  },
+  {
+    "id": "bug-hunter",
+    "icon": "target",
+    "color": "#C2255C",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Thợ săn lỗi",
+      "en": "Bug hunter"
+    },
+    "desc": {
+      "vi": "Thắng Debug Rush ở 5 bài khác nhau",
+      "en": "Win Debug Rush in 5 different lessons"
+    },
+    "rule": {
+      "type": "rushWins",
+      "count": 5
+    }
+  },
+  {
+    "id": "lightning-fix",
+    "icon": "bolt",
+    "color": "#E67700",
+    "tracks": [
+      "robotics"
+    ],
+    "name": {
+      "vi": "Tia chớp gỡ lỗi",
+      "en": "Lightning fixer"
+    },
+    "desc": {
+      "vi": "Phá giải lời nguyền trong vòng 60 giây",
+      "en": "Break a curse within 60 seconds"
+    },
+    "rule": {
+      "type": "rushFast",
+      "seconds": 60
+    }
+  }
+]

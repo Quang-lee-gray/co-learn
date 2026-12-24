@@ -1,0 +1,170 @@
+{
+  "id": "sc-3-10-dua-xe",
+  "level": 23,
+  "order": 10,
+  "tags": [
+    "game",
+    "keys"
+  ],
+  "title": {
+    "vi": "Đua xe về đích",
+    "en": "Race to the finish"
+  },
+  "goal": {
+    "vi": "Giữ phím mũi tên phải để xe chạy. Khi xe chạm cờ đích: xe nói \"Về đích!\", phát \"win\" rồi dừng tất cả.",
+    "en": "Hold the right arrow to drive. When the car touches the finish flag: it says \"Về đích!\" (Finished!), plays \"win\" and stops everything."
+  },
+  "intro": {
+    "vi": "Một trò chơi hoàn chỉnh cần **kết thúc**: khi thắng thì báo cho người chơi biết rồi **dừng tất cả** để mọi kịch bản cùng ngừng.",
+    "en": "A complete game needs an **ending**: when you win, tell the player, then **stop all** so every script ends."
+  },
+  "hints": [
+    {
+      "vi": "Xe: lặp lại mãi mãi { nếu phím phải được bấm → thay đổi x 6 }.",
+      "en": "Car: forever { if right arrow pressed → change x by 6 }."
+    },
+    {
+      "vi": "Trong cùng vòng lặp: **nếu đang chạm Cờ đích** → …",
+      "en": "In the same loop: **if touching Cờ đích** → …"
+    },
+    {
+      "vi": "… nói \"Về đích!\", phát âm thanh win, **dừng tất cả**.",
+      "en": "… say \"Về đích!\", start sound win, **stop all**."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "forever",
+    "if",
+    "key_pressed",
+    "change_x",
+    "goto_xy",
+    "touching",
+    "say",
+    "say_secs",
+    "play",
+    "stop",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "city",
+    "sprites": [
+      {
+        "name": "Xe",
+        "lib": "kCar2",
+        "x": -190,
+        "y": -100,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "goto_xy",
+                -190,
+                -100
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Cờ đích",
+        "lib": "kFlag",
+        "x": 170,
+        "y": -90,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Xe": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "goto_xy",
+              -190,
+              -100
+            ],
+            [
+              "forever",
+              [
+                [
+                  "if",
+                  [
+                    "key_pressed",
+                    "right"
+                  ],
+                  [
+                    [
+                      "change_x",
+                      6
+                    ]
+                  ]
+                ],
+                [
+                  "if",
+                  [
+                    "touching",
+                    "Cờ đích"
+                  ],
+                  [
+                    [
+                      "say",
+                      "Về đích!"
+                    ],
+                    [
+                      "play",
+                      "win"
+                    ],
+                    [
+                      "stop",
+                      "all"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 4,
+    "inputs": [
+      {
+        "t": 0.2,
+        "key": "right",
+        "dur": 3.5
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "touched",
+      "sprite": "Xe",
+      "target": "Cờ đích"
+    },
+    {
+      "type": "said",
+      "sprite": "Xe",
+      "text": "về đích"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "sound": "win"
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "stop"
+      ]
+    }
+  ]
+}

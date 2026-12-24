@@ -1,0 +1,218 @@
+{
+  "level": 4,
+  "modes": [
+    "blocks"
+  ],
+  "blocks": [
+    "go_drive_for",
+    "go_turn_for",
+    "go_drive",
+    "go_turn",
+    "go_stop_driving",
+    "go_set_drive_velocity",
+    "go_set_turn_velocity",
+    "go_eye_brightness",
+    "go_eye_detects",
+    "go_eye_hue",
+    "go_eye_found_object",
+    "go_set_bumper_color",
+    "go_compare",
+    "rb_logic",
+    "rb_not",
+    "rb_arith",
+    "rb_if",
+    "rb_if_else",
+    "rb_repeat",
+    "rb_forever",
+    "rb_repeat_until",
+    "rb_while",
+    "rb_wait_until",
+    "variables"
+  ],
+  "end": "program",
+  "id": "4-1-bam-vach",
+  "order": 1,
+  "tags": [
+    "line",
+    "sensor",
+    "loop"
+  ],
+  "title": {
+    "vi": "Bám mép vạch đen",
+    "en": "Follow the black line"
+  },
+  "goal": {
+    "vi": "Cho robot bám theo mép trái của đường đen uốn lượn và dừng lại khi mắt thấy ô Đích màu xanh lá.",
+    "en": "Make the robot follow the left edge of the winding black line and stop when the eye sees the green Finish."
+  },
+  "intro": {
+    "vi": "VEX GO không có khối \"dò line\" — robot dò line bằng **mắt (Eye Sensor)** nhìn xuống mặt sân: mắt thấy **tối** (độ sáng dưới 50) là đang ở trên vạch đen thì rẽ trái một chút, thấy **sáng** thì rẽ phải một chút, rồi đi tiến một đoạn ngắn. Lặp lại cho đến khi mắt thấy màu **xanh lá**.",
+    "en": "VEX GO has no \"follow line\" block — the robot follows a line with its **Eye Sensor** looking down: **dark** (brightness below 50) means it is on the black line, so turn left a little; **bright** means turn right a little; then drive a short step. Repeat until the eye detects **green**."
+  },
+  "hints": [
+    {
+      "vi": "Một bước bám mép: **nếu (độ sáng mắt đo < 50) thì { rẽ trái 5 độ } nếu không thì { rẽ phải 5 độ }** → **đi tiến 1,5 cm**.",
+      "en": "One edge-following step: **if (eye brightness < 50) { turn left 5° } else { turn right 5° }** → **drive forward 1.5 cm**."
+    },
+    {
+      "vi": "Đặt bước đó trong **lặp cho đến khi (mắt thấy màu xanh lá?)**, sau vòng lặp là **dừng lại**.",
+      "en": "Put that step inside **repeat until (eye detects green?)**, then **stop driving** after the loop."
+    },
+    {
+      "vi": "Đặt tốc độ đi và tốc độ rẽ 70% ở đầu để về Đích nhanh hơn (2 sao).",
+      "en": "Set drive and turn velocity to 70% first to finish faster (2 stars)."
+    }
+  ],
+  "starter": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ]
+    ]
+  },
+  "solution": {
+    "blocks": [
+      [
+        "go_set_drive_velocity",
+        70
+      ],
+      [
+        "go_set_turn_velocity",
+        70
+      ],
+      [
+        "rb_repeat_until",
+        [
+          "go_eye_detects",
+          "green"
+        ],
+        [
+          [
+            "rb_if_else",
+            [
+              "go_compare",
+              [
+                "go_eye_brightness"
+              ],
+              "LT",
+              50
+            ],
+            [
+              [
+                "go_turn_for",
+                "left",
+                5
+              ]
+            ],
+            [
+              [
+                "go_turn_for",
+                "right",
+                5
+              ]
+            ]
+          ],
+          [
+            "go_drive_for",
+            "forward",
+            1.5,
+            "cm"
+          ]
+        ]
+      ],
+      [
+        "go_stop_driving"
+      ]
+    ]
+  },
+  "field": {
+    "base": "line-junctions",
+    "start": {
+      "x": 30,
+      "y": 40,
+      "heading": 90
+    },
+    "lines": [
+      {
+        "points": [
+          [
+            18,
+            40
+          ],
+          [
+            110,
+            40
+          ],
+          [
+            165,
+            62
+          ],
+          [
+            185,
+            112
+          ],
+          [
+            150,
+            160
+          ],
+          [
+            195,
+            186
+          ],
+          [
+            262,
+            172
+          ],
+          [
+            280,
+            120
+          ]
+        ],
+        "width": 3,
+        "color": "black",
+        "closed": false,
+        "curve": true
+      }
+    ],
+    "zones": [
+      {
+        "id": "finish",
+        "shape": "rect",
+        "x": 262,
+        "y": 82,
+        "w": 36,
+        "h": 34,
+        "color": "#2DA44E",
+        "label": {
+          "vi": "Đích",
+          "en": "Finish"
+        }
+      }
+    ]
+  },
+  "timeLimit": 120,
+  "pass": [
+    {
+      "type": "reachZone",
+      "zone": "finish",
+      "sensor": true
+    }
+  ],
+  "stars2": [
+    {
+      "type": "maxTime",
+      "seconds": 35
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 11
+    }
+  ]
+}

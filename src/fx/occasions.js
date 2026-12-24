@@ -1,6 +1,6 @@
 // Dịp lễ, ngày trọng đại và mùa trong năm (bản 2.21.0-beta.19) — để giao diện đổi hiệu ứng + logo theo ngày, tự về như cũ khi hết dịp.
 // Ngày dương lịch và âm lịch Việt Nam (src/fx/lunar.js). Hàm thuần: nhận một Date (giờ trên máy), trả về dịp đang diễn ra.
-// fx: kiểu hạt bay trên trang (src/ui/fx/ambient.js); deco: phụ kiện gắn lên logo (src/ui/fx/logoDeco.js); hue: màu chủ đạo.
+// fx: kiểu hạt bay trên trang (một kiểu hoặc mảng nhiều kiểu cùng lúc) (src/ui/fx/ambient.js); deco: phụ kiện gắn lên logo (src/ui/fx/logoDeco.js); hue: màu chủ đạo.
 import { lunarOf } from './lunar.js';
 
 const solar = (m, d1, d2 = d1) => (_d, s) => s.m === m && s.d >= d1 && s.d <= d2;
@@ -10,7 +10,7 @@ const lunar = (m, d1, d2 = d1) => (l) => !l.leap && l.month === m && l.day >= d1
 export const OCCASIONS = [
   { id: 'tet', when: (l) => !l.leap && ((l.month === 12 && l.day >= 23) || (l.month === 1 && l.day <= 7)),
     name: { vi: 'Tết Nguyên Đán', en: 'Lunar New Year' }, greet: { vi: 'Chúc mừng năm mới!', en: 'Happy Lunar New Year!' },
-    fx: 'blossom', deco: 'blossom', hue: '#DC2626' },
+    fx: ['blossom', 'lixi'], deco: 'blossom', hue: '#DC2626' },
   { id: 'newyear', when: (_l, s) => (s.m === 12 && s.d === 31) || (s.m === 1 && s.d === 1),
     name: { vi: 'Tết Dương lịch', en: "New Year's Day" }, greet: { vi: 'Chúc mừng năm mới!', en: 'Happy New Year!' },
     fx: 'fireworks', deco: 'firework', hue: '#7C3AED' },
@@ -22,7 +22,7 @@ export const OCCASIONS = [
     fx: 'flowers', deco: 'flowers', hue: '#DB2777' },
   { id: 'reunification', when: (_l, s) => (s.m === 4 && s.d === 30) || (s.m === 5 && s.d === 1),
     name: { vi: 'Ngày Thống nhất 30/4 – Quốc tế Lao động 1/5', en: 'Reunification Day & Labour Day' }, greet: { vi: 'Mừng ngày Thống nhất đất nước!', en: 'Happy Reunification Day!' },
-    fx: 'flags', deco: 'flag', hue: '#DC2626' },
+    fx: 'vnflag', deco: 'flag', hue: '#DC2626' },
   { id: 'children', when: (_l, s) => (s.m === 5 && s.d === 31) || (s.m === 6 && s.d === 1),
     name: { vi: 'Quốc tế Thiếu nhi 1/6', en: "International Children's Day" }, greet: { vi: 'Chúc các bạn nhỏ ngày 1/6 thật vui!', en: "Happy Children's Day!" },
     fx: 'balloons', deco: 'balloons', hue: '#0EA5E9' },
@@ -34,7 +34,7 @@ export const OCCASIONS = [
     fx: 'lanterns', deco: 'lantern', hue: '#F59E0B' },
   { id: 'national', when: (_l, s) => solar(9, 1, 2)(_l, s),
     name: { vi: 'Quốc khánh 2/9', en: 'National Day' }, greet: { vi: 'Mừng Quốc khánh 2/9!', en: 'Happy National Day!' },
-    fx: 'fireworks', deco: 'flag', hue: '#DC2626' },
+    fx: ['vnflag', 'fireworks'], deco: 'flag', hue: '#DC2626' },
   { id: 'school', when: (_l, s) => solar(9, 5)(_l, s),
     name: { vi: 'Ngày khai giảng', en: 'First day of school' }, greet: { vi: 'Chào năm học mới!', en: 'Welcome to the new school year!' },
     fx: 'confetti', deco: 'book', hue: '#2563EB' },
@@ -43,10 +43,10 @@ export const OCCASIONS = [
     fx: 'flowers', deco: 'flowers', hue: '#DB2777' },
   { id: 'halloween', when: (_l, s) => solar(10, 31)(_l, s),
     name: { vi: 'Halloween', en: 'Halloween' }, greet: { vi: 'Halloween vui nhộn!', en: 'Happy Halloween!' },
-    fx: 'bats', deco: 'pumpkin', hue: '#EA580C' },
+    fx: ['bats', 'spooky'], deco: 'pumpkin', hue: '#EA580C' },
   { id: 'teachers', when: (_l, s) => solar(11, 19, 20)(_l, s),
     name: { vi: 'Ngày Nhà giáo Việt Nam 20/11', en: "Vietnamese Teachers' Day" }, greet: { vi: 'Tri ân thầy cô!', en: 'Thank you, teachers!' },
-    fx: 'flowers', deco: 'book', hue: '#DB2777' },
+    fx: 'stationery', deco: 'book', hue: '#2563EB' },
   { id: 'christmas', when: (_l, s) => solar(12, 24, 25)(_l, s),
     name: { vi: 'Giáng sinh', en: 'Christmas' }, greet: { vi: 'Giáng sinh an lành!', en: 'Merry Christmas!' },
     fx: 'snow', deco: 'santa', hue: '#DC2626' },

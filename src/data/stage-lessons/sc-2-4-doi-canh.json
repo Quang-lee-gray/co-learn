@@ -1,0 +1,122 @@
+{
+  "id": "sc-2-4-doi-canh",
+  "level": 22,
+  "order": 4,
+  "tags": [
+    "keys",
+    "backdrop"
+  ],
+  "title": {
+    "vi": "Đổi cảnh",
+    "en": "Change the scene"
+  },
+  "goal": {
+    "vi": "Mỗi lần bấm phím cách, sân khấu đổi sang phông nền tiếp theo kèm một âm thanh.",
+    "en": "Every time you press the space key, the stage switches to the next backdrop with a sound."
+  },
+  "intro": {
+    "vi": "**Phông nền** là hình phía sau mọi nhân vật. Khối **phông nền tiếp theo** chuyển lần lượt qua các cảnh: bầu trời, công viên, đáy biển, vũ trụ…",
+    "en": "The **backdrop** is the picture behind all characters. **next backdrop** steps through the scenes: sky, park, under the sea, space…"
+  },
+  "hints": [
+    {
+      "vi": "Dùng khối mũ **khi bấm phím cách** rồi khối **phông nền tiếp theo**.",
+      "en": "Use the hat **when space key pressed**, then **next backdrop**."
+    },
+    {
+      "vi": "Thêm **phát âm thanh** ngay sau khi đổi cảnh.",
+      "en": "Add **play sound** right after changing the scene."
+    },
+    {
+      "vi": "Thêm kịch bản **khi bấm Chạy → đổi phông nền thành Bầu trời** để lần nào cũng bắt đầu từ cảnh đầu.",
+      "en": "Add **when Run is pressed → switch backdrop to Sky** so it always starts from the first scene."
+    }
+  ],
+  "blocks": [
+    "key",
+    "flag",
+    "next_backdrop",
+    "backdrop",
+    "say_secs",
+    "play",
+    "wait"
+  ],
+  "starter": {
+    "backdrop": "sky",
+    "sprites": [
+      {
+        "name": "Nam",
+        "lib": "kidNam",
+        "x": 0,
+        "y": -80,
+        "scripts": []
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Nam": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "backdrop",
+              "sky"
+            ]
+          ]
+        },
+        {
+          "hat": "key",
+          "key": "space",
+          "do": [
+            [
+              "next_backdrop"
+            ],
+            [
+              "play",
+              "pop"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3,
+    "inputs": [
+      {
+        "t": 0.5,
+        "key": "space"
+      },
+      {
+        "t": 1.2,
+        "key": "space"
+      },
+      {
+        "t": 1.9,
+        "key": "space"
+      }
+    ]
+  },
+  "pass": [
+    {
+      "type": "backdropChanged",
+      "min": 3
+    }
+  ],
+  "stars2": [
+    {
+      "type": "soundPlayed",
+      "min": 3
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "flag",
+        "backdrop"
+      ]
+    }
+  ]
+}

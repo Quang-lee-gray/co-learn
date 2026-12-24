@@ -1,0 +1,73 @@
+{
+  "id": "p3-6-tong-chu-so",
+  "kind": "py",
+  "level": 33,
+  "order": 6,
+  "tags": [
+    "while",
+    "digits"
+  ],
+  "title": {
+    "vi": "Tổng các chữ số",
+    "en": "Sum of digits"
+  },
+  "goal": {
+    "vi": "Đọc số nguyên `n ≥ 0`, in tổng các chữ số của nó. Ví dụ 2024 → 2 + 0 + 2 + 4 = 8.",
+    "en": "Read a whole number `n ≥ 0` and print the sum of its digits, e.g. 2024 → 2 + 0 + 2 + 4 = 8."
+  },
+  "intro": {
+    "vi": "Chữ số cuối của `n` là `n % 10`. Lấy chữ số cuối, cộng vào tổng, rồi bỏ nó đi bằng `n //= 10` — lặp lại tới khi hết.",
+    "en": "The last digit of `n` is `n % 10`. Take it, add it to the total, then drop it with `n //= 10` — repeat until nothing is left."
+  },
+  "hints": [
+    {
+      "vi": "`tong = 0` rồi `while n > 0:`.",
+      "en": "`tong = 0` then `while n > 0:`."
+    },
+    {
+      "vi": "`tong += n % 10`",
+      "en": "`tong += n % 10`"
+    },
+    {
+      "vi": "Đừng quên `n //= 10`, nếu không vòng lặp chạy mãi!",
+      "en": "Don't forget `n //= 10`, or the loop never ends!"
+    }
+  ],
+  "starter": "n = int(input())\ntong = 0\n# Cộng các chữ số\n",
+  "solution": "n = int(input())\ntong = 0\nwhile n > 0:\n    tong += n % 10\n    n //= 10\nprint(tong)\n",
+  "examples": [
+    {
+      "input": "2024",
+      "output": "8"
+    },
+    {
+      "input": "999",
+      "output": "27"
+    }
+  ],
+  "tests": [
+    {
+      "input": "0"
+    },
+    {
+      "input": "5"
+    },
+    {
+      "input": "1000001"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "while"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 6
+    }
+  ]
+}

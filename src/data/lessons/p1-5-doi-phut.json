@@ -1,0 +1,72 @@
+{
+  "id": "p1-5-doi-phut",
+  "kind": "py",
+  "level": 31,
+  "order": 5,
+  "tags": [
+    "math"
+  ],
+  "title": {
+    "vi": "Đổi phút ra giờ",
+    "en": "Minutes to hours"
+  },
+  "goal": {
+    "vi": "Đọc số phút `n`, in ra dạng `<giờ> giờ <phút> phút`. Ví dụ 135 phút là `2 giờ 15 phút`.",
+    "en": "Read a number of minutes `n` and print `<h> giờ <m> phút`. E.g. 135 minutes is `2 giờ 15 phút`."
+  },
+  "intro": {
+    "vi": "Chia lấy phần nguyên: `135 // 60` được `2`. Chia lấy dư: `135 % 60` được `15`.\nHai phép này rất hay dùng: đổi đơn vị, tách chữ số, kiểm tra chẵn lẻ…",
+    "en": "Whole division: `135 // 60` is `2`. Remainder: `135 % 60` is `15`.\nYou will use these a lot: converting units, splitting digits, checking even / odd…"
+  },
+  "hints": [
+    {
+      "vi": "Số giờ là `n // 60`.",
+      "en": "Hours are `n // 60`."
+    },
+    {
+      "vi": "Số phút còn lại là `n % 60`.",
+      "en": "Remaining minutes are `n % 60`."
+    },
+    {
+      "vi": "`print(n // 60, \"giờ\", n % 60, \"phút\")`",
+      "en": "`print(n // 60, \"giờ\", n % 60, \"phút\")`"
+    }
+  ],
+  "starter": "n = int(input())\n# In số giờ và số phút\n",
+  "solution": "n = int(input())\nprint(n // 60, \"giờ\", n % 60, \"phút\")\n",
+  "examples": [
+    {
+      "input": "135",
+      "output": "2 giờ 15 phút"
+    },
+    {
+      "input": "59",
+      "output": "0 giờ 59 phút"
+    }
+  ],
+  "tests": [
+    {
+      "input": "60"
+    },
+    {
+      "input": "1000"
+    },
+    {
+      "input": "0"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "variable"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 2
+    }
+  ]
+}

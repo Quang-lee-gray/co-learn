@@ -1,0 +1,134 @@
+{
+  "id": "sc-1-7-bong-bay",
+  "level": 21,
+  "order": 7,
+  "tags": [
+    "looks",
+    "loop"
+  ],
+  "title": {
+    "vi": "Thổi bóng bay",
+    "en": "Blow up a balloon"
+  },
+  "goal": {
+    "vi": "Bóng bay to dần lên 10 lần (mỗi lần thêm 10), rồi nói \"Bụp!\".",
+    "en": "Make the balloon grow 10 times (by 10 each time), then say \"Bụp!\" (Pop!)."
+  },
+  "intro": {
+    "vi": "Khối **thay đổi kích thước một lượng …** làm nhân vật to hoặc nhỏ đi. Đặt trong **lặp lại** kèm **đợi** một chút để thấy bóng phồng dần.",
+    "en": "The **change size by …** block makes a character bigger or smaller. Put it in a **repeat** with a short **wait** to watch the balloon grow."
+  },
+  "hints": [
+    {
+      "vi": "**lặp lại 10 lần**: thay đổi kích thước một lượng 10, đợi 0,1 giây.",
+      "en": "**repeat 10**: change size by 10, wait 0.1 seconds."
+    },
+    {
+      "vi": "Sau vòng lặp, nói \"Bụp!\" trong 1 giây.",
+      "en": "After the loop, say \"Bụp!\" for 1 second."
+    },
+    {
+      "vi": "khi bấm Chạy → lặp lại 10 { thay đổi kích thước 10 → đợi 0,1 } → nói \"Bụp!\" 1 giây.",
+      "en": "when Run → repeat 10 { change size by 10 → wait 0.1 } → say \"Bụp!\" for 1 sec."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "change_size",
+    "set_size",
+    "repeat",
+    "wait",
+    "say_secs",
+    "say",
+    "play",
+    "hide",
+    "show"
+  ],
+  "starter": {
+    "backdrop": "sdParty",
+    "sprites": [
+      {
+        "name": "Bóng bay",
+        "lib": "nBalloon",
+        "x": 0,
+        "y": 0,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "set_size",
+                60
+              ]
+            ]
+          }
+        ],
+        "size": 60
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Bóng bay": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "set_size",
+              60
+            ],
+            [
+              "repeat",
+              10,
+              [
+                [
+                  "change_size",
+                  10
+                ],
+                [
+                  "wait",
+                  0.1
+                ]
+              ]
+            ],
+            [
+              "say_secs",
+              "Bụp!",
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 3
+  },
+  "pass": [
+    {
+      "type": "sizeChanged",
+      "sprite": "Bóng bay"
+    },
+    {
+      "type": "said",
+      "sprite": "Bóng bay",
+      "text": "bụp"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "repeat"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "said",
+      "sprite": "Bóng bay",
+      "text": "bụp",
+      "from": 0.9
+    }
+  ]
+}

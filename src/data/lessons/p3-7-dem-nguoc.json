@@ -1,0 +1,68 @@
+{
+  "id": "p3-7-dem-nguoc",
+  "kind": "py",
+  "level": 33,
+  "order": 7,
+  "tags": [
+    "for"
+  ],
+  "title": {
+    "vi": "Đếm ngược phóng tên lửa",
+    "en": "Rocket countdown"
+  },
+  "goal": {
+    "vi": "Đọc `n`, in `n`, `n - 1`, …, `1`, mỗi số một dòng, rồi in `Phóng!`.",
+    "en": "Read `n`, print `n`, `n - 1`, …, `1`, one per line, then print `Phóng!`."
+  },
+  "intro": {
+    "vi": "`range` có thể đếm lùi bằng **bước âm**: `range(n, 0, -1)` cho n, n − 1, …, 1 (dừng trước 0).",
+    "en": "`range` can count down with a **negative step**: `range(n, 0, -1)` gives n, n − 1, …, 1 (stops before 0)."
+  },
+  "hints": [
+    {
+      "vi": "`for i in range(n, 0, -1):`",
+      "en": "`for i in range(n, 0, -1):`"
+    },
+    {
+      "vi": "Trong vòng lặp: `print(i)`.",
+      "en": "Inside the loop: `print(i)`."
+    },
+    {
+      "vi": "`print(\"Phóng!\")` đặt **sau** vòng lặp (không thụt lề).",
+      "en": "Put `print(\"Phóng!\")` **after** the loop (no indent)."
+    }
+  ],
+  "starter": "n = int(input())\n",
+  "solution": "n = int(input())\nfor i in range(n, 0, -1):\n    print(i)\nprint(\"Phóng!\")\n",
+  "examples": [
+    {
+      "input": "3",
+      "output": "3\n2\n1\nPhóng!"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1"
+    },
+    {
+      "input": "10"
+    },
+    {
+      "input": "5"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 4
+    }
+  ]
+}

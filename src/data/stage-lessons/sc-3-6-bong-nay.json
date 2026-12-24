@@ -1,0 +1,132 @@
+{
+  "id": "sc-3-6-bong-nay",
+  "level": 23,
+  "order": 6,
+  "tags": [
+    "motion",
+    "loop"
+  ],
+  "title": {
+    "vi": "Bóng nảy khắp sân",
+    "en": "Bouncing ball"
+  },
+  "goal": {
+    "vi": "Quả bóng bay chéo và nảy lại mỗi khi chạm cạnh sân khấu, chạm được cả cạnh phải, cạnh trên và cạnh trái.",
+    "en": "The ball flies diagonally and bounces whenever it hits an edge, reaching the right, top and left edges."
+  },
+  "intro": {
+    "vi": "Hướng **45** là bay chéo lên bên phải. Khối **nếu chạm cạnh thì bật lại** tự đổi hướng như quả bóng thật — đặt trong **lặp lại mãi mãi** là bóng nảy không ngừng. Đây là phần chính của trò chơi đập bóng!",
+    "en": "Direction **45** flies up and to the right. **if on edge, bounce** changes direction like a real ball — put it in **forever** and the ball never stops. This is the heart of a pong game!"
+  },
+  "hints": [
+    {
+      "vi": "Đầu tiên **hướng về 45**.",
+      "en": "First **point in direction 45**."
+    },
+    {
+      "vi": "**lặp lại mãi mãi** { đi 8 bước → nếu chạm cạnh thì bật lại }.",
+      "en": "**forever** { move 8 steps → if on edge, bounce }."
+    },
+    {
+      "vi": "Thêm **chọn kiểu xoay** cho bóng không lộn ngược (không bắt buộc).",
+      "en": "Add a **rotation style** so the ball does not flip (optional)."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "point_dir",
+    "move",
+    "bounce",
+    "forever",
+    "repeat",
+    "turn_right",
+    "rotation_style",
+    "goto_xy",
+    "play"
+  ],
+  "starter": {
+    "backdrop": "sdBasketball",
+    "sprites": [
+      {
+        "name": "Bóng",
+        "lib": "nBasketball",
+        "x": 0,
+        "y": -60,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": [
+              [
+                "point_dir",
+                45
+              ]
+            ]
+          }
+        ],
+        "size": 60
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Bóng": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "point_dir",
+              45
+            ],
+            [
+              "forever",
+              [
+                [
+                  "move",
+                  8
+                ],
+                [
+                  "bounce"
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 9
+  },
+  "pass": [
+    {
+      "type": "reached",
+      "sprite": "Bóng",
+      "x1": 180
+    },
+    {
+      "type": "reached",
+      "sprite": "Bóng",
+      "y1": 120
+    },
+    {
+      "type": "reached",
+      "sprite": "Bóng",
+      "x2": -180
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "forever",
+        "bounce"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxBlocks",
+      "count": 5
+    }
+  ]
+}

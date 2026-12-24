@@ -1,0 +1,72 @@
+{
+  "id": "p2-7-am-duong",
+  "kind": "py",
+  "level": 32,
+  "order": 7,
+  "tags": [
+    "if"
+  ],
+  "title": {
+    "vi": "Âm, dương hay bằng 0",
+    "en": "Negative, positive or zero"
+  },
+  "goal": {
+    "vi": "Đọc một số nguyên. In `Dương` nếu lớn hơn 0, `Âm` nếu nhỏ hơn 0, còn lại `Bằng 0`.",
+    "en": "Read an integer. Print `Dương` if it is greater than 0, `Âm` if less than 0, otherwise `Bằng 0`."
+  },
+  "intro": {
+    "vi": "Có ba trường hợp nên dùng `if` … `elif` … `else`. Máy kiểm tra lần lượt từ trên xuống, gặp điều kiện đúng đầu tiên thì làm và bỏ qua phần còn lại.",
+    "en": "There are three cases, so use `if` … `elif` … `else`. The computer checks from top to bottom and runs the first true branch only."
+  },
+  "hints": [
+    {
+      "vi": "`n = int(input())`",
+      "en": "`n = int(input())`"
+    },
+    {
+      "vi": "`if n > 0:` → `Dương`; `elif n < 0:` → `Âm`.",
+      "en": "`if n > 0:` → `Dương`; `elif n < 0:` → `Âm`."
+    },
+    {
+      "vi": "Trường hợp còn lại chỉ có thể là 0: dùng `else`.",
+      "en": "The only case left is 0: use `else`."
+    }
+  ],
+  "starter": "n = int(input())\n",
+  "solution": "n = int(input())\nif n > 0:\n    print(\"Dương\")\nelif n < 0:\n    print(\"Âm\")\nelse:\n    print(\"Bằng 0\")\n",
+  "examples": [
+    {
+      "input": "7",
+      "output": "Dương"
+    },
+    {
+      "input": "-3",
+      "output": "Âm"
+    }
+  ],
+  "tests": [
+    {
+      "input": "0"
+    },
+    {
+      "input": "1"
+    },
+    {
+      "input": "-100"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 7
+    }
+  ]
+}

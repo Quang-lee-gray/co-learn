@@ -655,6 +655,8 @@ test('đồng bộ: máy chủ / cơ sở dữ liệu lỗi tạm thời (500, 5
 test('mất mạng: mở lại được từ bộ nhớ đệm, vẫn chạy và lưu bài; có mạng lại thì tự gửi lên máy chủ', async () => {
   const acc = await newStudent();
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  // như openApp: Góc sức khỏe không tự bật nhắc / câu hỏi đầu buổi (khung đó che nút Chạy, làm bài trượt theo giờ chạy)
+  await context.addInitScript(() => { try { localStorage.setItem('rn.e2e.quietHealth', '1'); } catch (_) { /* trang trống */ } });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (e) => problems.push(e.message));
@@ -1625,7 +1627,7 @@ test('bình luận trong bài tập (2.21.0-beta.16): hiện ngay dưới đề 
   await page.click('#lessonCard [data-scroll-comments]');
   await page.waitForSelector('#pageComments .cmx .cm-empty');
   await page.waitForFunction(() => { const r = document.querySelector('#pageComments').getBoundingClientRect(); return r.top < window.innerHeight; });
-  eq(await page.evaluate(() => Math.round(document.querySelector('#workspace').getBoundingClientRect().height + document.querySelector('.topbar').getBoundingClientRect().height)), await page.evaluate(() => window.innerHeight), 'phần học vẫn vừa một màn hình');
+  eq(await page.evaluate(() => Math.round(document.querySelector('#workspace').getBoundingClientRect().height + document.querySelector('.topbar').getBoundingClientRect().height + parseFloat(getComputedStyle(document.body).getPropertyValue('--cm-peek') || '0'))), await page.evaluate(() => window.innerHeight), 'phần học + dải bình luận ló lên vừa đúng một màn hình');
   ok((await page.textContent('#pageComments .cmx .cm-empty')).includes('Chưa có bình luận'));
   await page.fill('#pageComments .cmx textarea', 'Bài này đi 130 cm là tới đích nha các bạn!');
   eq((await page.textContent('#pageComments .cmx .cm-count')).trim(), '42/500');
@@ -1689,6 +1691,19 @@ test('bình luận trực tiếp: bạn khác đang mở bài thấy bình luậ
     await pageA.click('#pageComments .cmx button[type="submit"]');
     // tự làm mới chỉ 20 giây / lần: hiện trong 6 giây nghĩa là nhận qua luồng trực tiếp
     await pageB.waitForSelector(`#pageComments .cm-item:has-text("${text}")`, { timeout: 6000 });
+    // sửa bình luận: ô sửa ngay tại chỗ, Ctrl+Enter lưu; bạn kia thấy nội dung mới + "đã sửa" ngay
+    const text2 = text + ' (sửa lại)';
+    eq(await pageB.$$eval('#pageComments .cm-item [data-edit]', (e) => e.length), 0, 'không sửa được bình luận của bạn khác');
+    await pageA.click(`#pageComments .cm-item.mine:has-text("${text}") [data-edit]`);
+    eq(await pageA.inputValue('#pageComments .cm-item.mine textarea[data-ta="edit"]'), text, 'ô sửa điền sẵn nội dung cũ');
+    await pageA.keyboard.press('Escape');
+    await pageA.waitForSelector('#pageComments textarea[data-ta="edit"]', { state: 'detached' });
+    await pageA.click(`#pageComments .cm-item.mine:has-text("${text}") [data-edit]`);
+    await pageA.fill('#pageComments .cm-item.mine textarea[data-ta="edit"]', text2);
+    await pageA.keyboard.press('Control+Enter');
+    await pageA.waitForSelector(`#pageComments .cm-item.mine:has-text("${text2}") .cm-edited`, { timeout: 6000 });
+    await pageB.waitForSelector(`#pageComments .cm-item:has-text("${text2}") .cm-edited`, { timeout: 6000 });
+    await shot(pageA, 'comment-edited');
     await pageA.click(`#pageComments .cm-item.mine:has-text("${text}") [data-del]`);
     await pageA.click('.modal-backdrop:last-child .btn-primary');
     await pageA.waitForSelector(`#pageComments .cm-item:has-text("${text}")`, { state: 'detached', timeout: 6000 });
@@ -1731,7 +1746,7 @@ test('đồng hồ thời gian thực trên thanh trên cùng: đúng giờ máy
   }
 });
 
-test('thời tiết + dịp lễ: logo đội mũ Noel, lời chúc, tuyết rơi ở trang chủ; khu lập trình không có hạt; ô thời tiết lấy vị trí máy; tắt được', async () => {
+test('thời tiết + dịp lễ: logo đội mũ Noel, lời chúc, tuyết rơi liên tục ở mọi màn (khu lập trình dùng hạt CSS nhẹ); ô thời tiết lấy vị trí máy; tắt được', async () => {
   await withApp(async (page, problems) => {
     await page.waitForSelector('.home-hero');
     await page.waitForFunction(() => /\d+°/.test(document.querySelector('#topWeather').textContent), null, { timeout: 15000 });
@@ -1776,8 +1791,11 @@ test('thời tiết + dịp lễ: logo đội mũ Noel, lời chúc, tuyết rơ
     await page.click('.lesson-node.current');
     await page.waitForSelector('#lessonCard .lc-title');
     st = await api(page, () => window.__robonhi.fxState());
-    eq(st.running, false, 'khu lập trình không có hạt bay');
-    ok(!(await page.isVisible('canvas.fx-ambient')) && !(await page.isVisible('.fx-greet')));
+    eq([st.running, st.light], [true, true], 'khu lập trình: tuyết vẫn rơi liên tục (hạt CSS nhẹ)');
+    ok(!(await page.isVisible('canvas.fx-ambient')) && !(await page.isVisible('.fx-greet')), 'không dùng canvas, không có lời chúc');
+    ok(await page.$$eval('.fx-css .fxp-snow, .fx-css .fxp-crystal', (e) => e.length) >= 20, 'có bông tuyết + tinh thể');
+    await page.waitForTimeout(600);
+    await shot(page, 'fx-lesson');
     ok(await page.isVisible('.brand-logo .logo-deco'), 'logo vẫn đội mũ');
     const fits = await page.evaluate(() => { const tb = document.querySelector('.topbar'); return tb.scrollWidth <= tb.clientWidth + 1; });
     ok(fits, 'thanh trên cùng không tràn khi có ô thời tiết');
@@ -1785,12 +1803,104 @@ test('thời tiết + dịp lễ: logo đội mũ Noel, lời chúc, tuyết rơ
   }, undefined, { seed: HOME, fx: true });
 });
 
-test('bình luận ở cả 3 môn: bài Scratch (Level 2) và bài Python (Level 3) cũng có khu bình luận ở cuối trang', async () => {
-  for (const [level, open, sel] of [[2, null, '#studio .st-lesson'], [3, 'p1-1-xin-chao', '#pylab .pl-task']]) {
+test('hiệu ứng từng dịp lễ: Tết có hoa mai đào + lì xì (không pháo hoa), Quốc khánh và 30/4 có cờ đỏ sao vàng nhỏ, Halloween có dơi + bí ngô + bóng ma, 20/11 có sách + bút; khu lập trình dùng chung hình', async () => {
+  await withApp(async (page, problems) => {
+    await page.waitForSelector('.home-hero');
+    const want = { tet: ['blossom', 'lixi'], national: ['vnflag', 'fireworks'], reunification: ['vnflag'], halloween: ['bats', 'spooky'], teachers: ['stationery'] };
+    const occs = ['tet', 'newyear', 'hungkings', 'womensday', 'reunification', 'children', 'doanngo', 'midautumn', 'national', 'school', 'vnwomen', 'halloween', 'teachers', 'christmas'];
+    for (const occ of occs) {
+      await api(page, (o) => window.__robonhi.fxPreview({ occasion: o }), occ);
+      const st = await api(page, () => window.__robonhi.fxState());
+      eq(st.look.occasion, occ);
+      if (want[occ]) eq(st.look.fx, want[occ], occ);
+      ok(st.canvas, occ + ': trang chủ vẽ bằng canvas');
+      if (SHOTS) { await page.waitForTimeout(1800); await shot(page, 'fxg-' + occ); }
+    }
+    ok(!want.tet.includes('fireworks'), 'Tết không có pháo hoa');
+    for (const [w, temp] of [['clear', 26], ['partly', 26], ['cloudy', 26], ['fog', 22], ['drizzle', 24], ['rain', 25], ['storm', 27], ['snow', 0], ['cloudy', 12], ['clear', 36]]) {
+      await api(page, (a) => window.__robonhi.fxPreview({ occasion: 'none', weather: a[0], temp: a[1] }), [w, temp]);
+      if (SHOTS) { await page.waitForTimeout(1500); await shot(page, `fxg-wx-${w}-${temp}`); }
+    }
+    // khu lập trình: Tết dùng đúng hình hoa mai, hoa đào, lì xì (hạt CSS)
+    await api(page, () => window.__robonhi.fxPreview({ occasion: 'tet' }));
+    await page.click('.lesson-node.current');
+    await page.waitForSelector('#lessonCard .lc-title');
+    await page.waitForSelector('.fx-css .fxp-i-lixi');
+    const n = await page.evaluate(() => ['mai', 'dao', 'maiP', 'daoP', 'lixi'].map((k) => document.querySelectorAll('.fx-css .fxp-i-' + k).length));
+    ok(n[0] + n[1] >= 4 && n[2] + n[3] >= 4 && n[4] >= 3, 'đủ bông, cánh, lì xì: ' + n);
+    ok(await page.evaluate(() => /data:image\/png/.test(document.getElementById('fxSprites').textContent)), 'ảnh hình vẽ gắn một lần');
+    if (SHOTS) { await page.waitForTimeout(1500); await shot(page, 'fxg-lesson-tet'); }
+    for (const [occ, cls] of [['national', 'vnflag'], ['halloween', 'pumpkin'], ['teachers', 'pencil']]) {
+      await api(page, (o) => window.__robonhi.fxPreview({ occasion: o }), occ);
+      await page.waitForSelector('.fx-css .fxp-i-' + cls);
+      if (SHOTS) { await page.waitForTimeout(1500); await shot(page, 'fxg-lesson-' + occ); }
+    }
+    eq(problems, []);
+  }, undefined, { seed: HOME, fx: true });
+});
+
+test('chế độ máy yếu: bật thì khu lập trình không có hạt rơi, trang chủ thưa hơn, dừng hoạt ảnh trang trí; tự động / luôn bật / tắt chọn trong bảng thời tiết', async () => {
+  await withApp(async (page, problems) => {
+    await page.waitForSelector('.home-hero');
+    await page.waitForFunction(() => /\d+°/.test(document.querySelector('#topWeather').textContent), null, { timeout: 15000 });
+    await api(page, () => window.__robonhi.fxPreview({ occasion: 'christmas' }));
+    let lite = await api(page, () => window.__robonhi.lite());
+    eq([lite.mode, lite.on], ['auto', false], 'máy 8 nhân: tự động chưa bật');
+    const nFull = await api(page, () => window.__robonhi.fxState());
+    ok(nFull.canvas, 'trang chủ có canvas');
+    // bật bằng bảng thời tiết: tự động -> luôn bật
+    await page.click('#topWeather');
+    await page.waitForSelector('.wx-pop [data-act="lite"]');
+    eq(await page.getAttribute('.wx-pop [data-act="lite"]', 'data-mode'), 'auto');
+    await page.click('.wx-pop [data-act="lite"]');
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-lite'));
+    eq(await page.getAttribute('.wx-pop [data-act="lite"]', 'data-mode'), 'on');
+    lite = await api(page, () => window.__robonhi.lite());
+    eq([lite.mode, lite.on, lite.reason], ['on', true, 'manual']);
+    await page.keyboard.press('Escape');
+    // hoạt ảnh trang trí dừng hẳn
+    const anim = await page.evaluate(() => { const el = document.querySelector('.av-sym, .title-ribbon'); return el ? getComputedStyle(el).animationName : 'none'; });
+    eq(anim, 'none', 'không còn hoạt ảnh trang trí');
+    // khu lập trình: không có hạt rơi
+    await page.click('.lesson-node.current');
+    await page.waitForSelector('#lessonCard .lc-title');
+    const st = await api(page, () => window.__robonhi.fxState());
+    eq([st.light, st.canvas, st.running], [false, false, false], 'khu lập trình không có hạt rơi');
+    ok(!(await page.$('.fx-css:not([hidden]) .fxp')), 'không còn hạt CSS');
+    // tắt -> có lại hạt
+    await api(page, () => window.__robonhi.setLite('off'));
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-lite'));
+    eq((await api(page, () => window.__robonhi.fxState())).light, true, 'tắt chế độ máy yếu thì có lại hạt rơi');
+    // tải lại trang vẫn nhớ lựa chọn
+    await api(page, () => window.__robonhi.setLite('on'));
+    await page.reload();
+    await page.waitForFunction(() => window.__robonhi && document.documentElement.hasAttribute('data-lite'));
+    eq((await api(page, () => window.__robonhi.lite())).mode, 'on', 'nhớ lựa chọn sau khi tải lại');
+    eq(problems, []);
+  }, undefined, { seed: HOME, fx: true, lite: true });
+});
+
+test('bình luận ở cả 3 môn: khu bình luận ló lên ở đáy màn hình (Level 1, 2, 3), bấm tiêu đề là trượt xuống; viết được bình luận', async () => {
+  for (const [level, open, sel] of [[1, null, '#lessonCard'], [2, null, '#studio .st-lesson'], [3, 'p1-1-xin-chao', '#pylab .pl-task']]) {
     await withApp(async (page, problems) => {
       await page.waitForSelector('.home-hero');
       if (open) await api(page, (id) => window.__robonhi.openLesson(id), open); else await page.click('.lesson-node.current');
       await page.waitForSelector(`${sel} [data-scroll-comments]`);
+      await page.waitForSelector('#pageComments .cmx-h');
+      await page.waitForTimeout(200);
+      // tiêu đề "Bình luận" nằm trong màn hình ngay lúc mở bài (ló lên ở đáy), khu làm bài vẫn chiếm gần hết màn hình
+      const peek = await page.evaluate(() => ({ h: document.querySelector('#pageComments .cmx-h').getBoundingClientRect(), vh: innerHeight }));
+      ok(peek.h.top > peek.vh * 0.8 && peek.h.bottom <= peek.vh, `Level ${level}: tiêu đề bình luận ló lên ở đáy: ${JSON.stringify(peek)}`);
+      if (level === 1) await shot(page, 'comments-peek-l1');
+      if (level === 1) {
+        const top0 = await page.evaluate(() => document.querySelector('#pageComments').getBoundingClientRect().top);
+        await page.click('#pageComments .cmx-h');
+        // trượt lên (khu bình luận ngắn thì chỉ trượt được tới cuối trang)
+        await page.waitForFunction((t0) => { const r = document.querySelector('#pageComments').getBoundingClientRect(); return r.top < t0 - 120 || r.bottom <= innerHeight + 1; }, top0);
+        ok((await page.evaluate(() => document.querySelector('#pageComments').getBoundingClientRect().top)) < top0 - 100, 'bấm tiêu đề là trượt xuống khu bình luận');
+        eq(problems, []);
+        return;
+      }
       await page.click(`${sel} [data-scroll-comments]`);
       await page.waitForSelector('#pageComments .cmx textarea');
       await page.fill('#pageComments .cmx textarea', `Chào các bạn Level ${level}!`);
@@ -1813,7 +1923,7 @@ test('đề bài + gợi ý là cột dọc bên trái, ngang hàng khu code và
       const c = await box(page, card), k = await box(page, code), s = await box(page, stage);
       ok(c.r <= k.l + 1 && k.r <= s.l + 1, `Level ${level}: đề bài | code | sân xếp ngang: ${JSON.stringify({ c, k, s })}`);
       ok(Math.abs(c.t - k.t) < 3 && Math.abs(c.b - k.b) < 3, `Level ${level}: cột đề bài cao bằng khu code`);
-      ok(c.w >= 260 && c.w <= 380, `Level ${level}: cột đề bài rộng vừa phải (${c.w})`);
+      ok(c.w >= 200 && c.w <= 310, `Level ${level}: cột đề bài gọn (${c.w})`);
       ok(await page.isVisible(card + ' [data-act="hint"]'), 'nút gợi ý nằm trong cột');
       await shot(page, `lesson-col-L${level}`);
       await page.click(card + ' [data-act="toggle"]');
@@ -1823,7 +1933,18 @@ test('đề bài + gợi ý là cột dọc bên trái, ngang hàng khu code và
       ok(await page.isHidden(card + ' .lc-title'), 'thu gọn ẩn tên bài');
       await page.click(card + ' [data-act="toggle"]');
       await page.waitForTimeout(100);
-      ok((await box(page, card)).w >= 260, 'mở lại');
+      ok((await box(page, card)).w >= 200, 'mở lại');
+      if (level === 2) {
+        // sân khấu nhỏ: vẫn 3 cột đề bài | code | sân (luật sân nhỏ từng đè bố cục, làm đề bài trải ngang, sân rơi xuống dưới)
+        for (const size of ['small', 'normal']) {
+          await page.click(`#studio [data-act="stageSize"][data-size="${size}"]`);
+          await page.waitForTimeout(150);
+          const c3 = await box(page, card), k3 = await box(page, code), s3 = await box(page, stage);
+          ok(c3.r <= k3.l + 1 && k3.r <= s3.l + 1 && Math.abs(c3.t - s3.t) < 3, `sân ${size}: vẫn 3 cột ngang: ${JSON.stringify({ c3, k3, s3 })}`);
+          ok(c3.w >= 200 && c3.w <= 310, `sân ${size}: cột đề bài không bị kéo ngang (${c3.w})`);
+          if (size === 'small') await shot(page, 'lesson-col-L2-small');
+        }
+      }
       eq(problems, []);
     }, { width: 1366, height: 768 }, { seed: HOME, level });
   }
@@ -2475,6 +2596,21 @@ test('khung vẽ: viết chữ, chọn và di chuyển vùng, đặt tâm xoay; 
   await page.keyboard.press('Escape');
   eq(problems, []);
 }, undefined, { seed: HOME, level: 2 }));
+
+test('Bảng quản lý: thanh 10 thẻ vừa một hàng, không hiện thanh cuộn (1920 / 1366 / 1100)', async () => {
+  for (const vp of [{ width: 1920, height: 1000 }, { width: 1366, height: 768 }, { width: 1100, height: 760 }]) {
+    await withApp(async (page, problems) => {
+      await page.waitForSelector('.tv-tabs');
+      const m = await page.$eval('.tv-tabs', (e) => ({ n: e.children.length, sw: e.scrollWidth, cw: e.clientWidth, sb: e.offsetHeight - e.clientHeight - 2 }));
+      ok(m.n >= 10, 'đủ thẻ: ' + m.n);
+      ok(m.sw <= m.cw + 1, `không tràn ở ${vp.width}: ${m.sw} > ${m.cw}`);
+      ok(m.sb <= 0, 'không có thanh cuộn');
+      ok(await page.isVisible('.tv-tabs [aria-selected="true"] span'), 'thẻ đang mở có chữ');
+      if (vp.width !== 1100) await shot(page, 'tv-tabs-' + vp.width);
+      eq(problems, []);
+    }, vp, { account: await newStaff({ role: 'admin', seed: { view: 'teacher', id: null } }) });
+  }
+});
 
 test('giáo viên soạn bài sân khấu: dự án khởi đầu + lời giải trên sân khấu, điều kiện chấm, chạy thử 3 sao; học sinh Level 2 làm được bài mới', async () => {
   await withApp(async (page, problems) => {

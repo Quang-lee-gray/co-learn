@@ -1257,17 +1257,17 @@ test('thời tiết (2.21.0-beta.19): máy chủ hỏi hộ Open-Meteo bằng to
     await admin.must('GET', '/weather?lat=10.81&lon=106.68');
     eq(calls.length, 1, 'cùng ô ~11 km: dùng bộ nhớ đệm');
     const def = await admin.must('GET', '/weather?lat=abc&lon=1');
-    eq([def.place.source, def.place.city], ['city', 'hanoi'], 'toạ độ sai -> thành phố mặc định');
+    eq([def.place.source, def.place.city], ['city', 'thanhhoa'], 'toạ độ sai -> thành phố mặc định');
     // thầy cô đổi thành phố mặc định
     eq((await admin.put('/weather/settings', { settings: 'x' })).status, 400);
     eq((await admin.must('PUT', '/weather/settings', { settings: { city: 'danang' } })).settings, { city: 'danang' });
     eq((await admin.must('GET', '/weather')).place.city, 'danang');
-    eq((await admin.must('PUT', '/weather/settings', { settings: { city: 'khong-co' } })).settings, { city: 'hanoi' }, 'thành phố lạ -> mặc định');
+    eq((await admin.must('PUT', '/weather/settings', { settings: { city: 'khong-co' } })).settings, { city: 'thanhhoa' }, 'thành phố lạ -> mặc định');
     const cl = (await admin.must('POST', '/classes', { name: 'Robotics 1A', level: 1 })).class;
     const st = await admin.must('POST', '/users', { role: 'student', displayName: 'Lê Na', classId: cl.id });
     const na = new Client(s.base); await na.login(st.user.username, st.password);
     eq((await na.put('/weather/settings', { settings: { city: 'hcm' } })).status, 403, 'học sinh không đổi được');
-    eq((await na.must('GET', '/weather/settings')).settings, { city: 'hanoi' });
+    eq((await na.must('GET', '/weather/settings')).settings, { city: 'thanhhoa' });
     // mất mạng ra ngoài: ô mới trả weather null, không lỗi
     fail = true;
     const off = await na.must('GET', '/weather?lat=22.4&lon=103.8');
@@ -1283,6 +1283,51 @@ test('thời tiết (2.21.0-beta.19): máy chủ hỏi hộ Open-Meteo bằng to
     eq((await admin.must('GET', '/weather')).weather, null);
   } finally { await s2.close(); }
   eq(loadConfig({ env: { WEATHER: 'off' }, appRoot: process.cwd() }).weatherFetch, null);
+});
+
+test('sửa bình luận (2.21.0-beta.19): chỉ tác giả sửa được, cùng kiểm tra như khi gửi, ghi thời điểm sửa, nguyên văn chỉ gửi cho tác giả, người đang xem nhận sự kiện sửa', async () => {
+  const w = await world();
+  try {
+    const a = new Client(w.s.base); await a.login('anhnm', w.s1.password);
+    const c = new Client(w.s.base); await c.login(w.s2.user.username, 'chau123');
+    const ta = new Client(w.s.base); await ta.login('thayan', 'thayan-123');
+    const p = await a.must('POST', '/comments', { lesson: '1-2-re-goc', body: 'Bài này dễ' });
+    // người đang xem bài nhận sự kiện "edit" qua luồng trực tiếp
+    const ctl = new AbortController();
+    const res = await fetch(w.s.base + '/api/comments/live?lesson=1-2-re-goc', { headers: { Cookie: c.cookie }, signal: ctl.signal }).catch(() => null);
+    eq((await c.patch('/comments/' + p.id, { body: 'của bạn' })).status, 403, 'bạn khác không sửa được');
+    eq((await ta.patch('/comments/' + p.id, { body: 'thầy sửa' })).status, 403, 'thầy cô không sửa thay lời của em (chỉ xoá được)');
+    eq((await new Client(w.s.base).patch('/comments/' + p.id, { body: 'x' })).status, 401);
+    eq((await a.patch('/comments/' + p.id, { body: '  ' })).data.error, 'emptyComment');
+    eq((await a.patch('/comments/' + p.id, { body: 'x'.repeat(501) })).data.error, 'commentTooLong');
+    eq((await a.patch('/comments/999999', { body: 'x' })).status, 404);
+    eq((await a.patch('/comments/abc', { body: 'x' })).status, 400);
+    let list = (await a.must('GET', '/comments?lesson=1-2-re-goc')).comments;
+    eq(list[0].editedAt, undefined, 'chưa sửa thì không có nhãn');
+    await a.must('PATCH', '/comments/' + p.id, { body: '  Bài này khó vcl  ' });
+    eq((await a.patch('/comments/' + p.id, { body: 'sửa liền' })).status, 429, 'sửa liên tục quá nhanh bị chặn');
+    list = (await a.must('GET', '/comments?lesson=1-2-re-goc')).comments;
+    ok(list[0].editedAt > 0, 'có thời điểm sửa');
+    eq([list[0].body, list[0].masked, list[0].mineBody], ['Bài này khó ***', true, 'Bài này khó vcl'], 'tác giả có nguyên văn để sửa');
+    const other = (await c.must('GET', '/comments?lesson=1-2-re-goc')).comments[0];
+    eq([other.body, other.mineBody, other.mine], ['Bài này khó ***', undefined, false], 'người khác không thấy nguyên văn');
+    const tv = (await ta.must('GET', '/comments?lesson=1-2-re-goc')).comments[0];
+    eq(tv.mineBody, undefined, 'thầy cô cũng không thấy nguyên văn');
+    // cùng nội dung: không đổi gì
+    const row0 = (await w.s.db.query('SELECT edited_at FROM lesson_comments WHERE id = ?', [p.id])).rows[0];
+    ok(row0.edited_at, 'đã lưu thời điểm sửa');
+    if (res && res.body) {
+      const reader = res.body.getReader();
+      let got = '';
+      const until = Date.now() + 3000;
+      while (Date.now() < until && !got.includes('"edit"')) {
+        const r = await Promise.race([reader.read(), new Promise((ok2) => setTimeout(() => ok2({ value: null }), 500))]);
+        if (r.value) got += new TextDecoder().decode(r.value);
+      }
+      ok(got.includes('"type":"edit"') && got.includes(`"id":${p.id}`), 'người đang xem nhận sự kiện sửa: ' + got.slice(0, 200));
+    }
+    ctl.abort();
+  } finally { await w.close(); }
 });
 
 await run('Máy chủ: tài khoản, phân quyền, quản trị');

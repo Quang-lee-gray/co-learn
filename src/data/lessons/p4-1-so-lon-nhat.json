@@ -1,0 +1,73 @@
+{
+  "id": "p4-1-so-lon-nhat",
+  "kind": "py",
+  "level": 34,
+  "order": 1,
+  "tags": [
+    "list",
+    "algorithm"
+  ],
+  "title": {
+    "vi": "Tìm số lớn nhất",
+    "en": "Finding the maximum"
+  },
+  "goal": {
+    "vi": "Dòng 1: số lượng `n`. Dòng 2: `n` số nguyên. In số lớn nhất. Thử tự làm bằng vòng lặp (không dùng `max`).",
+    "en": "Line 1: a count `n`. Line 2: `n` whole numbers. Print the largest. Try it with a loop (without `max`)."
+  },
+  "intro": {
+    "vi": "Danh sách (list) chứa nhiều giá trị: `ds = list(map(int, input().split()))`.\nThuật toán \"lính canh\": giả sử số đầu tiên lớn nhất `lon = ds[0]`, rồi đi qua từng số `for x in ds:` — gặp số lớn hơn thì cập nhật.",
+    "en": "A list holds many values: `ds = list(map(int, input().split()))`.\nThe \"champion\" algorithm: assume the first number is the largest `lon = ds[0]`, then go through `for x in ds:` and update when you meet a bigger one."
+  },
+  "hints": [
+    {
+      "vi": "Đọc dãy: `ds = list(map(int, input().split()))`.",
+      "en": "Read the list: `ds = list(map(int, input().split()))`."
+    },
+    {
+      "vi": "Bắt đầu `lon = ds[0]` — đừng bắt đầu bằng 0, vì dãy có thể toàn số âm.",
+      "en": "Start with `lon = ds[0]` — not 0, the list may be all negative."
+    },
+    {
+      "vi": "`if x > lon: lon = x`",
+      "en": "`if x > lon: lon = x`"
+    }
+  ],
+  "starter": "n = int(input())\nds = list(map(int, input().split()))\n# Tìm số lớn nhất\n",
+  "solution": "n = int(input())\nds = list(map(int, input().split()))\nlon = ds[0]\nfor x in ds:\n    if x > lon:\n        lon = x\nprint(lon)\n",
+  "examples": [
+    {
+      "input": "5\n3 9 1 7 4",
+      "output": "9"
+    }
+  ],
+  "tests": [
+    {
+      "input": "1\n-5"
+    },
+    {
+      "input": "4\n-3 -1 -7 -2"
+    },
+    {
+      "input": "6\n2 2 2 2 2 2"
+    },
+    {
+      "input": "3\n10 20 15"
+    }
+  ],
+  "stars2": [
+    {
+      "type": "mustUse",
+      "features": [
+        "for",
+        "if"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "maxLines",
+      "count": 7
+    }
+  ]
+}

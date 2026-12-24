@@ -1,0 +1,123 @@
+{
+  "id": "sc-1-4-ca-boi",
+  "level": 21,
+  "order": 4,
+  "tags": [
+    "motion",
+    "loop"
+  ],
+  "title": {
+    "vi": "Cá bơi qua lại",
+    "en": "Fish swimming back and forth"
+  },
+  "goal": {
+    "vi": "Cho cá bơi mãi qua lại giữa hai bên sân khấu: chạm cạnh thì quay đầu.",
+    "en": "Make the fish swim back and forth across the stage forever: turn around at the edge."
+  },
+  "intro": {
+    "vi": "Khối **lặp lại mãi mãi** chạy cho tới khi bấm Dừng. Khối **nếu chạm cạnh, bật lại** làm nhân vật quay đầu khi chạm mép sân khấu.",
+    "en": "**forever** keeps running until you press Stop. **if on edge, bounce** turns the character around when it touches the edge of the stage."
+  },
+  "hints": [
+    {
+      "vi": "lặp lại mãi mãi: đi vài bước rồi **nếu chạm cạnh, bật lại**.",
+      "en": "forever: move a few steps, then **if on edge, bounce**."
+    },
+    {
+      "vi": "Cá bơi ngược đầu? Khối **kiểu xoay** (nhóm Chuyển động) chọn **trái – phải** để cá chỉ lật ngang.",
+      "en": "Fish swimming upside down? Use **rotation style** (Motion) set to **left–right** so it only flips sideways."
+    },
+    {
+      "vi": "khi bấm Chạy → kiểu xoay trái – phải → lặp lại mãi mãi: đi 8 bước, nếu chạm cạnh bật lại.",
+      "en": "when Run is pressed → rotation style left–right → forever: move 8 steps, if on edge bounce."
+    }
+  ],
+  "blocks": [
+    "flag",
+    "move",
+    "forever",
+    "repeat",
+    "bounce",
+    "rotation_style",
+    "next_costume",
+    "wait",
+    "turn_right",
+    "point_dir"
+  ],
+  "starter": {
+    "backdrop": "sea",
+    "sprites": [
+      {
+        "name": "Cá",
+        "lib": "kFish",
+        "x": 0,
+        "y": 20,
+        "scripts": [
+          {
+            "hat": "flag",
+            "do": []
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "scripts": {
+      "Cá": [
+        {
+          "hat": "flag",
+          "do": [
+            [
+              "rotation_style",
+              "left-right"
+            ],
+            [
+              "forever",
+              [
+                [
+                  "move",
+                  8
+                ],
+                [
+                  "bounce"
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "run": {
+    "time": 8
+  },
+  "pass": [
+    {
+      "type": "reached",
+      "sprite": "Cá",
+      "x1": 170
+    },
+    {
+      "type": "reached",
+      "sprite": "Cá",
+      "x2": -170
+    }
+  ],
+  "stars2": [
+    {
+      "type": "uses",
+      "blocks": [
+        "forever",
+        "bounce"
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "type": "uses",
+      "blocks": [
+        "rotation_style"
+      ]
+    }
+  ]
+}
