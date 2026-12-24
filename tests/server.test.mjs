@@ -1237,4 +1237,52 @@ test('tạo thêm admin từ máy chủ (server/create-admin.mjs): mật khẩu 
   }
 });
 
+test('thời tiết (2.21.0-beta.19): máy chủ hỏi hộ Open-Meteo bằng toạ độ làm tròn, có bộ nhớ đệm, máy không cho vị trí thì dùng thành phố mặc định, mất mạng vẫn trả lời', async () => {
+  const calls = [];
+  let fail = false;
+  const weatherFetch = async (url) => {
+    calls.push(url);
+    if (fail) throw new Error('mất mạng');
+    return { ok: true, json: async () => ({ current: { temperature_2m: 31.26, weather_code: 63, is_day: 1, wind_speed_10m: 12.4 } }) };
+  };
+  const s = await startTestServer({ weatherFetch });
+  try {
+    const admin = new Client(s.base);
+    await admin.must('POST', '/setup', { code: '123456', ...ADMIN });
+    eq((await new Client(s.base).get('/weather')).status, 401, 'chưa đăng nhập thì không hỏi được');
+    const a = await admin.must('GET', '/weather?lat=10.7769&lon=106.7009');
+    eq(a.place, { source: 'device', lat: 10.8, lon: 106.7 });
+    eq(a.weather, { temp: 31.3, code: 63, isDay: true, wind: 12 });
+    ok(calls[0].startsWith('https://api.open-meteo.com/v1/forecast?latitude=10.8&longitude=106.7&'), 'chỉ gửi toạ độ đã làm tròn: ' + calls[0]);
+    await admin.must('GET', '/weather?lat=10.81&lon=106.68');
+    eq(calls.length, 1, 'cùng ô ~11 km: dùng bộ nhớ đệm');
+    const def = await admin.must('GET', '/weather?lat=abc&lon=1');
+    eq([def.place.source, def.place.city], ['city', 'hanoi'], 'toạ độ sai -> thành phố mặc định');
+    // thầy cô đổi thành phố mặc định
+    eq((await admin.put('/weather/settings', { settings: 'x' })).status, 400);
+    eq((await admin.must('PUT', '/weather/settings', { settings: { city: 'danang' } })).settings, { city: 'danang' });
+    eq((await admin.must('GET', '/weather')).place.city, 'danang');
+    eq((await admin.must('PUT', '/weather/settings', { settings: { city: 'khong-co' } })).settings, { city: 'hanoi' }, 'thành phố lạ -> mặc định');
+    const cl = (await admin.must('POST', '/classes', { name: 'Robotics 1A', level: 1 })).class;
+    const st = await admin.must('POST', '/users', { role: 'student', displayName: 'Lê Na', classId: cl.id });
+    const na = new Client(s.base); await na.login(st.user.username, st.password);
+    eq((await na.put('/weather/settings', { settings: { city: 'hcm' } })).status, 403, 'học sinh không đổi được');
+    eq((await na.must('GET', '/weather/settings')).settings, { city: 'hanoi' });
+    // mất mạng ra ngoài: ô mới trả weather null, không lỗi
+    fail = true;
+    const off = await na.must('GET', '/weather?lat=22.4&lon=103.8');
+    eq([off.place.source, off.weather], ['device', null]);
+    const aud = (await s.db.query("SELECT action FROM audit_log WHERE action = 'weather.settings'")).rows;
+    eq(aud.length, 2, 'ghi nhật ký mỗi lần đổi');
+  } finally { await s.close(); }
+  // WEATHER=off: không gọi ra ngoài
+  const s2 = await startTestServer({ weatherFetch: null });
+  try {
+    const admin = new Client(s2.base);
+    await admin.must('POST', '/setup', { code: '123456', ...ADMIN });
+    eq((await admin.must('GET', '/weather')).weather, null);
+  } finally { await s2.close(); }
+  eq(loadConfig({ env: { WEATHER: 'off' }, appRoot: process.cwd() }).weatherFetch, null);
+});
+
 await run('Máy chủ: tài khoản, phân quyền, quản trị');

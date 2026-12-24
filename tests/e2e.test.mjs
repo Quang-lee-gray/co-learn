@@ -1731,6 +1731,60 @@ test('đồng hồ thời gian thực trên thanh trên cùng: đúng giờ máy
   }
 });
 
+test('thời tiết + dịp lễ: logo đội mũ Noel, lời chúc, tuyết rơi ở trang chủ; khu lập trình không có hạt; ô thời tiết lấy vị trí máy; tắt được', async () => {
+  await withApp(async (page, problems) => {
+    await page.waitForSelector('.home-hero');
+    await page.waitForFunction(() => /\d+°/.test(document.querySelector('#topWeather').textContent), null, { timeout: 15000 });
+    const st0 = await api(page, () => window.__robonhi.fxState());
+    eq([st0.place.source, st0.place.lat, st0.place.lon], ['device', 21, 105.8], 'dùng vị trí của máy (làm tròn 0,1°)');
+    ok((await page.textContent('#topWeather')).includes('24°'), 'nhiệt độ từ máy chủ');
+    await api(page, () => window.__robonhi.fxPreview({ occasion: 'christmas' }));
+    await page.waitForSelector('.brand-logo .logo-deco[data-id="santa"]');
+    await page.waitForSelector('.fx-greet.show');
+    ok((await page.textContent('.fx-greet')).includes('Giáng sinh an lành'), 'lời chúc');
+    let st = await api(page, () => window.__robonhi.fxState());
+    eq([st.look.occasion, st.look.fx, st.look.deco, st.running], ['christmas', ['snow'], 'santa', true]);
+    ok(await page.isVisible('canvas.fx-ambient'), 'có lớp tuyết');
+    await page.waitForTimeout(700);
+    await shot(page, 'fx-christmas');
+    for (const [occ, deco] of [['tet', 'blossom'], ['midautumn', 'lantern'], ['national', 'flag'], ['children', 'balloons']]) {
+      await api(page, (o) => window.__robonhi.fxPreview({ occasion: o }), occ);
+      await page.waitForSelector(`.brand-logo .logo-deco[data-id="${deco}"]`);
+      if (occ === 'tet') { await page.waitForTimeout(600); await shot(page, 'fx-tet'); }
+    }
+    await api(page, () => window.__robonhi.fxPreview({ occasion: 'none', weather: 'storm', temp: 27 }));
+    st = await api(page, () => window.__robonhi.fxState());
+    eq([st.look.occasion, st.look.fx, st.look.deco], [null, ['rain', 'storm'], 'storm']);
+    ok(!(await page.isVisible('.fx-greet')), 'ngày thường: không có lời chúc');
+    await api(page, () => window.__robonhi.fxPreview({ occasion: 'none', weather: 'cloudy', temp: 11 }));
+    await page.waitForSelector('.brand-logo .logo-deco[data-id="scarf"]');
+    // bỏ xem thử -> về đúng hôm nay
+    await api(page, () => window.__robonhi.fxPreview(null));
+    // ô thời tiết: bảng chi tiết + tắt hiệu ứng
+    await page.click('#topWeather');
+    await page.waitForSelector('.wx-pop');
+    ok((await page.textContent('.wx-pop')).includes('Vị trí máy này'));
+    await page.click('.wx-pop [data-act="fx"]');
+    st = await api(page, () => window.__robonhi.fxState());
+    eq([st.on, st.running], [false, false], 'tắt hiệu ứng');
+    eq(await page.$$eval('.brand-logo .logo-deco', (e) => e.length), 0, 'tắt thì logo về như cũ');
+    await page.click('.wx-pop [data-act="fx"]');
+    await page.keyboard.press('Escape');
+    ok(!(await page.$('.wx-pop')), 'Esc đóng bảng');
+    // vào bài: không chạy hạt, không lời chúc
+    await api(page, () => window.__robonhi.fxPreview({ occasion: 'christmas' }));
+    await page.click('.lesson-node.current');
+    await page.waitForSelector('#lessonCard .lc-title');
+    st = await api(page, () => window.__robonhi.fxState());
+    eq(st.running, false, 'khu lập trình không có hạt bay');
+    ok(!(await page.isVisible('canvas.fx-ambient')) && !(await page.isVisible('.fx-greet')));
+    ok(await page.isVisible('.brand-logo .logo-deco'), 'logo vẫn đội mũ');
+    const fits = await page.evaluate(() => { const tb = document.querySelector('.topbar'); return tb.scrollWidth <= tb.clientWidth + 1; });
+    ok(fits, 'thanh trên cùng không tràn khi có ô thời tiết');
+    eq(problems, []);
+  }, undefined, { seed: HOME, fx: true });
+});
+
 test('bình luận ở cả 3 môn: bài Scratch (Level 2) và bài Python (Level 3) cũng có khu bình luận ở cuối trang', async () => {
   for (const [level, open, sel] of [[2, null, '#studio .st-lesson'], [3, 'p1-1-xin-chao', '#pylab .pl-task']]) {
     await withApp(async (page, problems) => {

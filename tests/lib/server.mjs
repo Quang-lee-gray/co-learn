@@ -7,14 +7,18 @@ import { setHashCost } from '../../server/security.mjs';
 
 const quiet = { log() {}, warn() {}, error: (...a) => console.error(...a) };
 
-export async function startTestServer({ distDir = null, setupCode = '123456', admin = null, dbUrl = null, log = quiet } = {}) {
+// thời tiết giả cho kiểm thử: không gọi ra Internet
+export const FAKE_WEATHER = { current: { temperature_2m: 24.4, weather_code: 2, is_day: 1, wind_speed_10m: 7 } };
+export const fakeWeatherFetch = async () => ({ ok: true, json: async () => FAKE_WEATHER });
+
+export async function startTestServer({ distDir = null, setupCode = '123456', admin = null, dbUrl = null, log = quiet, weatherFetch = fakeWeatherFetch } = {}) {
   setHashCost(1024); // băm nhanh cho kiểm thử (máy chủ thật dùng 16384)
   const db = await openDatabase(dbUrl ? { url: dbUrl } : { memory: true });
   const app = await createApp({
     db,
     distDir,
     log,
-    config: { version: 'test', setupCode, adminUsername: admin && admin.username, adminPassword: admin && admin.password, adminName: admin && admin.name },
+    config: { version: 'test', weatherFetch, setupCode, adminUsername: admin && admin.username, adminPassword: admin && admin.password, adminName: admin && admin.name },
   });
   const server = createServer(app.handler);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));

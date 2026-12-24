@@ -19,6 +19,9 @@ import { expandBlocks } from '../../lessons/compactBlocks.js';
 import { apiGet, apiPut, apiErrorText } from '../api.js';
 import { normalizeSettings, EYE_EVERY, MOVE_EVERY, DAILY_LIMIT } from '../../health/healthCore.js';
 import { PASSWORD_MIN } from '../../accounts/rules.js';
+import { CITIES, normalizeWeatherSettings } from '../../fx/weatherCore.js';
+import { OCCASIONS } from '../../fx/occasions.js';
+import { previewFx, refreshWeather } from '../fx/fxController.js';
 import { StudentsTab, TeachersTab } from '../admin/peopleTab.js';
 import { ClassesTab } from '../admin/classesTab.js';
 import { ProgressTab } from '../admin/progressTab.js';
@@ -82,6 +85,7 @@ export class TeacherView {
     } else if (this.tab === 'settings') {
       try { this.serverInfo = await apiGet('status'); } catch (_) { this.serverInfo = null; }
       try { this.healthSettings = normalizeSettings((await apiGet('health/settings')).settings); } catch (_) { this.healthSettings = null; }
+      try { this.weatherSettings = normalizeWeatherSettings((await apiGet('weather/settings')).settings); } catch (_) { this.weatherSettings = null; }
     }
     this.render();
   }
@@ -215,6 +219,7 @@ export class TeacherView {
         <p class="tv-tip">${escapeHtml(t('tv.unlockMoved'))}</p>
       </section>
       ${this.healthHtml()}
+      ${this.weatherHtml()}
       ${u.role === 'admin' ? `<section class="le-card"><h3>${icon('shield', 18)}${escapeHtml(t('tv.server'))}</h3>
         <p class="tv-tip">${escapeHtml(t('tv.serverLine', { version: info ? info.version : '—', db: dbText }))}</p>
         <p class="tv-tip">${escapeHtml(t('tv.backupMysql'))}</p>
@@ -238,6 +243,28 @@ export class TeacherView {
         <p class="tv-tip">${escapeHtml(t('tv.h.limitHint'))}</p>
         <button class="btn btn-primary btn-sm" type="submit">${escapeHtml(t('tv.h.save'))}</button>
       </form>
+    </section>`;
+  }
+
+  // Thời tiết & dịp lễ (bản 2.21.0-beta.19): thành phố mặc định khi máy không cho lấy vị trí + xem thử hiệu ứng trên máy này
+  weatherHtml() {
+    const vi = getLang() !== 'en';
+    const w = this.weatherSettings;
+    const L = vi
+      ? { h: 'Thời tiết & dịp lễ', tip: 'Mỗi máy tự lấy thời tiết nơi máy đang ở (trình duyệt hỏi quyền vị trí). Máy không cho, hoặc vào bằng http trong mạng trung tâm, thì dùng thành phố dưới đây. Ngày lễ (Tết, Trung Thu, 2/9, 20/11, Giáng sinh…) tự đổi hiệu ứng và logo, hết dịp tự về như cũ.', city: 'Thành phố mặc định', save: 'Lưu', prev: 'Xem thử trên máy này', none: '— Như hôm nay —', noOcc: 'Ngày thường (không lễ)', wx: 'Thời tiết', off: 'Không có mạng' }
+      : { h: 'Weather & holidays', tip: 'Each device uses its own location (the browser asks for permission). Devices that refuse, or open the app over plain http, use the city below. Holidays change the effects and logo automatically and revert afterwards.', city: 'Default city', save: 'Save', prev: 'Preview on this device', none: '— As today —', noOcc: 'Ordinary day', wx: 'Weather', off: 'Offline' };
+    const occ = [`<option value="">${escapeHtml(L.none)}</option>`, `<option value="none">${escapeHtml(L.noOcc)}</option>`]
+      .concat(OCCASIONS.map((o) => `<option value="${o.id}">${escapeHtml(o.name[vi ? 'vi' : 'en'])}</option>`)).join('');
+    const kinds = vi ? [['', '— Thật —'], ['clear', 'Nắng'], ['partly', 'Có mây'], ['cloudy', 'Nhiều mây'], ['drizzle', 'Mưa phùn'], ['rain', 'Mưa'], ['storm', 'Dông'], ['fog', 'Sương mù'], ['cold', 'Rét'], ['hot', 'Nắng nóng']]
+      : [['', '— Real —'], ['clear', 'Sunny'], ['partly', 'Partly cloudy'], ['cloudy', 'Cloudy'], ['drizzle', 'Drizzle'], ['rain', 'Rain'], ['storm', 'Storm'], ['fog', 'Fog'], ['cold', 'Cold'], ['hot', 'Hot']];
+    return `<section class="le-card tv-weather"><h3>${icon('sun', 18)}${escapeHtml(L.h)}</h3>
+      <p class="tv-tip">${escapeHtml(L.tip)}</p>
+      ${w ? `<form data-form="weather" class="tv-wx-form"><label class="tv-h-row"><span>${escapeHtml(L.city)}</span>
+        <select name="city">${CITIES.map((c) => `<option value="${c.id}" ${c.id === w.city ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select></label>
+        <button class="btn btn-primary btn-sm" type="submit">${escapeHtml(L.save)}</button></form>` : `<p class="tv-tip">${escapeHtml(t('adm.offline'))}</p>`}
+      <div class="tv-wx-prev"><b>${escapeHtml(L.prev)}</b>
+        <select data-fx-prev="occasion" aria-label="${escapeHtml(L.prev)}">${occ}</select>
+        <select data-fx-prev="weather" aria-label="${escapeHtml(L.wx)}">${kinds.map(([v, n]) => `<option value="${v}">${escapeHtml(n)}</option>`).join('')}</select></div>
     </section>`;
   }
 
@@ -434,7 +461,32 @@ export class TeacherView {
 
   // đổi mật khẩu của mình (thẻ Cài đặt)
   bindSettings() {
+    this.root.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-fx-prev]');
+      if (!sel) return;
+      const box = sel.closest('.tv-wx-prev');
+      const o = box.querySelector('[data-fx-prev="occasion"]').value;
+      const w = box.querySelector('[data-fx-prev="weather"]').value;
+      const p = { occasion: o || null };
+      if (w === 'cold') Object.assign(p, { weather: 'cloudy', temp: 12 });
+      else if (w === 'hot') Object.assign(p, { weather: 'clear', temp: 36 });
+      else if (w) Object.assign(p, { weather: w, temp: 26 });
+      previewFx(p.occasion || p.weather ? p : null);
+    });
     this.root.addEventListener('submit', async (e) => {
+      const wf = e.target.closest('[data-form="weather"]');
+      if (wf) {
+        e.preventDefault();
+        try {
+          const r = await apiPut('weather/settings', { settings: { city: new FormData(wf).get('city') } });
+          this.weatherSettings = normalizeWeatherSettings(r.settings);
+          refreshWeather();
+          toast(getLang() === 'en' ? 'Saved' : 'Đã lưu', 'success');
+        } catch (err) {
+          toast(err.code === 'offline' ? t('acct.needOnline') : apiErrorText(err), 'error');
+        }
+        return;
+      }
       const hf = e.target.closest('[data-form="health"]');
       if (hf) {
         e.preventDefault();

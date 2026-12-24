@@ -97,7 +97,7 @@ export function securityHeaders(res) {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   // micro: chỉ trang của chính ứng dụng được dùng (ghi âm ở sân khấu Level 2)
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(self)');
 }
 
 const TYPES = {

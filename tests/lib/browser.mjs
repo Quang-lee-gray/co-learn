@@ -105,6 +105,9 @@ export async function openApp(browser, url, viewport = { width: 1366, height: 76
   if (opts.mic && /^https?:/.test(url)) await context.grantPermissions(['microphone'], { origin: new URL(url).origin });
   // Góc sức khỏe: các bài kiểm thử khác không muốn lời nhắc / câu hỏi đầu buổi tự bật lên (opts.health: giữ nguyên như thật)
   if (!opts.health) await context.addInitScript(() => { try { localStorage.setItem('rn.e2e.quietHealth', '1'); } catch (_) { /* trang trống */ } });
+  // Hiệu ứng thời tiết / dịp lễ (2.21.0-beta.19): các bài khác tắt cho ổn định (opts.fx: bật như thật, máy ở Hà Nội)
+  if (!opts.fx) await context.addInitScript(() => { try { localStorage.setItem('rn.fxOn', '0'); } catch (_) { /* trang trống */ } });
+  else if (/^https?:/.test(url)) { await context.grantPermissions(['geolocation'], { origin: new URL(url).origin }); await context.setGeolocation({ latitude: 21.0368, longitude: 105.8342 }); }
   const page = await context.newPage();
   const problems = watchProblems(page);
   let account = null;

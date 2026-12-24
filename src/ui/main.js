@@ -21,6 +21,7 @@ import { openNotebook } from './notebookView.js';
 import { BuildView } from './buildView.js';
 import { mountComments, closeLive } from './commentsView.js';
 import { startClock } from './clock.js';
+import { startFx, refreshLogoDeco } from './fx/fxController.js';
 import { simEffects, wheelTravel, GUIDE as BUILD_GUIDE } from '../robot/build.js';
 import { PyEditor } from './pyeditor.js';
 import { openHelp } from './help/help.js';
@@ -206,6 +207,7 @@ function applyTheme() {
 function applyBrand() {
   document.documentElement.style.setProperty('--brand', CONFIG.brandColor);
   document.querySelectorAll('.brand-logo').forEach((el, i) => { el.innerHTML = mocEmblem(40, 'tb' + i); });
+  refreshLogoDeco();
   document.title = `${CONFIG.appName} — ${t('app.tagline')}`;
   document.querySelectorAll('[data-app-name]').forEach((el) => { el.textContent = CONFIG.appName; });
 }
@@ -2905,6 +2907,7 @@ function bindUI() {
 
   $('#btnTheme').addEventListener('click', toggleTheme);
   startClock($('#topClock'));
+  app.fx = startFx({ chip: $('#topWeather') });
   $('#btnLang').addEventListener('click', switchLang);
   $('#btnNewMaze').addEventListener('click', newMaze);
   $('#btnHelp').addEventListener('click', () => showHelp());
@@ -3339,6 +3342,8 @@ async function main() {
     lessons: () => lessonsList().map((l) => ({ id: l.id, level: l.level, modes: l.modes, variants: l.variants.length })),
     progress: () => JSON.parse(JSON.stringify(app.progress)),
     view: () => app.view,
+    fxPreview: (p) => app.fx && app.fx.preview(p),
+    fxState: () => app.fx && app.fx.state(),
     ctx: () => ({ ...app.ctx }),
     // nạp lời giải mẫu của bài đang mở (dùng cho kiểm thử)
     // GĐ5

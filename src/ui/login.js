@@ -8,6 +8,7 @@ import { CONFIG } from '../config.js';
 import { fetchStatus, login, setupAdmin, changePassword } from './session.js';
 import { apiErrorText, serverReachable } from './api.js';
 import { PASSWORD_MIN, USERNAME_MAX, NAME_MAX } from '../accounts/rules.js';
+import { refreshLogoDeco } from './fx/fxController.js';
 
 function pwField(name, label, autocomplete, extra = '') {
   return `<label class="auth-label" for="auth-${name}">${escapeHtml(label)}</label>
@@ -76,6 +77,7 @@ export function openAuth({ notice = '', onLang, onTheme } = {}) {
           <p class="auth-foot">${icon('info', 15)}<span>${escapeHtml(t('auth.noAccount'))}</span></p>`;
       }
       el.innerHTML = `<div class="auth-card">${tools()}<div class="auth-logo auth-emblem">${mocEmblem(100)}</div>${body}</div>`;
+      refreshLogoDeco();
       const first = el.querySelector(mode === 'login' && lastUser ? '[name="password"]' : 'input');
       // đặt con trỏ vào ô đầu — trừ khi em đã bấm / gõ vào một ô (máy chậm: không "giật" con trỏ khỏi ô đang gõ)
       if (first) setTimeout(() => { if (el.isConnected && !el.contains(document.activeElement)) first.focus(); }, 30);

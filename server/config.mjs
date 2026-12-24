@@ -89,6 +89,8 @@ export function loadConfig({ env = process.env, argv = [], appRoot, tempDir = tm
   cfg.backupDir = cfg.dataDir ? join(cfg.dataDir, 'backups') : null;
   cfg.trustProxy = env.TRUST_PROXY === '1' || !!platform;
   cfg.secureCookies = ['auto', 'always', 'never'].includes(env.COOKIE_SECURE) ? env.COOKIE_SECURE : 'auto';
+  // WEATHER=off: máy chủ không gọi ra Open-Meteo (trung tâm không có Internet) — giao diện vẫn có hiệu ứng mùa / lễ
+  if (env.WEATHER === 'off') cfg.weatherFetch = null;
   return cfg;
 }
 

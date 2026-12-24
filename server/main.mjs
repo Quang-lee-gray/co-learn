@@ -75,6 +75,7 @@ server.listen(cfg.port, cfg.host, async () => {
         version: pkg.version,
         trustProxy: cfg.trustProxy,
         secureCookies: cfg.secureCookies,
+        ...(cfg.weatherFetch === null ? { weatherFetch: null } : {}),
         setupCode: env.SETUP_CODE,
         adminUsername: env.ADMIN_USERNAME,
         adminPassword: env.ADMIN_PASSWORD,

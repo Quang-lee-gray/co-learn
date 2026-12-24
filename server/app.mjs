@@ -14,6 +14,7 @@ import * as scoresApi from './api/scores.mjs';
 import * as healthApi from './api/health.mjs';
 import * as runsApi from './api/runs.mjs';
 import * as commentsApi from './api/comments.mjs';
+import * as weatherApi from './api/weather.mjs';
 
 const { COOKIE, SESSION_SHORT, SESSION_LONG } = authApi;
 
@@ -98,7 +99,7 @@ export async function createApp({ db, distDir, config = {}, log = console, befor
   if (await ctx.setupNeeded()) ctx.setupCode = cfg.setupCode ? String(cfg.setupCode).trim() : makeSetupCode();
 
   const router = createRouter();
-  for (const mod of [authApi, usersApi, classesApi, dataApi, reportsApi, scoresApi, healthApi, runsApi, commentsApi]) mod.register(router, ctx);
+  for (const mod of [authApi, usersApi, classesApi, dataApi, reportsApi, scoresApi, healthApi, runsApi, commentsApi, weatherApi]) mod.register(router, ctx);
   const serveStatic = distDir ? createStatic(distDir) : null;
 
   const clientIp = (req) => {
