@@ -9,8 +9,9 @@ import { weatherKind, tempFeel, KIND_NAME, FEEL_NAME, roundCoord } from '../../f
 import { Ambient } from './ambient.js';
 import { CssFx } from './cssFx.js';
 import { applyLogoDeco, decoSvg } from './logoDeco.js';
+import { applyWordmark } from './wordmark.js';
 import { mocEmblem } from '../emblem.js';
-import { isLite, onLiteChange, liteSetting, setLiteSetting, liteReason } from '../perf.js';
+import { gfxTier, gfxOpts, gfxSetting, setGfxSetting, gfxReason, deviceProfile, onGfxChange } from '../perf.js';
 
 const LS_ON = 'rn.fxOn';
 const LS_GEO = 'rn.fxGeo';        // { lat, lon, at } toạ độ đã làm tròn 0,1° | { denied: true, at }
@@ -24,9 +25,13 @@ const TXT = {
   vi: { weather: 'Thời tiết', here: 'Vị trí máy này', useHere: 'Dùng vị trí máy này', fx: 'Hiệu ứng trang trí', on: 'Bật', off: 'Tắt',
     wind: 'Gió', updated: 'Cập nhật lúc', noWx: 'Chưa lấy được thời tiết (máy chủ không ra được Internet).', geoDenied: 'Máy này chưa cho lấy vị trí — đang dùng thành phố mặc định của trung tâm.',
     geoInsecure: 'Trình duyệt chỉ cho lấy vị trí khi vào bằng https — đang dùng thành phố mặc định.', close: 'Đóng', today: 'Hôm nay', season: 'Mùa',
-    lite: 'Chế độ máy yếu', liteAuto: 'Tự động', liteOn: 'Luôn bật', liteOff: 'Tắt', liteNow: 'đang bật', liteNote: 'Hiệu ứng nhẹ hơn, tắt hoạt ảnh trang trí để máy chạy mượt.' },
+    gfx: 'Đồ hoạ', gAuto: 'Tự động', gHigh: 'Cao', gMedium: 'Vừa', gLow: 'Thấp (máy yếu)', gNow: 'đang dùng',
+    gNote: 'Tự động: app tự nhận biết máy rồi chọn mức đồ hoạ cho mượt.', gSlow: 'Máy bị giật nên đã tự hạ xuống mức này.',
+    dDesktop: 'Máy tính', dTablet: 'Máy tính bảng', dPhone: 'Điện thoại', dCores: 'nhân', dGpuSoft: 'không có card đồ hoạ', dGpuWeak: 'card đồ hoạ yếu', dGpuStrong: 'card đồ hoạ mạnh' },
   en: { weather: 'Weather', here: 'This device', useHere: 'Use this device’s location', fx: 'Decorations', on: 'On', off: 'Off',
-    lite: 'Low-power mode', liteAuto: 'Auto', liteOn: 'Always on', liteOff: 'Off', liteNow: 'on now', liteNote: 'Lighter effects and no looping decorations so slower computers stay smooth.',
+    gfx: 'Graphics', gAuto: 'Auto', gHigh: 'High', gMedium: 'Medium', gLow: 'Low (slow device)', gNow: 'in use',
+    gNote: 'Auto: the app detects this device and picks a smooth graphics level.', gSlow: 'The device was lagging, so it stepped down to this level.',
+    dDesktop: 'Computer', dTablet: 'Tablet', dPhone: 'Phone', dCores: 'cores', dGpuSoft: 'no graphics card', dGpuWeak: 'weak graphics', dGpuStrong: 'strong graphics',
     wind: 'Wind', updated: 'Updated', noWx: 'Weather unavailable (server is offline).', geoDenied: 'Location not allowed on this device — using the centre’s default city.',
     geoInsecure: 'Browsers only share location over https — using the default city.', close: 'Close', today: 'Today', season: 'Season' },
 };
@@ -113,10 +118,16 @@ export function startFx({ chip } = {}) {
     if (greet) greet.classList.toggle('show', full);
     // trang chủ / đăng nhập / quản trị: canvas đầy đủ; khu lập trình: hạt CSS nhẹ (robot vẫn chạy mượt)
     if (!fxAllowed()) { amb.stop(); light.stop(); return; }
-    // máy yếu: canvas thưa hơn, 20 khung/giây; khu lập trình không có hạt rơi để dành sức cho robot / sân khấu
-    const lite = isLite();
-    amb.setDensity(lite ? 0.45 : 1); amb.frameMs = lite ? 48 : 31;
-    if (full) { light.stop(); amb.start(); } else if (lite) { amb.stop(); light.stop(); } else { amb.stop(); light.start(st.look ? st.look.fx : []); }
+    // mức đồ hoạ (src/ui/perf.js): Vừa / Thấp -> canvas thưa hơn, nhịp chậm hơn; khu lập trình ở mức Thấp không có hạt rơi
+    const g = gfxOpts();
+    amb.setDensity(g.density); amb.frameMs = g.frameMs;
+    if (full) { light.stop(); amb.start(); } else if (!g.codingFx) { amb.stop(); light.stop(); } else { amb.stop(); light.start(st.look ? st.look.fx : [], g.codingFx); }
+  }
+
+  // logo chữ dịp lễ (src/ui/fx/wordmark.js) trên thanh trên cùng; tắt hiệu ứng trang trí thì chữ trở lại như thường
+  function paintWordmark() {
+    const occ = st.on && st.look && st.look.occasion ? st.look.occasion.id : null;
+    document.querySelectorAll('.brand-name').forEach((el) => applyWordmark(el, occ));
   }
 
   function paint() {
@@ -130,6 +141,7 @@ export function startFx({ chip } = {}) {
     document.documentElement.style.setProperty('--fx-hue', c.occasion ? c.occasion.hue : 'transparent');
     const deco = st.on ? c.deco : null;
     document.querySelectorAll('.brand-logo, .auth-emblem').forEach((el) => applyLogoDeco(el, deco));
+    paintWordmark();
     renderChip(c);
     renderGreet(c);
     amb.set(c.fx);
@@ -171,6 +183,20 @@ export function startFx({ chip } = {}) {
       <button type="button" class="fx-greet-x" aria-label="${esc(tx('close'))}" title="${esc(tx('close'))}">×</button>`;
   }
 
+  // dòng "Đồ hoạ": chọn Tự động / Cao / Vừa / Thấp + máy này là máy gì
+  function gfxRow() {
+    const mode = gfxSetting(), tier = gfxTier(), pf = deviceProfile();
+    const lbl = { high: tx('gHigh'), medium: tx('gMedium'), low: tx('gLow') };
+    const dev = [tx({ desktop: 'dDesktop', tablet: 'dTablet', phone: 'dPhone' }[pf.device])];
+    if (pf.cores) dev.push(pf.cores + ' ' + tx('dCores'));
+    if (pf.mem) dev.push(pf.mem + ' GB RAM');
+    if (pf.gpu === 'software') dev.push(tx('dGpuSoft')); else if (pf.gpu === 'weak') dev.push(tx('dGpuWeak')); else if (pf.gpu === 'strong') dev.push(tx('dGpuStrong'));
+    const opt = (v, t) => `<option value="${v}"${mode === v ? ' selected' : ''}>${esc(t)}</option>`;
+    return `<div class="wx-pop-row wx-gfx-row" title="${esc(tx('gNote'))}"><label for="wxGfx">${esc(tx('gfx'))}</label>
+        <select id="wxGfx" class="wx-gfx" data-tier="${tier}">${opt('auto', tx('gAuto') + (mode === 'auto' ? ' · ' + lbl[tier] : ''))}${opt('high', lbl.high)}${opt('medium', lbl.medium)}${opt('low', lbl.low)}</select></div>
+      <p class="wx-gfx-dev">${esc(dev.join(' · '))}${gfxReason() === 'slow' ? '<br>' + esc(tx('gSlow')) : ''}</p>`;
+  }
+
   function renderPop() {
     const c = st.look || current();
     const p = st.data && st.data.place;
@@ -191,8 +217,7 @@ export function startFx({ chip } = {}) {
       ${st.geoNote ? `<p class="wx-pop-note">${esc(tx(st.geoNote))}</p>` : ''}
       <div class="wx-pop-row"><span>${esc(tx('fx'))}</span>
         <button type="button" class="wx-toggle" role="switch" aria-checked="${st.on}" data-act="fx">${esc(tx(st.on ? 'on' : 'off'))}</button></div>
-      <div class="wx-pop-row" title="${esc(tx('liteNote'))}"><span>${esc(tx('lite'))}${liteSetting() === 'auto' && isLite() ? ` <small class="wx-lite-now">(${esc(tx('liteNow'))})</small>` : ''}</span>
-        <button type="button" class="wx-toggle wx-lite" data-mode="${liteSetting()}" aria-checked="${isLite()}" data-act="lite">${esc(tx({ auto: 'liteAuto', on: 'liteOn', off: 'liteOff' }[liteSetting()]))}</button></div>
+      ${gfxRow()}
       ${canGeo ? `<button type="button" class="btn btn-ghost wx-geo" data-act="geo">${esc(tx('useHere'))}</button>` : ''}
       ${at ? `<p class="wx-pop-at" title="Weather data by Open-Meteo.com (CC BY 4.0)">${esc(tx('updated'))} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}</p>` : ''}`;
   }
@@ -211,9 +236,9 @@ export function startFx({ chip } = {}) {
       const b = e.target.closest('[data-act]');
       if (!b) return;
       if (b.dataset.act === 'fx') { st.on = !st.on; localStorage.setItem(LS_ON, st.on ? '1' : '0'); paint(); }
-      if (b.dataset.act === 'lite') { const order = ['auto', 'on', 'off']; setLiteSetting(order[(order.indexOf(liteSetting()) + 1) % 3]); renderPop(); }
       if (b.dataset.act === 'geo') { writeLS(LS_GEO, null); await locate(true); refresh(); }
     });
+    pop.addEventListener('change', (e) => { if (e.target.matches('.wx-gfx')) { setGfxSetting(e.target.value); renderPop(); } });
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
   }
   function outside(e) { if (pop && !pop.contains(e.target) && !chip.contains(e.target)) closePop(); }
@@ -269,7 +294,9 @@ export function startFx({ chip } = {}) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) amb.stop(); else { paint(); if (st.data && Date.now() - (st.data.at || 0) > POLL) refresh(); } });
   if (reduce.addEventListener) reduce.addEventListener('change', paint);
   onLangChange(paint);
-  onLiteChange(() => { syncView(); if (pop) renderPop(); });
+  onGfxChange(() => { syncView(); if (pop) renderPop(); });
+  // logo chữ đang ẩn (màn hẹp) thì chưa đo được -> đo lại khi màn rộng ra
+  window.addEventListener('resize', () => { if (document.querySelector('.brand-wm[data-ok="0"]')) { document.querySelectorAll('.brand-wm').forEach((w) => { w.dataset.ok = ''; }); paintWordmark(); } });
   // qua nửa đêm: dịp lễ đổi — kiểm tra lại mỗi phút (rẻ)
   let day = ymd(now());
   setInterval(() => { const d = ymd(now()); if (d !== day) { day = d; paint(); } }, 60_000);
@@ -280,7 +307,7 @@ export function startFx({ chip } = {}) {
     // xem thử (Cài đặt của thầy cô / kiểm thử): { occasion: id | 'none' | null, weather: kind | null, temp, isDay }
     preview(p) { st.preview = p && (p.occasion || p.weather) ? p : null; paint(); return st.look; },
     state: () => ({ on: st.on, light: light.running, look: st.look && { occasion: st.look.occasion && st.look.occasion.id, kind: st.look.kind, feel: st.look.feel, fx: st.look.fx, deco: st.look.deco, season: st.look.season }, running: amb.running || light.running, canvas: amb.running, place: st.data && st.data.place }),
-    applyLogos() { const deco = st.on && st.look ? st.look.deco : null; document.querySelectorAll('.brand-logo, .auth-emblem').forEach((el) => applyLogoDeco(el, deco)); },
+    applyLogos() { const deco = st.on && st.look ? st.look.deco : null; document.querySelectorAll('.brand-logo, .auth-emblem').forEach((el) => applyLogoDeco(el, deco)); paintWordmark(); },
   };
   active = api;
   paint();

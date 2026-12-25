@@ -40,9 +40,10 @@ function injectSprites() {
 
 export class CssFx {
   constructor() { this.box = null; this.key = ''; }
-  start(kinds) {
+  // scale: mức đồ hoạ Vừa dùng ít hạt hơn (0..1)
+  start(kinds, scale = 1) {
     const list = (kinds || []).filter((k) => MAP[k]);
-    const key = list.join(',');
+    const key = list.join(',') + '@' + scale;
     if (this.box && this.key === key) { this.box.hidden = false; return; }
     this.stop(true);
     if (!list.length) return;
@@ -52,7 +53,8 @@ export class CssFx {
     let html = '';
     injectSprites();
     for (const k of list) for (const m of [].concat(MAP[k])) {
-      for (let i = 0; i < m.n; i++) {
+      const cnt = Math.max(2, Math.round(m.n * scale));
+      for (let i = 0; i < cnt; i++) {
         const d = rnd(m.d[0], m.d[1]);
         if (m.img) {
           const name = pick(m.img), cv = sprite(name), hgt = rnd(m.s[0], m.s[1]), wid = hgt * cv.width / cv.height, rr = m.r == null ? 540 : m.r;

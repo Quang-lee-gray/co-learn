@@ -3463,3 +3463,23 @@ html[data-lite] * { -webkit-backdrop-filter: none !important; backdrop-filter: n
 .wx-lite-now { color: var(--muted); font-weight: 500; }
 .wx-toggle.wx-lite[data-mode="auto"] { background: var(--panel-2); color: var(--text); }
 html[data-lite] .av-wrap::after { animation: none !important; display: none; }
+
+/* ===== Mức đồ hoạ tự động (bản 2.21.0-beta.20, src/ui/perf.js) ===== */
+.wx-gfx-row label { cursor: default; }
+.wx-gfx { font: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: var(--panel); border: 1.5px solid var(--border);
+  border-radius: 999px; padding: 4px 26px 4px 12px; min-height: 32px; cursor: pointer; max-width: 170px; }
+.wx-gfx:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.wx-gfx[data-tier="low"] { border-color: #F59E0B; }
+.wx-gfx-dev { margin: -2px 0 6px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+/* điện thoại / máy tính bảng ở mức Vừa: bỏ làm mờ nền (rất nặng với card đồ hoạ di động) */
+html[data-gfx="medium"][data-device="phone"] *, html[data-gfx="medium"][data-device="tablet"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ===== Logo chữ theo dịp lễ (bản 2.21.0-beta.20, src/ui/fx/wordmark.js) ===== */
+.brand-name.has-wm { display: inline-flex; align-items: center; line-height: 0; }
+.brand-name.has-wm .brand-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand-wm { display: block; height: 48px; margin: -6px 0 -4px -2px; animation: wm-in .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.brand-wm .wm-svg { display: block; height: 48px; width: auto; overflow: visible; }
+.wm-t { font-family: 'Baloo 2', var(--display-font); font-weight: 800; font-size: 30px; letter-spacing: .01em; stroke-linejoin: round; stroke-linecap: round; paint-order: stroke fill; }
+.brand-wm .wm-qung { transform-box: fill-box; }
+@keyframes wm-in { from { opacity: 0; transform: translateY(-6px) scale(.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .brand-wm { animation: none; } }

@@ -22,7 +22,7 @@ import { BuildView } from './buildView.js';
 import { mountComments, closeLive } from './commentsView.js';
 import { startClock } from './clock.js';
 import { startFx, refreshLogoDeco } from './fx/fxController.js';
-import { applyLite, startPerfProbe, isLite, liteSetting, setLiteSetting, liteReason } from './perf.js';
+import { applyGfx, startPerfProbe, gfxTier, gfxSetting, setGfxSetting, gfxReason, deviceProfile } from './perf.js';
 import { simEffects, wheelTravel, GUIDE as BUILD_GUIDE } from '../robot/build.js';
 import { PyEditor } from './pyeditor.js';
 import { openHelp } from './help/help.js';
@@ -2908,7 +2908,7 @@ function bindUI() {
 
   $('#btnTheme').addEventListener('click', toggleTheme);
   startClock($('#topClock'));
-  applyLite();
+  applyGfx();
   startPerfProbe();
   app.fx = startFx({ chip: $('#topWeather') });
   $('#btnLang').addEventListener('click', switchLang);
@@ -3347,8 +3347,8 @@ async function main() {
     view: () => app.view,
     fxPreview: (p) => app.fx && app.fx.preview(p),
     fxState: () => app.fx && app.fx.state(),
-    lite: () => ({ on: isLite(), mode: liteSetting(), reason: liteReason() }),
-    setLite: (v) => setLiteSetting(v),
+    gfx: () => ({ tier: gfxTier(), mode: gfxSetting(), reason: gfxReason(), device: deviceProfile().device, gpu: deviceProfile().gpu, gpuName: deviceProfile().gpuName, cores: deviceProfile().cores, mem: deviceProfile().mem, score: deviceProfile().score }),
+    setGfx: (v) => setGfxSetting(v),
     ctx: () => ({ ...app.ctx }),
     // nạp lời giải mẫu của bài đang mở (dùng cho kiểm thử)
     // GĐ5

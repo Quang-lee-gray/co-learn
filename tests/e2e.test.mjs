@@ -1814,11 +1814,19 @@ test('hiệu ứng từng dịp lễ: Tết có hoa mai đào + lì xì (không 
       eq(st.look.occasion, occ);
       if (want[occ]) eq(st.look.fx, want[occ], occ);
       ok(st.canvas, occ + ': trang chủ vẽ bằng canvas');
+      // logo chữ dịp lễ: chữ viền + Qung ngồi cạnh, đo được độ rộng, không tràn thanh trên cùng
+      await page.waitForFunction((o) => { const w = document.querySelector('.topbar .brand-wm'); return w && w.dataset.occ === o && w.dataset.ok === '1'; }, occ);
+      const wm = await page.evaluate(() => { const w = document.querySelector('.topbar .brand-wm'); const tb = document.querySelector('.topbar'); return { qung: !!w.querySelector('.wm-qung'), wd: w.getBoundingClientRect().width, fits: tb.scrollWidth <= tb.clientWidth + 1, txt: document.querySelector('.topbar .brand-txt').textContent }; });
+      ok(wm.qung && wm.wd > 120 && wm.wd < 260, occ + ': logo chữ có Qung, rộng ' + Math.round(wm.wd));
+      ok(wm.fits, occ + ': thanh trên cùng không tràn');
+      eq(wm.txt, 'Cố Learn', 'vẫn giữ chữ cho trình đọc màn hình');
       if (SHOTS) { await page.waitForTimeout(1800); await shot(page, 'fxg-' + occ); }
     }
+    if (SHOTS) await page.locator('.topbar .brand').screenshot({ path: SHOTS + '/wm-last.png' });
     ok(!want.tet.includes('fireworks'), 'Tết không có pháo hoa');
     for (const [w, temp] of [['clear', 26], ['partly', 26], ['cloudy', 26], ['fog', 22], ['drizzle', 24], ['rain', 25], ['storm', 27], ['snow', 0], ['cloudy', 12], ['clear', 36]]) {
       await api(page, (a) => window.__robonhi.fxPreview({ occasion: 'none', weather: a[0], temp: a[1] }), [w, temp]);
+      ok(!(await page.$('.topbar .brand-wm')), 'ngày thường: chữ trở lại như cũ');
       if (SHOTS) { await page.waitForTimeout(1500); await shot(page, `fxg-wx-${w}-${temp}`); }
     }
     // khu lập trình: Tết dùng đúng hình hoa mai, hoa đào, lì xì (hạt CSS)
@@ -1839,45 +1847,63 @@ test('hiệu ứng từng dịp lễ: Tết có hoa mai đào + lì xì (không 
   }, undefined, { seed: HOME, fx: true });
 });
 
-test('chế độ máy yếu: bật thì khu lập trình không có hạt rơi, trang chủ thưa hơn, dừng hoạt ảnh trang trí; tự động / luôn bật / tắt chọn trong bảng thời tiết', async () => {
+test('mức đồ hoạ tự động: nhận biết máy chạy test (loại máy, card đồ hoạ), giả làm điện thoại; chọn Cao / Vừa / Thấp trong bảng thời tiết, khu lập trình theo mức; nhớ lựa chọn', async () => {
   await withApp(async (page, problems) => {
     await page.waitForSelector('.home-hero');
     await page.waitForFunction(() => /\d+°/.test(document.querySelector('#topWeather').textContent), null, { timeout: 15000 });
     await api(page, () => window.__robonhi.fxPreview({ occasion: 'christmas' }));
-    let lite = await api(page, () => window.__robonhi.lite());
-    eq([lite.mode, lite.on], ['auto', false], 'máy 8 nhân: tự động chưa bật');
-    const nFull = await api(page, () => window.__robonhi.fxState());
-    ok(nFull.canvas, 'trang chủ có canvas');
-    // bật bằng bảng thời tiết: tự động -> luôn bật
+    let g = await api(page, () => window.__robonhi.gfx());
+    // máy chạy test: kết quả tuỳ máy (vd Intel HD 530, 8 nhân -> card yếu -> Vừa) — chỉ kiểm tra là nhận ra và gắn đúng
+    console.log(`      (máy này: ${g.gpuName} | ${g.cores} nhân | RAM ${g.mem || '?'} GB -> ${g.gpu}, điểm ${g.score}, mức ${g.tier})`);
+    eq([g.mode, g.device], ['auto', 'desktop'], 'tự động, máy tính');
+    ok(g.gpuName && ['high', 'medium', 'low'].includes(g.tier), 'lấy được tên card đồ hoạ, chọn được mức');
+    eq(await page.getAttribute('html', 'data-gfx'), g.tier);
+    // bảng thời tiết: dòng Đồ hoạ + máy này là máy gì
     await page.click('#topWeather');
-    await page.waitForSelector('.wx-pop [data-act="lite"]');
-    eq(await page.getAttribute('.wx-pop [data-act="lite"]', 'data-mode'), 'auto');
-    await page.click('.wx-pop [data-act="lite"]');
-    await page.waitForFunction(() => document.documentElement.hasAttribute('data-lite'));
-    eq(await page.getAttribute('.wx-pop [data-act="lite"]', 'data-mode'), 'on');
-    lite = await api(page, () => window.__robonhi.lite());
-    eq([lite.mode, lite.on, lite.reason], ['on', true, 'manual']);
-    await page.keyboard.press('Escape');
-    // hoạt ảnh trang trí dừng hẳn
+    await page.waitForSelector('.wx-pop .wx-gfx');
+    eq(await page.inputValue('.wx-pop .wx-gfx'), 'auto');
+    ok(/Máy tính/.test(await page.textContent('.wx-pop .wx-gfx-dev')), 'ghi loại máy');
+    if (SHOTS) await shot(page, 'gfx-pop');
+    // mức Thấp: gắn data-lite, hoạt ảnh trang trí dừng
+    await page.selectOption('.wx-pop .wx-gfx', 'low');
+    await page.waitForFunction(() => document.documentElement.dataset.gfx === 'low' && document.documentElement.hasAttribute('data-lite'));
     const anim = await page.evaluate(() => { const el = document.querySelector('.av-sym, .title-ribbon'); return el ? getComputedStyle(el).animationName : 'none'; });
     eq(anim, 'none', 'không còn hoạt ảnh trang trí');
-    // khu lập trình: không có hạt rơi
+    // chọn Cao
+    await page.selectOption('.wx-pop .wx-gfx', 'high');
+    await page.waitForFunction(() => document.documentElement.dataset.gfx === 'high' && !document.documentElement.hasAttribute('data-lite'));
+    g = await api(page, () => window.__robonhi.gfx());
+    eq([g.mode, g.tier, g.reason], ['high', 'high', 'manual']);
+    await page.keyboard.press('Escape');
+    // khu lập trình: Cao -> có hạt CSS; Thấp -> không có hạt
     await page.click('.lesson-node.current');
     await page.waitForSelector('#lessonCard .lc-title');
+    await page.waitForSelector('.fx-css:not([hidden]) .fxp');
+    const nHigh = await page.$$eval('.fx-css:not([hidden]) .fxp', (l) => l.length);
+    await api(page, () => window.__robonhi.setGfx('medium'));
+    await page.waitForFunction(() => document.documentElement.dataset.gfx === 'medium');
+    const nMed = await page.$$eval('.fx-css:not([hidden]) .fxp', (l) => l.length);
+    ok(nMed > 0 && nMed < nHigh, `mức Vừa ít hạt hơn (${nMed} < ${nHigh})`);
+    await api(page, () => window.__robonhi.setGfx('low'));
+    await page.waitForFunction(() => document.documentElement.dataset.gfx === 'low');
     const st = await api(page, () => window.__robonhi.fxState());
-    eq([st.light, st.canvas, st.running], [false, false, false], 'khu lập trình không có hạt rơi');
-    ok(!(await page.$('.fx-css:not([hidden]) .fxp')), 'không còn hạt CSS');
-    // tắt -> có lại hạt
-    await api(page, () => window.__robonhi.setLite('off'));
-    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-lite'));
-    eq((await api(page, () => window.__robonhi.fxState())).light, true, 'tắt chế độ máy yếu thì có lại hạt rơi');
+    eq([st.light, st.canvas, st.running], [false, false, false], 'mức Thấp: khu lập trình không có hạt rơi');
     // tải lại trang vẫn nhớ lựa chọn
-    await api(page, () => window.__robonhi.setLite('on'));
+    await api(page, () => window.__robonhi.setGfx('medium'));
     await page.reload();
-    await page.waitForFunction(() => window.__robonhi && document.documentElement.hasAttribute('data-lite'));
-    eq((await api(page, () => window.__robonhi.lite())).mode, 'on', 'nhớ lựa chọn sau khi tải lại');
+    await page.waitForFunction(() => window.__robonhi && document.documentElement.dataset.gfx === 'medium');
+    eq((await api(page, () => window.__robonhi.gfx())).mode, 'medium', 'nhớ lựa chọn sau khi tải lại');
     eq(problems, []);
   }, undefined, { seed: HOME, fx: true, lite: true });
+  // giả làm điện thoại Android
+  await withApp(async (page, problems) => {
+    await page.waitForSelector('.home-hero');
+    const g = await api(page, () => window.__robonhi.gfx());
+    eq(g.device, 'phone', 'nhận ra điện thoại');
+    ok(g.tier !== 'high', 'điện thoại không dùng mức Cao với card thường');
+    eq(await page.getAttribute('html', 'data-device'), 'phone');
+    eq(problems, []);
+  }, { width: 412, height: 915 }, { seed: HOME, lite: true, touch: true, ua: 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' });
 });
 
 test('bình luận ở cả 3 môn: khu bình luận ló lên ở đáy màn hình (Level 1, 2, 3), bấm tiêu đề là trượt xuống; viết được bình luận', async () => {

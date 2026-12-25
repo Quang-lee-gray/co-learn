@@ -101,15 +101,16 @@ export async function signIn(context, url, account) {
 // Mở trang. Mặc định: một học sinh mới đã đăng nhập, lần trước đang ở "Sân tự do" (mở thẳng khu lập trình).
 // opts.fresh: chưa đăng nhập (màn đăng nhập). opts.account: dùng tài khoản có sẵn. opts.seed / level / name: học sinh mới.
 export async function openApp(browser, url, viewport = { width: 1366, height: 768 }, opts = {}) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 1, colorScheme: opts.colorScheme || 'light', hasTouch: !!opts.touch });
+  const context = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 1, colorScheme: opts.colorScheme || 'light', hasTouch: !!opts.touch, ...(opts.ua ? { userAgent: opts.ua, isMobile: true } : {}) });
   if (opts.mic && /^https?:/.test(url)) await context.grantPermissions(['microphone'], { origin: new URL(url).origin });
   // Góc sức khỏe: các bài kiểm thử khác không muốn lời nhắc / câu hỏi đầu buổi tự bật lên (opts.health: giữ nguyên như thật)
   if (!opts.health) await context.addInitScript(() => { try { localStorage.setItem('rn.e2e.quietHealth', '1'); } catch (_) { /* trang trống */ } });
   // Hiệu ứng thời tiết / dịp lễ (2.21.0-beta.19): các bài khác tắt cho ổn định (opts.fx: bật như thật, máy ở Hà Nội)
   if (!opts.fx) await context.addInitScript(() => { try { localStorage.setItem('rn.fxOn', '0'); } catch (_) { /* trang trống */ } });
   else if (/^https?:/.test(url)) { await context.grantPermissions(['geolocation'], { origin: new URL(url).origin }); await context.setGeolocation({ latitude: 21.0368, longitude: 105.8342 }); }
-  // chế độ máy yếu tự động có thể bật giữa chừng khi máy chạy test đang bận -> tắt để kết quả ổn định (bài test riêng bật bằng opts.lite)
-  if (!opts.lite) await context.addInitScript(() => { try { localStorage.setItem('rn.lite', 'off'); } catch (_) { /* trang trống */ } });
+  // mức đồ hoạ: trình duyệt chạy test vẽ bằng phần mềm nên "Tự động" sẽ chọn Thấp -> các bài khác đặt cố định mức Cao (như máy thật);
+  // bài test riêng (opts.lite) để Tự động
+  if (!opts.lite) await context.addInitScript(() => { try { localStorage.setItem('rn.gfx', 'high'); } catch (_) { /* trang trống */ } });
   const page = await context.newPage();
   const problems = watchProblems(page);
   let account = null;

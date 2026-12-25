@@ -14,7 +14,7 @@ import {
   PCFSoftShadowMap, DataTexture, RedFormat, NearestFilter, Matrix4, Euler, Quaternion, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { canvasTexture } from './common.js';
+import { canvasTexture, gfx3d } from './common.js';
 import { STAGE_W, PLAY_DEPTH } from '../../view3d/stageScene.js';
 
 const PANO_R = 3000, PANO_TILES = 8;
@@ -332,7 +332,7 @@ export class StageWorld {
   constructor(scene, renderer, bdTex) {
     this.scene = scene;
     this.renderer = renderer;
-    renderer.shadowMap.enabled = !document.documentElement.hasAttribute('data-lite'); // máy yếu: bỏ bóng đổ
+    renderer.shadowMap.enabled = gfx3d().shadows; // mức đồ hoạ thấp / máy cảm ứng ở mức vừa: bỏ bóng đổ
     renderer.shadowMap.type = PCFSoftShadowMap;
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.root = new Group();

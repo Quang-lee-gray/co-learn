@@ -2,11 +2,21 @@
 // bong bóng lời nói vẽ trên lớp phủ 2D, đo ảnh (cho kiểm thử).
 import { WebGLRenderer, Vector3, SRGBColorSpace, CanvasTexture, LinearMipmapLinearFilter, LinearFilter } from 'three';
 
+// mức đồ hoạ do src/ui/perf.js gắn lên <html data-gfx data-device> (gói 3D tách riêng nên đọc thuộc tính, không import):
+//   high: khử răng cưa, độ nét tới 2×, bóng đổ; medium: độ nét tới 1,5×, máy cảm ứng bỏ bóng đổ; low: độ nét 1×, không gì thêm
+export function gfx3d() {
+  const d = document.documentElement.dataset;
+  const tier = d.gfx || (document.documentElement.hasAttribute('data-lite') ? 'low' : 'high');
+  const touch = d.device === 'phone' || d.device === 'tablet';
+  if (tier === 'low') return { tier, antialias: false, pixelRatio: 1, shadows: false };
+  if (tier === 'medium') return { tier, antialias: (window.devicePixelRatio || 1) < 1.5, pixelRatio: 1.5, shadows: !touch };
+  return { tier, antialias: true, pixelRatio: 2, shadows: true };
+}
+
 export function makeRenderer(canvas) {
-  // máy yếu (html[data-lite], src/ui/perf.js): không khử răng cưa, độ nét 1× -> nhẹ card đồ hoạ hơn nhiều
-  const lite = document.documentElement.hasAttribute('data-lite');
-  const renderer = new WebGLRenderer({ canvas, antialias: !lite, alpha: false, powerPreference: 'low-power' });
-  renderer.setPixelRatio(lite ? 1 : Math.min(1.5, window.devicePixelRatio || 1));
+  const g = gfx3d();
+  const renderer = new WebGLRenderer({ canvas, antialias: g.antialias, alpha: false, powerPreference: g.tier === 'high' ? 'default' : 'low-power' });
+  renderer.setPixelRatio(Math.min(g.pixelRatio, window.devicePixelRatio || 1));
   renderer.outputColorSpace = SRGBColorSpace;
   return renderer;
 }
