@@ -9,6 +9,7 @@
 // Code tự khai báo thiết bị (cổng chỉnh được) — dán vào một dự án Python mới của VEXcode IQ rồi nạp vào robot.
 import { pythonGenerator, Order } from 'blockly/python';
 import { setupGenerators } from './generators.js';
+import { ICONS, ICON_IQ_COLORS, SCREEN_FONTS } from '../../engine/robotScreen.js';
 
 export const IQ_DEFAULT_PORTS = { left: 1, right: 6, optical: 3, distance: 7, touchled: 2, bumper: 8, claw: 4 };
 export const IQ_PORT_KEYS = ['left', 'right', 'optical', 'distance', 'touchled', 'bumper', 'claw'];
@@ -96,6 +97,20 @@ export function generateIQ(workspace, ports = IQ_DEFAULT_PORTS, lang = 'vi', { w
   S.go_clear_all_rows = () => 'brain.screen.clear_screen()\nbrain.screen.set_cursor(1, 1)\n';
   S.go_next_row = () => 'brain.screen.next_row()\n';
   S.go_set_font_color = (b) => note(b, 'fontColor');
+  // hình 8×8 vẽ bằng các ô vuông 10×10 giữa màn hình 160×108 (hàm draw_icon thêm vào đầu chương trình)
+  const IQC = (c) => (c === 'none' ? 'Color.TRANSPARENT' : 'Color.' + String(c).toUpperCase());
+  S.go_screen_set_cursor = (b) => `brain.screen.set_cursor(${val(b, 'ROW', '1')}, ${val(b, 'COL', '1')})\n`;
+  S.go_screen_clear_row = (b) => `brain.screen.clear_row(${val(b, 'ROW', '1')})\n`;
+  S.go_screen_clear = () => 'brain.screen.clear_screen()\nbrain.screen.set_cursor(1, 1)\n';
+  S.go_screen_set_font = (b) => `brain.screen.set_font(FontType.${(SCREEN_FONTS[f(b, 'SIZE')] || SCREEN_FONTS.medium).iq})\n`;
+  S.go_screen_pen_color = (b) => `brain.screen.set_pen_color(${IQC(f(b, 'COLOR'))})\n`;
+  S.go_screen_fill_color = (b) => `brain.screen.set_fill_color(${IQC(f(b, 'COLOR'))})\n`;
+  S.go_screen_pen_width = (b) => `brain.screen.set_pen_width(${val(b, 'W', '1')})\n`;
+  S.go_screen_pixel = (b) => `brain.screen.draw_pixel(${val(b, 'X')}, ${val(b, 'Y')})\n`;
+  S.go_screen_line = (b) => `brain.screen.draw_line(${val(b, 'X1')}, ${val(b, 'Y1')}, ${val(b, 'X2')}, ${val(b, 'Y2')})\n`;
+  S.go_screen_rect = (b) => `brain.screen.draw_rectangle(${val(b, 'X')}, ${val(b, 'Y')}, ${val(b, 'W')}, ${val(b, 'H')})\n`;
+  S.go_screen_circle = (b) => `brain.screen.draw_circle(${val(b, 'X')}, ${val(b, 'Y')}, ${val(b, 'R')})\n`;
+  S.go_show_image = (b) => { used.add('draw_icon'); return `draw_icon(${JSON.stringify(ICONS[f(b, 'IMAGE')] || ICONS.smile).replace(/,/g, ', ')})\n`; };
   S.go_ask = (b) => note(b, 'ask');
   R.go_answer = (b) => { note(b, 'ask'); return ["''", Order.ATOMIC]; };
   S.rb_wait = (b) => `wait(${val(b, 'SECS')}, SECONDS)\n`;
@@ -178,8 +193,19 @@ export function generateIQ(workspace, ports = IQ_DEFAULT_PORTS, lang = 'vi', { w
   if (used.has('touchled_1')) header.push(`touchled_1 = Touchled(Ports.PORT${P.touchled})`);
   if (used.has('bumper_1')) header.push(`bumper_1 = Bumper(Ports.PORT${P.bumper})`);
   if (used.has('claw_motor')) header.push(`claw_motor = Motor(Ports.PORT${P.claw}, 1.0, False)`);
+  if (used.has('draw_icon')) {
+    header.push('', `ICON_COLORS = {${Object.entries(ICON_IQ_COLORS).map(([k, c]) => `"${k}": Color.${c}`).join(', ')}}`, '',
+      'def draw_icon(rows):',
+      '    for r in range(len(rows)):',
+      '        for c in range(len(rows[r])):',
+      '            ch = rows[r][c]',
+      '            if ch != ".":',
+      '                brain.screen.set_pen_color(ICON_COLORS[ch])',
+      '                brain.screen.set_fill_color(ICON_COLORS[ch])',
+      '                brain.screen.draw_rectangle(40 + c * 10, 14 + r * 10, 10, 10)');
+  }
   header.push('', `# ${T.calibrate}`, 'wait(2, SECONDS)', '');
-  return { code: header.join('\n') + '\n' + (body ? body + '\n' : ''), notes, devices: [...used] };
+  return { code: header.join('\n') + '\n' + (body ? body + '\n' : ''), notes, devices: [...used].filter((d) => d !== 'draw_icon') };
 }
 
 const VI = {

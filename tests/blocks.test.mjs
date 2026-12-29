@@ -378,6 +378,26 @@ function iq(state, ports) {
   try { Blockly.serialization.workspaces.load(state, ws); return generateIQ(ws, ports); } finally { ws.dispose(); }
 }
 
+test('xuất sang VEX IQ: "hiện hình" vẽ hình 8×8 bằng ô vuông trên màn hình bộ não, thêm hàm draw_icon một lần', () => {
+  const r = iq(prog(blk('go_show_image', null, { IMAGE: 'heart' }), blk('go_show_image', null, { IMAGE: 'smile' })));
+  const c = r.code;
+  eq((c.match(/def draw_icon\(rows\):/g) || []).length, 1, 'hàm phụ chỉ một lần');
+  ok(c.includes('brain.screen.draw_rectangle(40 + c * 10, 14 + r * 10, 10, 10)') && c.includes('"R": Color.RED'), c);
+  ok(c.includes('draw_icon([".RR..RR.", ') || c.includes('draw_icon(["........", ".RR..RR.",'), 'gọi vẽ trái tim');
+  ok(!r.devices.includes('draw_icon'), 'không tính là thiết bị');
+  const dr = iq(prog(blk('go_screen_set_cursor', { ROW: num(2), COL: num(3) }), blk('go_screen_set_font', null, { SIZE: 'large' }),
+    blk('go_screen_pen_color', null, { COLOR: 'yellow' }), blk('go_screen_fill_color', null, { COLOR: 'none' }), blk('go_screen_pen_width', { W: num(3) }),
+    blk('go_screen_pixel', { X: num(1), Y: num(2) }), blk('go_screen_line', { X1: num(0), Y1: num(0), X2: num(159), Y2: num(107) }),
+    blk('go_screen_rect', { X: num(20), Y: num(30), W: num(60), H: num(40) }), blk('go_screen_circle', { X: num(80), Y: num(54), R: num(30) }),
+    blk('go_screen_clear_row', { ROW: num(1) }), blk('go_screen_clear'))).code;
+  for (const line of ['brain.screen.set_cursor(2, 3)', 'brain.screen.set_font(FontType.MONO30)', 'brain.screen.set_pen_color(Color.YELLOW)',
+    'brain.screen.set_fill_color(Color.TRANSPARENT)', 'brain.screen.set_pen_width(3)', 'brain.screen.draw_pixel(1, 2)', 'brain.screen.draw_line(0, 0, 159, 107)',
+    'brain.screen.draw_rectangle(20, 30, 60, 40)', 'brain.screen.draw_circle(80, 54, 30)', 'brain.screen.clear_row(1)', 'brain.screen.clear_screen()'])
+    ok(dr.includes(line), 'thiếu ' + line + '\n' + dr);
+  const plain = iq(prog(blk('go_print', { VALUE: { shadow: { type: 'text', fields: { TEXT: 'Hi' } } } })));
+  ok(!plain.code.includes('draw_icon'), 'không dùng hình thì không thêm hàm');
+});
+
 test('xuất sang VEX IQ: lệnh đi / rẽ / cảm biến / Touch LED đúng API VEX IQ (cm -> mm), chỉ khai báo thiết bị được dùng, cổng chỉnh được', () => {
   const r = iq(prog(
     blk('go_drive_for', { DIST: num(130) }, { DIR: 'forward', UNIT: 'cm' }),

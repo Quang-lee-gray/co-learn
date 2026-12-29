@@ -3,17 +3,19 @@
 // Năm góc quay: xoay tự do (kéo chuột), từ trên xuống, theo sau robot, mắt robot, ngắm robot (camera sát robot, xoay
 // trọn vòng quanh robot, robot chạy thì đi theo). Xoay tự do (bản 2.19): robot chạy thì camera trượt theo, giữ robot ở
 // giữa màn hình mà vẫn giữ góc xoay / độ gần người dùng đã chọn. Chỉ vẽ lại khi có thay đổi.
+import { drawRobotScreen } from '../../engine/robotScreen.js';
 import {
   Scene, PerspectiveCamera, Color, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial, BoxGeometry, CylinderGeometry,
   SphereGeometry, PlaneGeometry, CircleGeometry, RingGeometry, AmbientLight, DirectionalLight, Vector3, Vector2,
   Raycaster, Plane, EdgesGeometry, LineSegments, LineBasicMaterial, MOUSE, TOUCH, ConeGeometry, TorusGeometry, DoubleSide, Shape, ShapeGeometry, TubeGeometry, CapsuleGeometry, CatmullRomCurve3,
   MeshStandardMaterial, Sprite, SpriteMaterial, PMREMGenerator, RepeatWrapping, FrontSide, ExtrudeGeometry,
+  MeshPhysicalMaterial, InstancedMesh, Object3D, HemisphereLight, ShadowMaterial, ACESFilmicToneMapping, PCFSoftShadowMap,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { fieldSolids, objectPose, robotPose, cameraView, fieldSpan, CAMERA_MODES, CLOSE_TARGET_Y } from '../../view3d/scene.js';
-import { makeRenderer, canvasTexture, CameraRig, drawBubble, prepareOverlay, measureCanvas } from './common.js';
+import { makeRenderer, canvasTexture, CameraRig, drawBubble, prepareOverlay, measureCanvas, gfx3d } from './common.js';
 
 const MARGIN = 16;              // mặt bàn quanh sân (cm) — chỗ ghi số trên trục
 const MAX_TEX = 2048;
@@ -78,11 +80,26 @@ function drawBrainTop(ctx, w, h) {
   [[0.13, 0.25, '1'], [0.87, 0.25, '2'], [0.13, 0.75, '3'], [0.87, 0.75, '4']].forEach(([x, y, t]) => ctx.fillText(t, x * w, y * h));
 }
 
-function buildRobot(brand, renderer) {
+// Bản 2.21.0-beta.21: vẽ kiểu bản vẽ CAD như Xưởng lắp ráp — nhựa có lớp phủ bóng (clearcoat), lỗ xuyên thật trên tấm nền và
+// thanh dầm, chốt có mũ, bóng đổ thật (mức đồ hoạ Cao / Vừa). Mức Thấp: vật liệu thường, bóng mờ dưới gầm như cũ.
+function buildRobot(brand, renderer, cad = true) {
   const g = new Group();
   const parts = { wheels: [] };
   const env = envFor(renderer);
-  const std = (o) => new MeshStandardMaterial({ envMap: env, envMapIntensity: 0.55, ...o });
+  const std = (o) => (cad && (o.metalness || 0) < 0.5 && !o.emissive && !o.map && !o.transparent
+    ? new MeshPhysicalMaterial({ envMap: env, envMapIntensity: 1.0, clearcoat: 0.5, clearcoatRoughness: 0.3, ...o })
+    : new MeshStandardMaterial({ envMap: env, envMapIntensity: cad ? 1.0 : 0.55, ...o }));
+  const HOLE = new MeshStandardMaterial({ color: '#23272E', roughness: 0.85, envMap: env, envMapIntensity: 0.2 });
+  // hàng lỗ xuyên: ống tối hơi nhô khỏi mặt chi tiết (vẽ hàng loạt). axis 'y' = lỗ dọc, 'x' = lỗ ngang qua thành bên
+  const holeRow = (pts, r, len, axis) => {
+    const geo = new CylinderGeometry(r, r, len, cad ? 14 : 8);
+    if (axis === 'x') geo.rotateZ(Math.PI / 2);
+    const im = new InstancedMesh(geo, HOLE, pts.length);
+    const o = new Object3D();
+    pts.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    g.add(im);
+    return im;
+  };
   const tex = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); return canvasTexture(cv, renderer); };
   const plateTex = tex(64, 64, drawGoPlate);
   const plate = (sx, sy) => { const t = plateTex.clone(); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(Math.max(1, Math.round(sx / 1.8)), Math.max(1, Math.round(sy / 1.8))); t.needsUpdate = true; return std({ map: t, roughness: 0.55, metalness: 0 }); };
@@ -103,10 +120,19 @@ function buildRobot(brand, renderer) {
   const cyl = (rt, rb, h, mat, x, y, z, seg = 18) => { const m = new Mesh(new CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); g.add(m); return m; };
 
   // ---- tấm nền có lỗ, 2 thanh dầm hai bên, chốt màu
-  box(13.2, 0.8, 16.8, plate(13.2, 16.8), 0, 2.4, 0, 0.15);
+  if (cad) {
+    box(13.2, 0.8, 16.8, M.plastic, 0, 2.4, 0, 0.18);
+    const pts = [];
+    for (let i = -3; i <= 3; i++) for (let j = -4; j <= 4; j++) if (Math.abs(i) < 3 || Math.abs(j) < 4) pts.push([i * 1.75, 2.4, j * 1.75]);
+    holeRow(pts, 0.42, 0.84, 'y');
+  } else box(13.2, 0.8, 16.8, plate(13.2, 16.8), 0, 2.4, 0, 0.15);
   for (const sx of [-1, 1]) {
     box(1.5, 1.8, 16.0, M.beam, sx * 5.6, 3.6, 0, 0.3);
-    for (const [pz, mat] of [[-7.0, M.red], [7.0, M.green]]) cyl(0.55, 0.55, 0.5, mat, sx * 5.6, 4.7, pz, 12);
+    if (cad) { const bp = []; for (let j = -4; j <= 4; j++) bp.push([sx * 5.6, 3.6, j * 1.75]); holeRow(bp, 0.38, 1.56, 'x'); }
+    for (const [pz, mat] of [[-7.0, M.red], [7.0, M.green]]) {
+      cyl(0.55, 0.55, 0.5, mat, sx * 5.6, 4.7, pz, 12);
+      if (cad) cyl(0.72, 0.72, 0.16, mat, sx * 5.6, 4.98, pz, 16);
+    }
   }
   // ---- 2 động cơ + 2 bánh lớn
   const WZ = 1.6;
@@ -125,6 +151,7 @@ function buildRobot(brand, renderer) {
     const wheel = new Group();
     pivot.add(wheel);
     wheel.add(new Mesh(tireGeo, M.tire), new Mesh(hubGeo, M.hub));
+    if (cad) { const rim = new Mesh(new TorusGeometry(2.25, 0.18, 8, 32), M.hub); rim.rotation.y = Math.PI / 2; for (const dx of [-1, 1]) { const r2 = rim.clone(); r2.position.x = dx * (WHEEL_W / 2 + 0.02); wheel.add(r2); } }
     for (let k = 0; k < 20; k++) {
       const a = (k / 20) * Math.PI * 2;
       const lug = new Mesh(lugGeo, M.tire);
@@ -147,10 +174,16 @@ function buildRobot(brand, renderer) {
   box(8.4, 2.6, 8.4, M.dark, 0, 4.1, -0.8, 0.6);
   const top = new Mesh(new PlaneGeometry(8.0, 8.0), new MeshBasicMaterial({ map: tex(256, 256, drawBrainTop) }));
   top.rotation.x = -Math.PI / 2; top.position.set(0, 5.42, -0.8); g.add(top);
-  cyl(2.0, 2.0, 0.35, std({ color: '#3A3F47', roughness: 0.4 }), 0, 5.55, -0.8, 28);
-  const ring = new Mesh(new TorusGeometry(2.0, 0.22, 10, 32), std({ color: '#40C057', emissive: '#40C057', emissiveIntensity: 0.6 }));
-  ring.rotation.x = Math.PI / 2; ring.position.set(0, 5.75, -0.8); g.add(ring);
-  cyl(1.15, 1.15, 0.5, std({ color: '#5C636E', roughness: 0.35 }), 0, 5.8, -0.8, 24);
+  // màn hình ở nửa trước mặt bộ não (chữ của lệnh in + hình), nút tròn có vòng đèn xanh lùi về sau
+  box(7.0, 0.16, 4.9, std({ color: '#15181D', roughness: 0.3 }), 0, 5.5, -2.1, 0.06);
+  parts.screenCv = document.createElement('canvas'); parts.screenCv.width = 320; parts.screenCv.height = 216; parts.screenVer = -1;
+  parts.screenTex = canvasTexture(parts.screenCv, renderer);
+  const scr = new Mesh(new PlaneGeometry(6.5, 4.4), new MeshBasicMaterial({ map: parts.screenTex, toneMapped: false }));
+  scr.rotation.x = -Math.PI / 2; scr.position.set(0, 5.6, -2.1); g.add(scr);
+  cyl(1.1, 1.1, 0.3, std({ color: '#3A3F47', roughness: 0.4 }), 0, 5.55, 1.75, 24);
+  const ring = new Mesh(new TorusGeometry(1.1, 0.16, 10, 28), std({ color: '#40C057', emissive: '#40C057', emissiveIntensity: 0.6 }));
+  ring.rotation.x = Math.PI / 2; ring.position.set(0, 5.72, 1.75); g.add(ring);
+  cyl(0.65, 0.65, 0.42, std({ color: '#5C636E', roughness: 0.35 }), 0, 5.76, 1.75, 20);
   // ---- Eye Sensor phía trước (mắt kính nhìn xuống / về trước)
   box(3.2, 1.6, 1.8, std({ color: '#1D2026', roughness: 0.4 }), 0, 2.6, -8.6, 0.3);
   const lens = new Mesh(new CylinderGeometry(0.55, 0.55, 0.2, 16), M.lens);
@@ -171,7 +204,9 @@ function buildRobot(brand, renderer) {
   // (tương thích: bút không còn hiển thị trên robot VEX GO — vệt đường đi vẽ từ tâm robot)
   parts.pen = new Group(); parts.pen.visible = false;
   parts.penTipMat = lambert('#1F2430'); parts.penBodyMat = lambert('#F1F5F9');
-  g.add(blobShadow(12.5, 0.22));
+  parts.blob = blobShadow(12.5, 0.22);
+  g.add(parts.blob);
+  if (cad) g.traverse((o) => { if (o.isMesh && o !== parts.blob) o.castShadow = true; });
   return { group: g, parts };
 }
 
@@ -194,8 +229,10 @@ function spinWheels(model, pose) {
   }
 }
 
-function updateRobot(model, pose, showGripper) {
+function updateRobot(model, pose, showGripper, screen) {
   const { group, parts } = model;
+  const sv = screen ? screen.version : 0;
+  if (parts.screenCv && sv !== parts.screenVer) { parts.screenVer = sv; drawRobotScreen(parts.screenCv.getContext('2d'), screen, 320, 216); parts.screenTex.needsUpdate = true; }
   spinWheels(model, pose);
   group.position.set(pose.x, 0, pose.z);
   group.rotation.y = pose.yaw;
@@ -255,10 +292,30 @@ export class RobotView3D {
     this.renderer = makeRenderer(this.canvas);
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(45, 1, 1, 8000);
-    this.scene.add(new AmbientLight(0xffffff, 1.55));
-    const sun = new DirectionalLight(0xffffff, 2.1);
+    // mức đồ hoạ (src/ui/perf.js): Cao / Vừa -> ánh sáng studio + bóng đổ thật đi theo robot; Thấp -> như cũ
+    const g3 = gfx3d();
+    this.cad = g3.tier !== 'low';
+    const sun = new DirectionalLight(0xffffff, this.cad ? 2.3 : 2.1);
     sun.position.set(-60, 160, 90);
-    this.scene.add(sun);
+    this.sun = sun;
+    if (this.cad) {
+      this.renderer.toneMapping = ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.0;
+      this.scene.environment = envFor(this.renderer);
+      this.scene.add(new AmbientLight(0xffffff, 0.75), new HemisphereLight(0xffffff, 0xD5DCE3, 0.6));
+      if (g3.shadows) {
+        this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = PCFSoftShadowMap;
+        sun.castShadow = true;
+        const n = g3.tier === 'high' ? 2048 : 1024;
+        sun.shadow.mapSize.set(n, n);
+        const sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 20; sc.far = 400;
+        sun.shadow.radius = 4; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05;
+        // tấm hứng bóng trong suốt nằm sát mặt sân (mặt sân là ảnh vẽ 2D, không nhận ánh sáng)
+        this.shadowCatcher = new Mesh(new PlaneGeometry(1, 1), new ShadowMaterial({ opacity: 0.26 }));
+        this.shadowCatcher.rotation.x = -Math.PI / 2; this.shadowCatcher.position.y = 0.06; this.shadowCatcher.receiveShadow = true;
+        this.scene.add(this.shadowCatcher);
+      }
+    } else this.scene.add(new AmbientLight(0xffffff, 1.55));
+    this.scene.add(sun, sun.target);
     this.controls = new OrbitControls(this.camera, this.canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.12;
@@ -281,7 +338,8 @@ export class RobotView3D {
     this.objects = new Group();
     this.effects = [];
     this.scene.add(this.solids, this.objects);
-    this.robot = buildRobot(opts.brandColor || '#059669', this.renderer);
+    this.robot = buildRobot(opts.brandColor || '#059669', this.renderer, this.cad);
+    if (this.shadowCatcher) this.robot.parts.blob.visible = false;
     this.scene.add(this.robot.group);
     this.world = null;
     this.active = false;
@@ -468,9 +526,10 @@ export class RobotView3D {
       if (this.floor) { this.scene.remove(this.floor); this.floor.geometry.dispose(); this.floor.material.dispose(); }
       const geo = new PlaneGeometry(f.width + 2 * MARGIN, f.height + 2 * MARGIN);
       geo.rotateX(-Math.PI / 2);
-      this.floor = new Mesh(geo, new MeshBasicMaterial({ map: this.floorTex }));
+      this.floor = new Mesh(geo, new MeshBasicMaterial({ map: this.floorTex, toneMapped: false }));
       this.floor.position.set(f.width / 2, 0, -f.height / 2);
       this.scene.add(this.floor);
+      if (this.shadowCatcher) { this.shadowCatcher.scale.set(f.width + 2 * MARGIN, f.height + 2 * MARGIN, 1); this.shadowCatcher.position.x = f.width / 2; this.shadowCatcher.position.z = -f.height / 2; }
     }
     this.paintFloorBase();
     this.trailRef = null;
@@ -595,7 +654,7 @@ export class RobotView3D {
       }
       this.dirty = true;
     }
-    const sig = `${r.x}|${r.y}|${r.heading}|${w.trailVersion}|${r.sayText}|${r.led}|${r.penDown}|${r.penColor}|${r.lastBlocked}|${r.armPos}|${r.clawPos}|${w.objectsVersion}|${w.objects.length}`;
+    const sig = `${r.x}|${r.y}|${r.heading}|${w.trailVersion}|${r.sayText}|${r.led}|${r.penDown}|${r.penColor}|${r.lastBlocked}|${r.armPos}|${r.clawPos}|${w.objectsVersion}|${w.objects.length}|${w.screen ? w.screen.version : 0}`;   // đổi nội dung màn hình bộ não cũng phải vẽ lại
     if (sig !== this.lastSig) { this.lastSig = sig; this.dirty = true; }
     const floorNew = this.ensureFloor();
     // nét bút mới: cập nhật ảnh mặt sân tối đa ~15 lần mỗi giây (ảnh lớn, gửi lên card đồ họa tốn thời gian)
@@ -607,7 +666,12 @@ export class RobotView3D {
     this.dirty = trailPending;
     this.ensureSolids();
     this.syncObjects();
-    updateRobot(this.robot, robotPose(r), !!(w.objects.length || r.holding !== null));
+    updateRobot(this.robot, robotPose(r), !!(w.objects.length || r.holding !== null), w.screen);
+    if (this.sun.castShadow) {
+      // đèn chính đi theo robot (cùng hướng chiếu) để khung bóng đổ nhỏ mà nét
+      const gp = this.robot.group.position;
+      this.sun.position.set(gp.x - 60, 160, gp.z + 90); this.sun.target.position.set(gp.x, 0, gp.z); this.sun.target.updateMatrixWorld();
+    }
     // mắt robot: ẩn thân robot để không che tầm nhìn
     this.robot.group.visible = this.mode !== 'eye';
     this.renderer.render(this.scene, this.camera);

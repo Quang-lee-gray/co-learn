@@ -82,6 +82,82 @@ test('chạy chương trình hình vuông: đúng vị trí, 4 nét, bong bóng 
   eq(problems, []);
 }));
 
+test('màn hình robot: lệnh in + hiện hình hiện lên màn hình bộ não, khung "Màn hình robot" tự mở, ẩn / mở lại được, robot 3D cũng có màn hình', () => withApp(async (page, problems) => {
+  await api(page, () => window.__robonhi.setSpeed(4));
+  ok(await page.isHidden('#robotScreen'), 'chưa in gì: khung màn hình ẩn');
+  const txt = (t) => ({ shadow: { type: 'text', fields: { TEXT: t } } });
+  const prog = { blocks: { languageVersion: 0, blocks: [{ type: 'rb_start', x: 60, y: 60, next: { block:
+    { type: 'go_print', inputs: { VALUE: txt('Xin chao!') }, extraState: { expanded: true }, next: { block:
+    { type: 'go_set_font_color', fields: { COLOR: 'green' }, next: { block:
+    { type: 'go_print', inputs: { VALUE: txt('Robot') }, next: { block:
+    { type: 'go_show_image', fields: { IMAGE: 'heart' } } } } } } } } } }] } };
+  await page.evaluate((s) => window.__robonhi.loadBlocks(s), prog);
+  await page.click('#btnRun');
+  await waitState(page, 'done');
+  await page.waitForSelector('#robotScreen:not([hidden])');
+  eq(await page.getAttribute('#btnScreen', 'aria-pressed'), 'true');
+  eq(await page.textContent('#robotScreen [aria-live]'), 'Xin chao!\nRobot', 'chữ trên màn hình (cho trình đọc màn hình)');
+  // canvas có điểm ảnh đỏ của trái tim và chữ xanh lá
+  const px = await page.$eval('#robotScreen canvas', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let red = 0, green = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) red++; if (d[i + 1] > 170 && d[i] < 120 && d[i + 2] < 140) green++; } return { red, green }; });
+  ok(px.red > 500 && px.green > 20, 'vẽ trái tim + chữ màu xanh: ' + JSON.stringify(px));
+  const box = await page.$eval('#robotScreen', (e) => { const r = e.getBoundingClientRect(), b = e.closest('.stage-body').getBoundingClientRect(); return { inside: r.left >= b.left && r.bottom <= b.bottom + 0.5 && r.right <= b.right, w: Math.round(r.width) }; });
+  ok(box.inside && box.w >= 160, 'khung nằm gọn trong sân: ' + JSON.stringify(box));
+  await shot(page, 'robot-screen');
+  // ẩn bằng nút ×, mở lại bằng nút trên cột công cụ
+  await page.click('#robotScreen .rscreen-x');
+  ok(await page.isHidden('#robotScreen'), 'ẩn được');
+  await page.click('#btnScreen');
+  ok(await page.isVisible('#robotScreen'), 'mở lại được');
+  // đặt lại: màn hình trống
+  await page.click('#btnReset');
+  await page.waitForFunction(() => document.querySelector('#robotScreen [aria-live]').textContent !== 'Xin chao!\nRobot');
+  // robot 3D: bật 3D TRƯỚC khi chạy; robot đứng yên chỉ in / hiện hình thì màn hình trên robot 3D vẫn phải vẽ lại
+  await page.click('#btn3d');
+  await page.waitForFunction(() => window.__robonhi.app.view3d && window.__robonhi.app.view3d.robot, null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+  await page.click('#btnRun');
+  await waitState(page, 'done');
+  await page.waitForFunction(() => { const v = window.__robonhi.app.view3d, sc = window.__robonhi.world().screen; return sc.used && v.robot.parts.screenVer === sc.version && String(v.lastSig).endsWith('|' + sc.version); }, null, { timeout: 5000 });
+  await page.click('#robotScreen .rscreen-x');
+  for (let i = 0; i < 6; i++) await page.click('#btnZoomIn');
+  await page.waitForTimeout(900);
+  if (SHOTS) await (await page.$('#stagePane .stage-body')).screenshot({ path: SHOTS + '/robot-screen-3d.png' });
+  await page.click('#btn3d');
+  eq(problems, []);
+}));
+
+test('màn hình robot – vẽ: bảng "Hiển thị" có các khối vẽ; chương trình vẽ ngôi nhà (hình chữ nhật tô màu, đoạn thẳng, hình tròn) + chữ to ở dòng / cột', () => withApp(async (page, problems) => {
+  await api(page, () => window.__robonhi.setSpeed(4));
+  const n = (v) => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
+  const chain = (list) => list.reduceRight((next, b) => (next ? { ...b, next: { block: next } } : b), null);
+  const prog = { blocks: { languageVersion: 0, blocks: [{ type: 'rb_start', x: 60, y: 60, next: { block: chain([
+    { type: 'go_screen_pen_color', fields: { COLOR: 'yellow' } }, { type: 'go_screen_fill_color', fields: { COLOR: 'blue' } },
+    { type: 'go_screen_pen_width', inputs: { W: n(2) } },
+    { type: 'go_screen_rect', inputs: { X: n(50), Y: n(50), W: n(60), H: n(45) } },
+    { type: 'go_screen_line', inputs: { X1: n(45), Y1: n(50), X2: n(80), Y2: n(20) } },
+    { type: 'go_screen_line', inputs: { X1: n(80), Y1: n(20), X2: n(115), Y2: n(50) } },
+    { type: 'go_screen_fill_color', fields: { COLOR: 'orange' } },
+    { type: 'go_screen_circle', inputs: { X: n(135), Y: n(20), R: n(12) } },
+    { type: 'go_screen_set_font', fields: { SIZE: 'small' } }, { type: 'go_screen_pen_color', fields: { COLOR: 'white' } },
+    { type: 'go_screen_set_cursor', inputs: { ROW: n(1), COL: n(1) } },
+    { type: 'go_print', inputs: { VALUE: { shadow: { type: 'text', fields: { TEXT: 'Nha em' } } } } },
+  ]) } }] } };
+  await page.evaluate((s) => window.__robonhi.loadBlocks(s), prog);
+  await page.click('#btnRun');
+  await waitState(page, 'done');
+  await page.waitForSelector('#robotScreen:not([hidden])');
+  eq(await page.textContent('#robotScreen [aria-live]'), 'Nha em');
+  const px = await page.$eval('#robotScreen canvas', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let blue = 0, yellow = 0, orange = 0; for (let i = 0; i < d.length; i += 4) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]]; if (b > 200 && r < 120 && g > 120 && g < 200) blue++; if (r > 220 && g > 190 && b < 110) yellow++; if (r > 220 && g > 120 && g < 170 && b < 80) orange++; } return { blue, yellow, orange }; });
+  ok(px.blue > 2000 && px.yellow > 300 && px.orange > 300, 'mái vàng, tường tô xanh, mặt trời cam: ' + JSON.stringify(px));
+  if (SHOTS) await (await page.$('#robotScreen')).screenshot({ path: SHOTS + '/robot-screen-draw.png' });
+  // các khối vẽ nằm trong nhóm "Hiển thị"
+  await page.click('.blocklyToolboxCategory:has-text("Hiển thị")');
+  await page.waitForTimeout(500);
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.blocklyFlyout .blocklyText')].map((e) => e.textContent).join(' ').replace(/\u00a0/g, ' '));
+  for (const w of ['vẽ hình chữ nhật', 'vẽ hình tròn', 'vẽ đoạn thẳng', 'đặt con trỏ màn hình', 'xóa màn hình', 'hiện hình']) ok(labels.includes(w), 'thiếu khối: ' + w);
+  eq(problems, []);
+}));
+
 test('khối đang chạy được tô sáng; Level 1 làm bằng khối (không có nút chuyển Khối / Python; bảng Python bên cạnh chỉ mở khi bấm)', () => withApp(async (page) => {
   ok(await page.isHidden('.mode-switch') && await page.isVisible('#btnShowPython') && await page.isHidden('#codeBody .preview'), 'Level 1: khối; bảng Python đóng sẵn');
   await page.evaluate((s) => window.__robonhi.loadBlocks(s), SQUARE);
@@ -1303,6 +1379,11 @@ test('đăng nhập: không có tự đăng ký; sai mật khẩu báo thân thi
   const { context, page, problems } = await openApp(browser, url, undefined, { fresh: true });
   try {
     await page.waitForSelector('.auth-screen [data-form="login"]');
+    // màn chia đôi (2.21.0-beta.21): bên trái giới thiệu + thẻ robot 3D tự xoay, bên phải ô đăng nhập
+    ok(await page.isVisible('.auth-show .as-title'), 'có phần giới thiệu bên trái');
+    await page.waitForSelector('.auth-show .as-3d.ready canvas', { timeout: 20000 });
+    ok(await page.isVisible('.auth-show .as-card-qung svg.lua'), 'thẻ nhân vật Qung');
+    await page.waitForTimeout(800);
     await shot(page, '40-login');
     const text = await page.textContent('.auth-card');
     ok(text.includes('Chưa có tài khoản? Hãy hỏi thầy cô'), 'chỉ nhắc hỏi thầy cô');
@@ -3475,11 +3556,12 @@ test('chế độ trình chiếu: chữ to, ẩn bảng cảm biến, khối to 
   await page.waitForSelector('#lessonCard .lc-title');
   ok(await page.isVisible('#btnPresent'), 'nút trình chiếu cho giáo viên');
   const scale0 = await api(page, () => window.__robonhi.app.editor.workspace.scale);
+  const runH0 = await page.$eval('#btnRun', (b) => b.getBoundingClientRect().height);
   await page.click('#btnPresent');
   await page.waitForTimeout(200);
   ok(await page.isHidden('.sensor-panel'), 'ẩn bảng cảm biến');
   const runH = await page.$eval('#btnRun', (b) => b.getBoundingClientRect().height);
-  ok(runH >= 45, 'nút to hơn: ' + runH);
+  ok(runH > runH0 + 4, `nút Chạy (trong khung sân) to hơn: ${runH0} -> ${runH}`);
   ok(await api(page, () => window.__robonhi.app.editor.workspace.scale) > scale0, 'khối to hơn');
   await shot(page, '65-present');
   await page.click('#btnPresent');
@@ -3539,6 +3621,10 @@ test('Lái robot (như thẻ Drive của VEXcode GO): cần điều khiển lái
   await page.click('#btnDrive');
   await page.waitForSelector('#drivePanel:not([hidden]) .dv-stick');
   ok(await page.isHidden('#codeBody'), 'khu soạn khối ẩn khi đang lái');
+  // đồng hồ "00:00.0" phải nằm gọn trong cột, không tràn ra ngoài
+  const clk = await page.$eval('#drivePanel .dv-clock', (e) => { const c = e.closest('.dv-col').getBoundingClientRect(), r = e.getBoundingClientRect(); return { inside: r.left >= c.left - 0.5 && r.right <= c.right + 0.5, fits: e.scrollWidth <= e.clientWidth + 1, w: Math.round(r.width), cw: Math.round(c.width) }; });
+  ok(clk.inside && clk.fits, 'đồng hồ nằm gọn trong cột: ' + JSON.stringify(clk));
+  if (SHOTS) { const m = await page.$('#drivePanel .dv-pad'); await m.scrollIntoViewIfNeeded(); await m.screenshot({ path: SHOTS + '/drive-clock.png' }); }
   const before = await api(page, () => { const w = window.__robonhi.app.runner.world; return [w.robot.x, w.robot.y]; });
   // Tách hai cần: cần trái đẩy lên = đi thẳng
   await page.click('[data-mode="splitArcade"]');

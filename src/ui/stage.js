@@ -1,5 +1,6 @@
 // Vẽ sân mô phỏng bằng Canvas 2D + camera (phóng to, kéo, véo 2 ngón, bám theo robot).
 // Chỉ vẽ lại khi có thay đổi để tiết kiệm pin/CPU trên máy yếu.
+import { drawRobotScreen } from '../engine/robotScreen.js';
 import { ROBOT } from '../engine/world.js';
 import { brightnessOf } from '../engine/colors.js';
 import { labelText } from '../engine/field.js';
@@ -701,6 +702,14 @@ export class Stage {
     ctx.restore();
   }
 
+  // ảnh màn hình bộ não (vẽ lại khi nội dung đổi)
+  screenCanvas(screen) {
+    if (!this.scr) { this.scr = document.createElement('canvas'); this.scr.width = 160; this.scr.height = 108; this.scrVer = -1; }
+    const v = screen ? screen.version : 0;
+    if (v !== this.scrVer) { this.scrVer = v; drawRobotScreen(this.scr.getContext('2d'), screen, 160, 108); }
+    return this.scr;
+  }
+
   drawRobot(ctx, world, s, now) {
     const r = world.robot;
     const [sx, sy] = this.toScreen(r.x, r.y);
@@ -770,18 +779,21 @@ export class Stage {
     // bánh xe nhỏ (bi lăn) phía trước dưới gầm
     ctx.fillStyle = '#9AA2AD';
     ctx.beginPath(); ctx.arc(0, -6.6, 1.1, 0, Math.PI * 2); ctx.fill();
-    // bộ não: vuông màu than, 4 cổng ở góc, nút tròn giữa có vòng đèn xanh
+    // bộ não: vuông màu than, màn hình ở nửa trước (hiện chữ của lệnh in + hình), nút tròn có vòng đèn xanh phía sau,
+    // 2 cổng ở góc sau (bản 2.21.0-beta.21: thêm màn hình như bộ não VEX IQ thế hệ 2)
     ctx.fillStyle = DARK;
     roundRect(ctx, -4.2, -3.4, 8.4, 8.4, 1.1);
     ctx.fill();
     ctx.fillStyle = '#4A505A';
-    for (const [px, py] of [[-3.1, -2.3], [3.1, -2.3], [-3.1, 3.9], [3.1, 3.9]]) { roundRect(ctx, px - 0.6, py - 0.45, 1.2, 0.9, 0.2); ctx.fill(); }
+    for (const [px, py] of [[-3.1, 3.9], [3.1, 3.9]]) { roundRect(ctx, px - 0.6, py - 0.45, 1.2, 0.9, 0.2); ctx.fill(); }
+    ctx.fillStyle = '#15181D';
+    roundRect(ctx, -3.6, -3.0, 7.2, 5.1, 0.5);
+    ctx.fill();
+    ctx.drawImage(this.screenCanvas(world.screen), -3.3, -2.7, 6.6, 4.5);
     ctx.fillStyle = '#3A3F47';
-    ctx.beginPath(); ctx.arc(0, 0.8, 2.0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#40C057'; ctx.lineWidth = 0.55;
-    ctx.beginPath(); ctx.arc(0, 0.8, 2.0, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#5C636E';
-    ctx.beginPath(); ctx.arc(0, 0.8, 1.15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 3.6, 1.05, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#40C057'; ctx.lineWidth = 0.4;
+    ctx.beginPath(); ctx.arc(0, 3.6, 1.05, 0, Math.PI * 2); ctx.stroke();
     // Eye Sensor (khối tối có mắt kính) ngay sau tấm cản
     ctx.fillStyle = '#1D2026';
     roundRect(ctx, -1.6, -8.9, 3.2, 1.6, 0.4);

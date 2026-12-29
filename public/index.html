@@ -41,12 +41,6 @@
         <button id="modePython" class="mode-btn" role="tab" aria-selected="false" data-icon="python" data-icon-size="18" data-i18n-title="mode.pythonTip"><span data-i18n="mode.python"></span></button>
       </div>
 
-      <div class="run-controls ws-only">
-        <button id="btnRun" class="btn btn-run" data-icon="play" data-i18n-title="run.runTip"><span class="btn-label" data-i18n="run.run"></span></button>
-        <button id="btnPause" class="btn btn-pause" disabled data-i18n-title="run.pauseTip"></button>
-        <button id="btnStop" class="btn btn-stop" disabled data-icon="stop" data-i18n-title="run.stopTip"><span class="btn-label" data-i18n="run.stop"></span></button>
-        <button id="btnReset" class="btn btn-reset" data-icon="reset" data-i18n-title="run.resetTip"><span class="btn-label" data-i18n="run.reset"></span></button>
-      </div>
 
       <div class="top-actions">
         <div class="menu-wrap ws-only only-project">
@@ -133,6 +127,12 @@
           </label>
           <div id="lessonField" class="chip lesson-field only-guided" data-icon="flag" data-icon-size="16"><span></span></div>
           <div id="timer" class="chip timer" data-icon="clock" data-icon-size="16" data-i18n-title="stage.timer"><span>00:00,0</span></div>
+          <div class="run-controls stage-run" role="group" data-i18n-aria="run.group">
+            <button id="btnRun" class="btn btn-run" data-icon="play" data-i18n-title="run.runTip"><span class="btn-label" data-i18n="run.run"></span></button>
+            <button id="btnPause" class="btn btn-pause" disabled data-i18n-title="run.pauseTip"></button>
+            <button id="btnStop" class="btn btn-stop" disabled data-icon="stop" data-i18n-title="run.stopTip"><span class="btn-label" data-i18n="run.stop"></span></button>
+            <button id="btnReset" class="btn btn-reset" data-icon="reset" data-i18n-title="run.resetTip"><span class="btn-label" data-i18n="run.reset"></span></button>
+          </div>
           <button id="btnNewMaze" class="btn btn-sm btn-toggle" data-icon="shuffle" data-icon-size="17" data-i18n-title="stage.newMazeTip" hidden><span class="btn-label" data-i18n="stage.newMaze"></span></button>
           <div class="spacer"></div>
           <div id="speedGroup" class="seg" role="group" data-i18n-aria="stage.speed" data-i18n-title="stage.speed">
@@ -156,6 +156,7 @@
             <button id="btnFit" class="float-btn" data-icon="fit" data-icon-size="19" data-i18n-title="stage.fit" data-i18n-aria="stage.fit"></button>
             <button id="btnFollow" class="float-btn" aria-pressed="false" data-icon="follow" data-icon-size="19" data-i18n-title="stage.follow" data-i18n-aria="stage.follow"></button>
             <button id="btnTrap" class="float-btn" aria-pressed="false" aria-expanded="false" aria-controls="trapMenu" data-icon="alert" data-icon-size="19" data-i18n-title="trap.menu" data-i18n-aria="trap.menu"></button>
+            <button id="btnScreen" class="float-btn" aria-pressed="false" aria-controls="robotScreen" data-icon="monitor" data-icon-size="19" data-i18n-title="rscreen.toggle" data-i18n-aria="rscreen.toggle"></button>
             <button id="btnGhost" class="float-btn" aria-pressed="false" aria-expanded="false" aria-controls="ghostMenu" data-icon="ghost" data-icon-size="19" data-i18n-title="ghost.menu" data-i18n-aria="ghost.menu"></button>
           </div>
           <div id="trapMenu" class="ghost-menu trap-menu" role="group" data-i18n-aria="trap.menu" hidden>
@@ -173,6 +174,11 @@
             </div>
           </div>
           <div id="trapChip" class="trap-chip" hidden></div>
+          <div id="robotScreen" class="rscreen" role="region" data-i18n-aria="rscreen.title" hidden>
+            <div class="rscreen-head"><span data-i18n="rscreen.title"></span><button type="button" class="rscreen-x" data-icon="close" data-icon-size="14" data-i18n-title="rscreen.hide" data-i18n-aria="rscreen.hide"></button></div>
+            <div class="rscreen-bezel"><canvas width="320" height="216" aria-hidden="true"></canvas><div class="rscreen-btns" aria-hidden="true"><i></i><i class="ok"></i><i></i></div></div>
+            <p class="sr-only" aria-live="polite"></p>
+          </div>
           <div id="ghostMenu" class="ghost-menu" role="group" data-i18n-aria="ghost.menu" hidden>
             <div class="ghost-menu-title" data-i18n="ghost.menu"></div>
             <label class="ghost-opt"><input type="checkbox" data-ghost="prev"><i class="ghost-sw sw-prev"></i><span data-i18n="ghost.prev"></span></label>

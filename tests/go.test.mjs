@@ -111,6 +111,67 @@ test('Bảng in: độ chính xác khi in, xuống dòng, xóa mọi dòng; danh
   ok(/L = \[0, 0, 0\]/.test(r.src), 'danh sách mặc định 3 số 0 như VEXcode GO');
 });
 
+test('màn hình bộ não: lệnh in / xuống dòng / màu chữ hiện lên màn hình, hiện hình, xóa mọi dòng xóa cả hình; cuộn khi quá 5 dòng', async () => {
+  const { RobotScreen, SCREEN_ROWS, SCREEN_COLS, ICON_NAMES, ICONS } = await import('../src/engine/robotScreen.js');
+  const r = runProgram([['go_print', 'Xin chao'], ['go_next_row'], ['go_set_font_color', 'red'], ['go_print', 7], ['go_show_image', 'heart']]);
+  eq(r.out, 'Xin chao\n7', 'Bảng in vẫn như cũ');
+  const sc = r.w.screen;
+  ok(sc.used, 'đã dùng màn hình');
+  eq(sc.text(), 'Xin chao\n7');
+  eq(sc.rows()[1][0].c, 'red', 'chữ sau "đặt màu chữ đỏ" có màu đỏ');
+  eq(sc.image, 'heart');
+  const c = runProgram([['go_show_image', 'smile'], ['go_print', 'A'], ['go_clear_all_rows']]);
+  eq([c.w.screen.text(), c.w.screen.image], ['', null], 'xóa mọi dòng xóa cả chữ lẫn hình');
+  const fresh = runProgram([['go_drive_for', 'forward', 10, 'cm']]);
+  ok(!fresh.w.screen.used, 'chương trình không in gì: màn hình không tự mở');
+  // mô hình thuần: cuộn và cắt dòng dài
+  const m = new RobotScreen();
+  for (let i = 1; i <= 7; i++) { m.print('dong ' + i); m.nextRow(); }
+  ok(m.rows().length <= SCREEN_ROWS && m.rows().length >= SCREEN_ROWS - 1, 'tối đa 5 dòng: ' + m.rows().length);
+  ok(!m.text().includes('dong 1') && m.text().includes('dong 7'), 'cuộn lên khi hết chỗ');
+  const v = m.version; m.print('x'.repeat(40)); ok(m.version > v, 'đổi nội dung tăng phiên bản');
+  eq([...m.rows().at(-1).map((g) => g.s).join('')].length, SCREEN_COLS, 'dòng dài bị cắt vừa màn hình');
+  for (const n of ICON_NAMES) { eq(ICONS[n].length, 8, n + ': 8 hàng'); ok(ICONS[n].every((row) => row.length === 8), n + ': 8 cột'); }
+  // Python: tên hình sai báo lỗi rõ ràng
+  const bad = new Runner(normalizeField(FIELD), {});
+  const st = bad.runHeadless('robot.show_image("dragon")\n', 600);
+  eq(st, 'error', 'tên hình lạ là lỗi');
+});
+
+test('màn hình bộ não – vẽ như VEX IQ: con trỏ dòng / cột, xóa dòng, xóa màn hình, cỡ chữ, màu bút / tô, độ dày, điểm / đoạn thẳng / hình chữ nhật / hình tròn', () => {
+  const r = runProgram([
+    ['go_screen_set_cursor', 3, 5], ['go_print', 'ABC'],
+    ['go_screen_set_font', 'large'], ['go_screen_set_cursor', 1, 1], ['go_print', 'To'],
+    ['go_screen_pen_color', 'yellow'], ['go_screen_fill_color', 'blue'], ['go_screen_pen_width', 3],
+    ['go_screen_pixel', 1, 2], ['go_screen_line', 0, 0, 159, 107], ['go_screen_rect', 20, 30, 60, 40], ['go_screen_circle', 80, 54, 30],
+  ]);
+  eq(r.st, 'done', r.src);
+  const sc = r.w.screen;
+  const texts = sc.ops.filter((o) => o.t === 'text');
+  eq(texts.map((o) => [o.s, o.f]), [['ABC', 'medium'], ['To', 'large']]);
+  ok(texts[0].x > 30 && texts[0].y > 40, 'dòng 3 cột 5: ' + JSON.stringify(texts[0]));
+  const shapes = sc.ops.filter((o) => o.t !== 'text').map((o) => o.t);
+  eq(shapes, ['pixel', 'line', 'rect', 'circle']);
+  const rect = sc.ops.find((o) => o.t === 'rect');
+  eq([rect.x, rect.y, rect.w, rect.h, rect.c, rect.fill, rect.pw], [20, 30, 60, 40, 'yellow', 'blue', 3]);
+  ok(/robot\.screen_draw_circle\(80, 54, 30\)/.test(r.src), 'Python sinh ra đúng tên lệnh');
+  // màu tô cũng là nền sau chữ in (như VEX IQ); "không tô" thì chữ không có nền
+  const bgr = runProgram([['go_screen_fill_color', 'green'], ['go_print', 'Hi'], ['go_screen_fill_color', 'none'], ['go_print', 'Yo']]);
+  eq(bgr.w.screen.ops.map((o) => o.bg), ['green', 'none']);
+  // xóa một dòng: chữ ở dòng đó mất; xóa màn hình: sạch, con trỏ về 1, 1
+  const c = runProgram([['go_print', 'Mot'], ['go_next_row'], ['go_print', 'Hai'], ['go_screen_clear_row', 1]]);
+  eq(c.w.screen.text(), 'Hai');
+  const d = runProgram([['go_screen_rect', 1, 1, 5, 5], ['go_print', 'x'], ['go_screen_clear'], ['go_print', 'y']]);
+  eq([d.w.screen.ops.length, d.w.screen.text(), d.w.screen.ops[0].x], [1, 'y', 2]);
+  // vẽ mãi trong vòng lặp không làm danh sách nét phình to
+  const big = new Runner(normalizeField(FIELD), {});
+  eq(big.runHeadless('for i in range(2000):\n    robot.screen_draw_pixel(i % 160, i % 108)\n', 60 * 600), 'done');
+  ok(big.world.screen.ops.length <= 600, 'giữ tối đa 600 nét');
+  // tham số sai: lỗi dễ hiểu
+  const bad = new Runner(normalizeField(FIELD), {});
+  eq(bad.runHeadless('robot.screen_set_font("huge")\n', 600), 'error');
+});
+
 // ---------------------------------------------------------------- Sân bẫy (2.21.0-beta.13)
 function runSab(src, sabotage, field = FIELD) {
   let out = '';

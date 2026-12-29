@@ -14,6 +14,7 @@ import { pyToBlocks, blockTypesOf } from '../lang/pyToBlocks.js';
 import { generateIQ, IQ_DEFAULT_PORTS, IQ_PORT_KEYS } from './blocks/iqExport.js';
 import { lookFromSettings } from './blocks/blockLook.js';
 import { DrivePanel } from './drivePanel.js';
+import { RobotScreenView } from './robotScreenView.js';
 import { DEFAULT_WORKSPACE, BLOCK_DEFS } from './blocks/definitions.js';
 import { blockInfo, makeCursedAsync, curseCount, rushSeconds, solutionHash, assignIds } from '../lessons/curse.js';
 import CURSES from '../data/curses.generated.js';
@@ -2769,6 +2770,7 @@ function frame(now) {
         }
       }
       app.console.flush();
+      if (app.rscreen) app.rscreen.sync(r.world);
       if ((r.state === 'running' && now - app.lastSensor > 100) || app.sensorsDirty) {
         app.sensors.update(r.world);
         app.lastSensor = now;
@@ -3212,6 +3214,7 @@ async function main() {
   });
   app.sensors = new SensorsPanel($('#sensorList'));
   // bảng "Lái robot" (như thẻ Drive của VEXcode GO): lái robot bằng cần điều khiển, xem số đo cảm biến trực tiếp
+  app.rscreen = new RobotScreenView($('#robotScreen'), $('#btnScreen'));
   app.drive = new DrivePanel($('#drivePanel'), { getWorld: () => app.runner && app.runner.world, onChange: () => { app.stage.dirty = true; app.sensorsDirty = true; } });
   app.drive.render();
   $('#btnDrive').addEventListener('click', () => setDriving(!app.driving));

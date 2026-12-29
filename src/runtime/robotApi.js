@@ -1,5 +1,6 @@
 // Module `robot` cho Python: mỗi lệnh gọi xuống thế giới mô phỏng.
 // Lệnh di chuyển trả về Suspension để chương trình đứng chờ robot làm xong.
+import { ICON_NAMES } from '../engine/robotScreen.js';
 import { PyModule, PyBuiltin, PyFloat, typeName, pyStr, pyRepr } from '../lang/objects.js';
 import { pyErr, TypeError_, ValueError } from '../lang/types.js';
 import { Suspension } from '../lang/vm.js';
@@ -83,6 +84,19 @@ export const ROBOT_API = [
   { name: 'clear_all_rows', params: [], example: 'robot.clear_all_rows()', group: 'go' },
   { name: 'next_row', params: [], example: 'robot.next_row()', group: 'go' },
   { name: 'set_font_color', params: ['color'], example: 'robot.set_font_color("red")', group: 'go' },
+  { name: 'show_image', params: ['image'], example: 'robot.show_image("smile")', group: 'go' },
+  // màn hình bộ não (như VEX IQ thế hệ 2): chữ theo dòng / cột, cỡ chữ, màu bút / tô, vẽ điểm / đoạn thẳng / hình
+  { name: 'screen_set_cursor', params: ['row', 'column'], example: 'robot.screen_set_cursor(2, 1)', group: 'go' },
+  { name: 'screen_clear_row', params: ['row'], example: 'robot.screen_clear_row(1)', group: 'go' },
+  { name: 'screen_clear', params: [], example: 'robot.screen_clear()', group: 'go' },
+  { name: 'screen_set_font', params: ['size'], example: 'robot.screen_set_font("large")', group: 'go' },
+  { name: 'screen_set_pen_color', params: ['color'], example: 'robot.screen_set_pen_color("yellow")', group: 'go' },
+  { name: 'screen_set_fill_color', params: ['color'], example: 'robot.screen_set_fill_color("blue")', group: 'go' },
+  { name: 'screen_set_pen_width', params: ['width'], example: 'robot.screen_set_pen_width(3)', group: 'go' },
+  { name: 'screen_draw_pixel', params: ['x', 'y'], example: 'robot.screen_draw_pixel(80, 54)', group: 'go' },
+  { name: 'screen_draw_line', params: ['x1', 'y1', 'x2', 'y2'], example: 'robot.screen_draw_line(0, 0, 159, 107)', group: 'go' },
+  { name: 'screen_draw_rectangle', params: ['x', 'y', 'width', 'height'], example: 'robot.screen_draw_rectangle(20, 20, 60, 40)', group: 'go' },
+  { name: 'screen_draw_circle', params: ['x', 'y', 'radius'], example: 'robot.screen_draw_circle(80, 54, 30)', group: 'go' },
   { name: 'ask', params: ['question'], example: 'robot.ask("Bạn tên là gì?")', group: 'go' },
   { name: 'answer', params: [], example: 'a = robot.answer()', group: 'go' },
   { name: 'broadcast', params: ['message'], example: 'robot.broadcast("message1")', group: 'go' },
@@ -285,11 +299,26 @@ export function makeRobotModule(world, hooks = {}) {
     const places = { 1: 0, '0.1': 1, '0.01': 2, '0.001': 3 }[con.precision];
     return x.toFixed(places);
   };
-  def('print', ([v, nr]) => { hooks.write && hooks.write(fmt(v) + (nr !== undefined && truthy(nr) ? '\n' : '')); return null; });
+  // lệnh in vừa ra Bảng in vừa hiện lên màn hình bộ não (world.screen)
+  def('print', ([v, nr]) => { const s = fmt(v), down = nr !== undefined && truthy(nr); world.screen.print(s); if (down) world.screen.nextRow(); hooks.write && hooks.write(s + (down ? '\n' : '')); return null; });
   def('set_print_precision', ([p]) => { con.precision = pick('set_print_precision', String(p), ['1', '0.1', '0.01', '0.001', 'all']); return null; });
-  def('clear_all_rows', () => { hooks.clearConsole && hooks.clearConsole(); return null; });
-  def('next_row', () => { hooks.write && hooks.write('\n'); return null; });
-  def('set_font_color', ([c]) => { hooks.fontColor && hooks.fontColor(pick('set_font_color', c, ['red', 'green', 'blue', 'black', 'white', 'yellow', 'orange', 'purple', 'cyan'])); return null; });
+  def('clear_all_rows', () => { world.screen.clear(); hooks.clearConsole && hooks.clearConsole(); return null; });
+  def('next_row', () => { world.screen.nextRow(); hooks.write && hooks.write('\n'); return null; });
+  def('set_font_color', ([c]) => { const col = pick('set_font_color', c, ['red', 'green', 'blue', 'black', 'white', 'yellow', 'orange', 'purple', 'cyan']); world.screen.setColor(col); hooks.fontColor && hooks.fontColor(col); return null; });
+  def('show_image', ([im]) => { world.screen.showImage(pick('show_image', im, ICON_NAMES)); return null; });
+  const SC_COLORS = ['red', 'green', 'blue', 'black', 'white', 'yellow', 'orange', 'purple', 'cyan'];
+  const coord = (fname, v) => needNum(fname, v, 100000);
+  def('screen_set_cursor', ([r, c]) => { world.screen.setCursor(coord('screen_set_cursor', r), coord('screen_set_cursor', c)); return null; });
+  def('screen_clear_row', ([r]) => { world.screen.clearRow(coord('screen_clear_row', r)); return null; });
+  def('screen_clear', () => { world.screen.clear(); return null; });
+  def('screen_set_font', ([f]) => { world.screen.setFont(pick('screen_set_font', f, ['small', 'medium', 'large'])); return null; });
+  def('screen_set_pen_color', ([c]) => { world.screen.setColor(pick('screen_set_pen_color', c, SC_COLORS)); return null; });
+  def('screen_set_fill_color', ([c]) => { world.screen.setFill(pick('screen_set_fill_color', c, [...SC_COLORS, 'none'])); return null; });
+  def('screen_set_pen_width', ([w]) => { world.screen.setPenWidth(coord('screen_set_pen_width', w)); return null; });
+  def('screen_draw_pixel', ([x, y]) => { world.screen.pixel(coord('screen_draw_pixel', x), coord('screen_draw_pixel', y)); return null; });
+  def('screen_draw_line', ([a, b, c, d]) => { const n = (v) => coord('screen_draw_line', v); world.screen.line(n(a), n(b), n(c), n(d)); return null; });
+  def('screen_draw_rectangle', ([a, b, c, d]) => { const n = (v) => coord('screen_draw_rectangle', v); world.screen.rect(n(a), n(b), n(c), n(d)); return null; });
+  def('screen_draw_circle', ([a, b, c]) => { const n = (v) => coord('screen_draw_circle', v); world.screen.circle(n(a), n(b), n(c)); return null; });
   def('ask', ([q]) => {
     if (!hooks.ask) return null;
     const susp = hooks.ask(q === null ? '' : pyStr(q));

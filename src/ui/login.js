@@ -9,6 +9,30 @@ import { fetchStatus, login, setupAdmin, changePassword } from './session.js';
 import { apiErrorText, serverReachable } from './api.js';
 import { PASSWORD_MIN, USERNAME_MAX, NAME_MAX } from '../accounts/rules.js';
 import { refreshLogoDeco } from './fx/fxController.js';
+import { mascotFigure } from './health/lua.js';
+import { applyGfx, gfxTier } from './perf.js';
+import { load3D, webglSupported } from './view3d/loader.js';
+import { GUIDE } from '../robot/build.js';
+import { placedItems, deviceItem, portPos } from '../robot/build.js';
+import { WIRE_COLORS } from './buildView.js';
+
+// Màn đăng nhập chia đôi (bản 2.21.0-beta.21): bên trái giới thiệu app trên nền xanh đậm kẻ ô như bản vẽ kỹ thuật, có thẻ
+// robot 3D tự xoay (lắp đủ từ Xưởng lắp ráp — mô hình tự vẽ) và thẻ nhân vật Qung; bên phải là ô đăng nhập.
+// Máy ở mức đồ hoạ Thấp / không có WebGL: thẻ robot dùng hình vẽ 2D thay cho 3D. Màn hẹp (≤ 900 px): ẩn phần bên trái.
+function showcaseCopy() {
+  const pts = ['auth.show.p1', 'auth.show.p2', 'auth.show.p3'].map((k) => `<li><span class="as-tick" aria-hidden="true">${icon('check', 13)}</span><span>${escapeHtml(t(k))}</span></li>`).join('');
+  return `<p class="as-brand"><span class="as-brand-name">${escapeHtml(CONFIG.appName)}</span><span class="as-brand-tag">${escapeHtml(t('auth.show.tag'))}</span></p>
+    <p class="as-eyebrow">${escapeHtml(t('auth.show.eyebrow'))}</p>
+    <h2 class="as-title">${escapeHtml(t('auth.show.title1'))}<br>${escapeHtml(t('auth.show.title2'))}</h2>
+    <p class="as-sub">${escapeHtml(t('auth.show.sub'))}</p>
+    <ul class="as-points">${pts}</ul>`;
+}
+// robot lắp đủ (bánh lớn, dây cắm đúng cổng theo hướng dẫn) để trưng ở thẻ 3D
+function showcaseScene() {
+  const build = { step: GUIDE.length, wheel: 'wheelL', wires: {} };
+  const wires = GUIDE.filter((s) => s.kind === 'wire').map((s) => ({ dev: s.device, port: s.port, from: deviceItem(s.device).box, to: portPos(s.port), color: WIRE_COLORS[s.device] }));
+  return { placed: placedItems(build), ghosts: [], wires, wheel: 'wheelL' };
+}
 
 function pwField(name, label, autocomplete, extra = '') {
   return `<label class="auth-label" for="auth-${name}">${escapeHtml(label)}</label>
@@ -31,7 +55,27 @@ function setBusy(form, on) {
 export function openAuth({ notice = '', onLang, onTheme } = {}) {
   return new Promise((resolve) => {
     const el = document.createElement('div');
-    el.className = 'auth-screen';
+    el.className = 'auth-screen auth-split';
+    el.innerHTML = `<aside class="auth-show" aria-hidden="true"><div class="as-copy"></div>
+        <div class="as-cards"><div class="as-card as-card-3d"><div class="as-3d"></div></div>
+        <div class="as-card as-card-qung">${mascotFigure('cheer', { size: 118 })}</div></div></aside>
+      <div class="auth-side"></div>`;
+    const side = el.querySelector('.auth-side');
+    let view3d = null;
+    const close3d = () => { if (view3d) { try { view3d.destroy(); } catch (_) { /* bỏ qua */ } view3d = null; } };
+    // thẻ robot: 3D tự xoay (máy đủ mạnh) hoặc hình vẽ 2D
+    const mount3d = () => {
+      applyGfx();
+      const host = el.querySelector('.as-3d');
+      if (!host || view3d || window.matchMedia('(max-width: 900px)').matches) return;
+      if (gfxTier() === 'low' || !webglSupported()) { host.classList.add('as-3d-flat'); return; }
+      load3D().then((lib) => {
+        if (!el.isConnected || view3d || !lib.BuildView3D) return;
+        view3d = new lib.BuildView3D(host, { showcase: true });
+        view3d.update(showcaseScene());
+        host.classList.add('ready');
+      }).catch(() => host.classList.add('as-3d-flat'));
+    };
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'authTitle');
@@ -76,7 +120,8 @@ export function openAuth({ notice = '', onLang, onTheme } = {}) {
           </form>
           <p class="auth-foot">${icon('info', 15)}<span>${escapeHtml(t('auth.noAccount'))}</span></p>`;
       }
-      el.innerHTML = `<div class="auth-card">${tools()}<div class="auth-logo auth-emblem">${mocEmblem(100)}</div>${body}</div>`;
+      el.querySelector('.as-copy').innerHTML = showcaseCopy();
+      side.innerHTML = `<div class="auth-card">${tools()}<div class="auth-logo auth-emblem">${mocEmblem(100)}</div>${body}</div>`;
       refreshLogoDeco();
       const first = el.querySelector(mode === 'login' && lastUser ? '[name="password"]' : 'input');
       // đặt con trỏ vào ô đầu — trừ khi em đã bấm / gõ vào một ô (máy chậm: không "giật" con trỏ khỏi ô đang gõ)
@@ -114,7 +159,7 @@ export function openAuth({ notice = '', onLang, onTheme } = {}) {
         setBusy(form, true);
         try {
           const user = await login(username, password, f.get('remember') === 'on');
-          el.remove();
+          close3d(); el.remove();
           resolve({ user, password });
         } catch (err) {
           setBusy(form, false);
@@ -130,7 +175,7 @@ export function openAuth({ notice = '', onLang, onTheme } = {}) {
         setBusy(form, true);
         try {
           const user = await setupAdmin(data);
-          el.remove();
+          close3d(); el.remove();
           resolve({ user, password: data.password, setup: true });
         } catch (err) {
           setBusy(form, false);
@@ -156,6 +201,7 @@ export function openAuth({ notice = '', onLang, onTheme } = {}) {
 
     document.body.appendChild(el);
     check();
+    mount3d();
   });
 }
 

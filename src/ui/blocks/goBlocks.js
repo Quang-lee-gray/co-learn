@@ -3,6 +3,7 @@
 // danh sách, danh sách 2 chiều), My Blocks, Comments. Không thêm khối tự chế; quãng đường dùng cm (theo yêu cầu trung tâm)
 // thay cho mm. Khối cũ (rb_forward, bút vẽ, tay gắp…) vẫn được đăng ký để mở dự án cũ, nhưng không còn trong bảng lệnh.
 import * as BlocklyNS from 'blockly/core';
+import { ICON_NAMES } from '../../engine/robotScreen.js';
 
 const Blockly = BlocklyNS.Names ? BlocklyNS : Reflect.get(BlocklyNS, 'default');
 
@@ -75,6 +76,18 @@ export const GO_BLOCK_DEFS = [
   // ---- Looks (LED Bumper)
   stmt('go_set_bumper_color', 'GO_SET_BUMPER_COLOR', 'looks_blocks', [dd('DEV', [['GO_BUMPER', 'bumper']]), dd('COLOR', [['GO_RED', 'red'], ['GO_GREEN', 'green'], ['GO_OFF', 'off']])]),
   stmt('go_set_bumper_brightness', 'GO_SET_BUMPER_BRIGHTNESS', 'looks_blocks', [dd('DEV', [['GO_BUMPER', 'bumper']]), num('PCT')]),
+  // màn hình bộ não (như VEX IQ thế hệ 2): chữ theo dòng / cột, vẽ điểm / đoạn thẳng / hình chữ nhật / hình tròn
+  stmt('go_screen_set_cursor', 'GO_SCREEN_SET_CURSOR', 'looks_blocks', [num('ROW'), num('COL')]),
+  stmt('go_screen_clear_row', 'GO_SCREEN_CLEAR_ROW', 'looks_blocks', [num('ROW')]),
+  stmt('go_screen_clear', 'GO_SCREEN_CLEAR', 'looks_blocks'),
+  stmt('go_screen_set_font', 'GO_SCREEN_SET_FONT', 'looks_blocks', [dd('SIZE', [['GO_FONT_SMALL', 'small'], ['GO_FONT_MEDIUM', 'medium'], ['GO_FONT_LARGE', 'large']])]),
+  stmt('go_screen_pen_color', 'GO_SCREEN_PEN_COLOR', 'looks_blocks', [dd('COLOR', ['red', 'green', 'blue', 'black', 'white', 'yellow', 'orange', 'purple', 'cyan'].map((c) => [`GO_C_${c.toUpperCase()}`, c]))]),
+  stmt('go_screen_fill_color', 'GO_SCREEN_FILL_COLOR', 'looks_blocks', [dd('COLOR', [['GO_C_NONE', 'none'], ...['red', 'green', 'blue', 'black', 'white', 'yellow', 'orange', 'purple', 'cyan'].map((c) => [`GO_C_${c.toUpperCase()}`, c])])]),
+  stmt('go_screen_pen_width', 'GO_SCREEN_PEN_WIDTH', 'looks_blocks', [num('W')]),
+  stmt('go_screen_pixel', 'GO_SCREEN_PIXEL', 'looks_blocks', [num('X'), num('Y')]),
+  stmt('go_screen_line', 'GO_SCREEN_LINE', 'looks_blocks', [num('X1'), num('Y1'), num('X2'), num('Y2')]),
+  stmt('go_screen_rect', 'GO_SCREEN_RECT', 'looks_blocks', [num('X'), num('Y'), num('W'), num('H')]),
+  stmt('go_screen_circle', 'GO_SCREEN_CIRCLE', 'looks_blocks', [num('X'), num('Y'), num('R')]),
   // ---- Sensing: Eye
   stmt('go_set_eye_light', 'GO_SET_EYE_LIGHT', 'sensor_blocks', [dd('STATE', [['GO_ON', 'on'], ['GO_OFF', 'off']])]),
   stmt('go_set_eye_range', 'GO_SET_EYE_RANGE', 'sensor_blocks', [dd('RANGE', [['GO_FAR', 'far'], ['GO_NEAR', 'near']])]),
@@ -100,6 +113,8 @@ export const GO_BLOCK_DEFS = [
   stmt('go_clear_all_rows', 'GO_CLEAR_ALL_ROWS', 'pen_blocks'),
   stmt('go_next_row', 'GO_NEXT_ROW', 'pen_blocks'),
   stmt('go_set_font_color', 'GO_SET_FONT_COLOR', 'pen_blocks', [dd('COLOR', ['red', 'green', 'blue', 'black', 'white', 'yellow', 'orange', 'purple', 'cyan'].map((c) => [`GO_C_${c.toUpperCase()}`, c]))]),
+  // màn hình bộ não (thêm cho robot có màn hình như VEX IQ thế hệ 2)
+  stmt('go_show_image', 'GO_SHOW_IMAGE', 'looks_blocks', [dd('IMAGE', ICON_NAMES.map((n) => [`GO_IMG_${n.toUpperCase()}`, n]))]),
   stmt('go_ask', 'GO_ASK', 'pen_blocks', [any('TEXT')]),
   reporter('go_answer', 'GO_ANSWER', 'pen_blocks', 'String'),
   // ---- Events
@@ -338,7 +353,15 @@ export const GO_CATEGORIES = [
   { id: 'magnet', name: '%{BKY_GO_CAT_MAGNET}', style: 'gripper_category', icon: 'grip', blocks: [{ type: 'go_energize', fields: { MODE: 'boost' } }] },
   {
     id: 'looks', name: '%{BKY_GO_CAT_LOOKS}', style: 'looks_category', icon: 'bulb',
-    blocks: [{ type: 'go_set_bumper_color', fields: { COLOR: 'green' } }, { type: 'go_set_bumper_brightness', inputs: { PCT: n(50) } }],
+    blocks: [{ type: 'go_set_bumper_color', fields: { COLOR: 'green' } }, { type: 'go_set_bumper_brightness', inputs: { PCT: n(50) } },
+      { type: 'go_screen_set_cursor', inputs: { ROW: n(1), COL: n(1) } }, { type: 'go_screen_clear_row', inputs: { ROW: n(1) } }, { type: 'go_screen_clear' },
+      { type: 'go_screen_set_font', fields: { SIZE: 'medium' } }, { type: 'go_screen_pen_color', fields: { COLOR: 'yellow' } },
+      { type: 'go_screen_fill_color', fields: { COLOR: 'blue' } }, { type: 'go_screen_pen_width', inputs: { W: n(2) } },
+      { type: 'go_screen_pixel', inputs: { X: n(80), Y: n(54) } },
+      { type: 'go_screen_line', inputs: { X1: n(0), Y1: n(0), X2: n(159), Y2: n(107) } },
+      { type: 'go_screen_rect', inputs: { X: n(20), Y: n(20), W: n(60), H: n(40) } },
+      { type: 'go_screen_circle', inputs: { X: n(80), Y: n(54), R: n(30) } },
+      { type: 'go_show_image', fields: { IMAGE: 'smile' } }],
   },
   {
     id: 'sensing', name: '%{BKY_GO_CAT_SENSING}', style: 'sensors_category', icon: 'eye',
@@ -511,6 +534,18 @@ export function setupGoGenerators(h) {
   g.forBlock['go_clear_all_rows'] = () => call('clear_all_rows');
   g.forBlock['go_next_row'] = () => call('next_row');
   g.forBlock['go_set_font_color'] = (b) => call('set_font_color', quote(b.getFieldValue('COLOR')));
+  g.forBlock['go_show_image'] = (b) => call('show_image', quote(b.getFieldValue('IMAGE')));
+  g.forBlock['go_screen_set_cursor'] = (b) => call('screen_set_cursor', val(b, 'ROW', '1'), val(b, 'COL', '1'));
+  g.forBlock['go_screen_clear_row'] = (b) => call('screen_clear_row', val(b, 'ROW', '1'));
+  g.forBlock['go_screen_clear'] = () => call('screen_clear');
+  g.forBlock['go_screen_set_font'] = (b) => call('screen_set_font', quote(b.getFieldValue('SIZE')));
+  g.forBlock['go_screen_pen_color'] = (b) => call('screen_set_pen_color', quote(b.getFieldValue('COLOR')));
+  g.forBlock['go_screen_fill_color'] = (b) => call('screen_set_fill_color', quote(b.getFieldValue('COLOR')));
+  g.forBlock['go_screen_pen_width'] = (b) => call('screen_set_pen_width', val(b, 'W', '1'));
+  g.forBlock['go_screen_pixel'] = (b) => call('screen_draw_pixel', val(b, 'X'), val(b, 'Y'));
+  g.forBlock['go_screen_line'] = (b) => call('screen_draw_line', val(b, 'X1'), val(b, 'Y1'), val(b, 'X2'), val(b, 'Y2'));
+  g.forBlock['go_screen_rect'] = (b) => call('screen_draw_rectangle', val(b, 'X'), val(b, 'Y'), val(b, 'W'), val(b, 'H'));
+  g.forBlock['go_screen_circle'] = (b) => call('screen_draw_circle', val(b, 'X'), val(b, 'Y'), val(b, 'R'));
   g.forBlock['go_ask'] = (b) => call('ask', val(b, 'TEXT', "''"));
   g.forBlock['go_answer'] = () => sensor('answer');
   g.forBlock['go_broadcast'] = (b) => call('broadcast', quote(b.getFieldValue('MSG')));

@@ -8,6 +8,7 @@ import {
   raySegment, rayBox, rayInsideRect, rayCircle, round1,
 } from './geometry.js';
 import { brightnessOf, classifyColor } from './colors.js';
+import { RobotScreen } from './robotScreen.js';
 
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
@@ -158,6 +159,8 @@ export class World {
       holding: null,    // id vật đang gắp
       velPct: 0,        // tốc độ đi hiện tại (−100…100 %), cho "drive velocity in %"
     };
+    // màn hình trên bộ não (chữ của lệnh in + hình)
+    this.screen = new RobotScreen();
     // thiết bị VEX GO
     this.go = {
       turnPct: 50, stopping: 'brake', timeout: 0,
