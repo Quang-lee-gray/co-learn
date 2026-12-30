@@ -213,7 +213,7 @@ export function makeScratchQuestion(chapter, rand, diff = 1) {
     const { choices, answer } = buildChoices(truth, m.wrong, rand);
     const kind = m.read === 'shape' ? 'sc-shape' : m.read.startsWith('var:') ? 'sc-var' : m.read === 'x' || m.read === 'y' || m.read === 'dir' ? 'sc-pos' : 'sc-say';
     const order = m.scripts || [m.s];
-    const scripts = order.map((name) => { const sp = m.project.sprites.find((s) => s.name === name); return { sprite: name, lib: sp.lib, state: sp.blocks }; });
+    const scripts = order.map((name) => { const sp = m.project.sprites.find((s) => s.name === name); return { sprite: name, lib: sp.lib, state: sp.blocks, variables: m.project.variables || [] }; });
     return {
       id: `${tpl.id}:${JSON.stringify(scripts.map((s) => s.state))}|${(m.keys || []).join(',')}`,
       kind, prompt: ask(m.read.startsWith('var:') ? 'var' : m.read, { s: m.s, v: m.v }, m.pre),

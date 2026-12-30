@@ -499,6 +499,31 @@ export function renderBlockPreview(container, block, { variables = [], theme = '
   return { dispose: () => { try { ws.dispose(); } catch (_) { /* bỏ qua */ } } };
 }
 
+// Vẽ CẢ một chương trình (chỉ xem) vừa bề ngang khung; khung tự cao theo chương trình, tối đa maxHeight (dài hơn thì thu nhỏ,
+// nhỏ nhất 0.45 rồi cuộn) — ô câu hỏi của Vượt ải (bản 2.21.0-beta.23). Trả về { dispose() }.
+export function renderStatePreview(container, state, { theme = 'light', cb = null, lang = 'vi', maxScale = 0.9, maxHeight = 240 } = {}) {
+  registerOnce();
+  applyBlockLocale(lang);
+  if (!Blockly.Blocks.go_drive_for) Blockly.defineBlocksWithJsonArray(BLOCK_DEFS);
+  container.style.height = maxHeight + 'px';
+  const ws = Blockly.inject(container, {
+    readOnly: true, renderer: 'zelos', theme: getBlockTheme(theme, cb), media: './media/', sounds: false,
+    trashcan: false, scrollbars: false, zoom: { controls: false, wheel: false, startScale: maxScale }, move: { scrollbars: false, drag: false, wheel: false },
+  });
+  try { Blockly.serialization.workspaces.load(state, ws); } catch (_) { /* khối lạ: để trống */ }
+  const box = ws.getBlocksBoundingBox();
+  const w = box.right - box.left, h = box.bottom - box.top;
+  if (w && h) {
+    const W = Math.max(120, container.clientWidth);
+    const s = Math.max(0.45, Math.min(maxScale, (W - 16) / w, (maxHeight - 16) / h));
+    container.style.height = Math.min(maxHeight, Math.ceil(h * s + 16)) + 'px';
+    Blockly.svgResize(ws);
+    ws.setScale(s);
+    ws.translate(8 - box.left * s, 8 - box.top * s);
+  }
+  return { ws, dispose: () => { try { ws.dispose(); } catch (_) { /* bỏ qua */ } } };
+}
+
 // Chữ trên khối + chú thích (khối làm gì) — mặt sau thẻ Sổ tay
 export function describeBlock(block, { variables = [], lang = 'vi' } = {}) {
   registerOnce();

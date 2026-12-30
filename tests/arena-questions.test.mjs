@@ -133,4 +133,38 @@ test('trận dùng câu hỏi của đúng chương', () => {
   }
 });
 
+test('sinh sẵn câu tiếp theo: prefetch() rồi trả lời thì câu mới chính là câu đã sinh sẵn', () => {
+  const quiz = createQuiz({ seed: 9, diff: 1, chapter: 2, env: ENV });
+  quiz.prefetch();
+  const ready = quiz.pending;
+  ok(ready && ready.id && ready.id !== quiz.current.id, 'chưa sinh sẵn câu');
+  quiz.answer(quiz.current.answer, 1);
+  eq(quiz.current, ready);
+  eq(quiz.pending, null);
+});
+
+test('câu Scratch có danh sách biến cho khung khối chỉ xem', () => {
+  const r = mulberry32(3);
+  let hit = 0;
+  for (let i = 0; i < 40; i++) {
+    const q = makeQuestion(23, r, 2, ENV);
+    for (const sc of q.view.scripts) { ok(Array.isArray(sc.variables), 'thiếu variables'); if (sc.variables.length) hit++; }
+  }
+  ok(hit > 0, 'chương 23 phải có câu dùng biến');
+});
+
+test('câu hỏi hình vẽ (Robotics chương 1, Python chương 35): 4 lựa chọn đều là tên hình thật, không có lựa chọn độn "?"', () => {
+  for (const ch of [1, 35]) {
+    const r = mulberry32(11 + ch);
+    let n = 0;
+    for (let i = 0; i < 400 && n < 40; i++) {
+      const q = makeQuestion(ch, r, 1 + (i % 3), ENV);
+      if (q.kind !== 'go-shape' && !q.id.startsWith('shape:')) continue;
+      n++;
+      for (const c of q.choices) ok(!/\?/.test(typeof c === 'string' ? c : c.vi), 'lựa chọn độn: ' + JSON.stringify(q.choices));
+    }
+    ok(n > 0, 'chương ' + ch + ' không sinh được câu hình vẽ');
+  }
+});
+
 run('Game vượt ải: câu hỏi cả 3 môn');

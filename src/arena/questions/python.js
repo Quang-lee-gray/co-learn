@@ -20,6 +20,8 @@ const SHAPES = {
   6: { vi: 'lục giác', en: 'hexagon' }, 7: { vi: 'thất giác', en: 'heptagon' }, 8: { vi: 'bát giác', en: 'octagon' },
 };
 export const shapeName = (n) => SHAPES[n] || { vi: `hình ${n} cạnh`, en: `${n}-sided shape` };
+// lựa chọn sai cho câu "vẽ ra hình gì": các hình gần số cạnh nhất trước (n±1, n±2…), luôn đủ 3 tên hình thật khác nhau
+export const shapeWrongs = (n) => [1, -1, 2, -2, 3, -3, 4, -4, 5].map((d) => n + d).filter((k) => k >= 3 && k <= 8 && k !== n).map(shapeName);
 const lines = (r) => (r.world ? r.world.items.filter((x) => x.t === 'line') : []);
 
 const CH32 = [
@@ -258,7 +260,7 @@ const CH35 = [
         prompt: SHAPE,
         code: `import turtle\n${head}for i in range(${diff === 3 ? 'n' : n}):\n    turtle.forward(60)\n    ${turn}`,
         truth: (r) => shapeName(lines(r).length),
-        wrong: [shapeName(n + 1), shapeName(n - 1 >= 3 ? n - 1 : n + 2), shapeName(n + 2 <= 8 ? n + 2 : n - 2)],
+        wrong: shapeWrongs(n),
         explain: { vi: `Lặp ${n} lần, mỗi lần vẽ một cạnh rồi quay 360 / ${n} độ: ${n} cạnh.`, en: `${n} loops, one side each and a 360 / ${n}° turn: ${n} sides.` },
       };
     },

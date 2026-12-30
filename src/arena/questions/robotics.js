@@ -6,7 +6,7 @@ import { expandBlocks } from '../../lessons/compactBlocks.js';
 import { Runner } from '../../runtime/runner.js';
 import { normalizeField } from '../../engine/field.js';
 import { int, pick, shuffle, buildChoices } from './common.js';
-import { shapeName } from './python.js';
+import { shapeName, shapeWrongs } from './python.js';
 
 export const CELL = 30;
 export const COLS = 6;
@@ -133,7 +133,7 @@ const CH1 = [
       const run = runGo(compact, normalizeField({ id: 'arena-pen', width: 300, height: 300, border: false, grid: false, penDown: true, start: { x: 150, y: 80, heading: 0 } }), env);
       if (!run.ok || run.trail < 3) return null;
       const truth = shapeName(run.trail);
-      const { choices, answer } = buildChoices(truth, [shapeName(n + 1), shapeName(n - 1 >= 3 ? n - 1 : n + 2), shapeName(n === 4 ? 6 : 4), shapeName(n + 2)], rand);
+      const { choices, answer } = buildChoices(truth, shapeWrongs(run.trail), rand);
       return {
         id: 'shape:' + n + ':' + side, kind: 'go-shape', prompt: DRAWS, choices, answer, view: { type: 'go', state: run.state }, sim: { field: run.field },
         explain: { vi: `Lặp ${n} lần, mỗi lần vẽ một cạnh rồi rẽ ${360 / n}°: ${n} cạnh.`, en: `${n} loops, each draws one side and turns ${360 / n}°: ${n} sides.` },

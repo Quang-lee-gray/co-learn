@@ -4,11 +4,16 @@
 import { t, getLang, onLangChange } from '../i18n.js';
 import { escapeHtml } from '../dialogs.js';
 import { icon } from '../icons.js';
-import { highlightPython } from '../codeview.js';
+import { QuestionView } from './questionView.js';
+import { QUESTION_CHAPTERS } from '../../arena/questions/index.js';
 import { gfxOpts, reportSlow, onGfxChange } from '../perf.js';
 import { UNITS } from '../../arena/units.js';
 import { createBattle, stepBattle, deploy, addEnergy, endState, drainEvents, advanceClock, STEP, MAX_ENERGY } from '../../arena/battle.js';
 import { createQuiz, diffForStage } from '../../arena/quiz.js';
+
+// chương có câu hỏi của từng môn (Robotics 1–4, Scratch 21–23, Python 31–35)
+const TRACK_RANGE = { robotics: [1, 19], scratch: [21, 29], python: [31, 39] };
+export const chaptersOf = (track) => { const [a, b] = TRACK_RANGE[track] || TRACK_RANGE.python; return QUESTION_CHAPTERS.filter((c) => c >= a && c <= b); };
 
 const pick = (o) => (o && (o[getLang()] || o.vi)) || '';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -26,7 +31,8 @@ const CARD_ART = {
 const fmtTime = (s) => { const v = Math.max(0, Math.ceil(s)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
 export class ArenaView {
-  // opts: { onHome(), load3D() -> Promise<{ArenaView3D}>, webgl: bool, isHealthOpen(): bool }
+  // opts: { onHome(), load3D() -> Promise<{ArenaView3D}>, webgl: bool, isHealthOpen(): bool,
+  //         env: { goPython(state) } (đổi khối GO sang Python cho câu hỏi Robotics), theme(), look() (màu khối) }
   constructor(root, opts) {
     this.root = root;
     this.opts = opts;
@@ -42,7 +48,7 @@ export class ArenaView {
     this.leave();
     this.cfg = { track, chapter, stage, seed };
     this.b = createBattle({ seed, stage });
-    this.quiz = createQuiz({ seed: seed + 7, diff: diffForStage(stage), now: 0 });
+    this.quiz = this.makeQuiz(chapter, seed);
     this.acc = 0;
     this.last = 0;
     this.sel = null;
@@ -75,12 +81,26 @@ export class ArenaView {
 
   $(sel) { return this.root.querySelector(sel); }
 
+  makeQuiz(chapter, seed) {
+    return createQuiz({ seed: seed + 7, diff: diffForStage(this.cfg.stage), chapter, env: this.opts.env || {}, now: this.b ? this.b.time : 0 });
+  }
+
+  // ô chọn chương (tạm thời, đợt 3 thay bằng bản đồ ải): chỉ đổi bộ câu hỏi, trận vẫn tiếp tục
+  setChapter(chapter) {
+    if (!chaptersOf(this.cfg.track).includes(chapter) || chapter === this.cfg.chapter) return;
+    this.cfg.chapter = chapter;
+    this.quiz = this.makeQuiz(chapter, this.cfg.seed + chapter);
+    this.qKey = null;
+    this.renderText();
+  }
+
   renderShell() {
     this.root.innerHTML = `
       <div class="ar">
         <header class="ar-top">
           <button class="btn ar-home" data-ar="home" aria-label="${escapeHtml(t('arena.home'))}">${icon('chevronLeft', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>
           <div class="ar-title"><b data-ar-text="title"></b><small data-ar-text="sub"></small></div>
+          <label class="ar-chapter-pick"><span class="sr-only" data-ar-text="pick"></span><select class="ar-chapter" data-ar="chapter">${chaptersOf(this.cfg.track).map((c) => `<option value="${c}"${c === this.cfg.chapter ? ' selected' : ''}></option>`).join('')}</select></label>
           <div class="ar-clock" aria-live="off">${icon('clock', 18)}<span data-ar="time">3:00</span></div>
           <div class="ar-crowns" aria-label="crowns"><span class="ar-cr me" data-ar="cr0">0</span>${icon('trophy', 18)}<span class="ar-cr foe" data-ar="cr1">0</span></div>
           <button class="btn ar-pause" data-ar="pause" aria-label="${escapeHtml(t('arena.pause'))}">${icon('pause', 18)}</button>
@@ -95,7 +115,7 @@ export class ArenaView {
           <aside class="ar-quiz" aria-live="polite">
             <div class="ar-q-head"><b data-ar-text="question"></b><span class="ar-streak" data-ar="streak"></span></div>
             <p class="ar-q-prompt" data-ar="prompt"></p>
-            <pre class="ar-q-code" data-ar="code"></pre>
+            <div class="ar-q-view" data-ar="view"></div>
             <div class="ar-q-choices" data-ar="choices"></div>
             <div class="ar-q-timer"><i data-ar="qtime"></i></div>
             <p class="ar-q-explain" data-ar="explain" hidden></p>
@@ -116,6 +136,9 @@ export class ArenaView {
     this.root.querySelector('.ar-cards').addEventListener('pointerdown', (e) => this.onCardDown(e));
     const cv = this.$('.ar-canvas');
     cv.addEventListener('click', (e) => this.onStageClick(e));
+    this.$('[data-ar="chapter"]').addEventListener('change', (e) => this.setChapter(Number(e.target.value)));
+    if (this.qv) this.qv.dispose();
+    this.qv = new QuestionView(this.$('[data-ar="view"]'), { theme: this.opts.theme, look: this.opts.look, inputLabel: () => t('arena.input') });
     this.renderText();
     this.renderCards();
     this.renderQuestion();
@@ -129,6 +152,10 @@ export class ArenaView {
     set('sub', `${t('arena.stage', { n: this.cfg.stage })} · ${t('arena.chapter.' + this.cfg.chapter)}`);
     set('question', t('arena.question'));
     set('next', t('arena.next'));
+    set('pick', t('arena.pickChapter'));
+    for (const o of this.root.querySelectorAll('.ar-chapter option')) o.textContent = t('arena.chapter.' + o.value);
+    const sel = this.$('.ar-chapter');
+    if (sel) sel.setAttribute('aria-label', t('arena.pickChapter'));
     const home = this.$('[data-ar="home"] span');
     if (home) home.textContent = t('arena.home');
     this.renderCards(true);
@@ -163,12 +190,22 @@ export class ArenaView {
     if (!force && key === this.qKey) return;
     this.qKey = key;
     this.$('[data-ar="prompt"]').textContent = pick(q.prompt);
-    this.$('[data-ar="code"]').innerHTML = q.code.split('\n').map((l) => highlightPython(l)).join('\n');
+    // vẽ lại phần đề khi đổi câu hoặc đổi ngôn ngữ (khối đổi chữ theo VI/EN); hiện đáp án thì giữ nguyên
+    const viewKey = q.id + '|' + getLang();
+    if (viewKey !== this.viewKey) { this.viewKey = viewKey; this.qv.show(q, getLang()); }
     const rv = this.quiz.reveal;
-    this.$('[data-ar="choices"]').innerHTML = q.choices.map((c, i) => `<button class="ar-choice${rv && i === rv.answer ? ' right' : ''}" data-choice="${i}" ${rv ? 'disabled' : ''}><kbd>${LETTERS[i]}</kbd><code>${escapeHtml(c)}</code></button>`).join('');
+    this.$('[data-ar="choices"]').innerHTML = q.choices.map((c, i) => `<button class="ar-choice${rv && i === rv.answer ? ' right' : ''}" data-choice="${i}" ${rv ? 'disabled' : ''}><kbd>${LETTERS[i]}</kbd><code>${escapeHtml(this.choiceText(q, c))}</code></button>`).join('');
     const ex = this.$('[data-ar="explain"]');
     ex.hidden = !rv;
-    if (rv) ex.innerHTML = `<b>${escapeHtml(t('arena.wrong', { a: q.choices[rv.answer] }))}</b><br>${escapeHtml(pick(rv.explain))}`;
+    if (rv) ex.innerHTML = `<b>${escapeHtml(t('arena.wrong', { a: this.choiceText(q, q.choices[rv.answer]) }))}</b><br>${escapeHtml(pick(rv.explain))}`;
+    // sinh sẵn câu sau khi trình duyệt đã vẽ xong câu này
+    clearTimeout(this.preT);
+    this.preT = setTimeout(() => { if (this.running && this.quiz) this.quiz.prefetch(); }, 0);
+  }
+
+  choiceText(q, c) {
+    const s = typeof c === 'string' ? c : pick(c);
+    return q.kind === 'go-grid' ? t('arena.cell', { c: s }) : s;
   }
 
   // ---------- 3D ----------
@@ -414,11 +451,21 @@ export class ArenaView {
     this.offs = [];
     if (this.dragOff) { this.dragOff(); this.dragOff = null; }
     if (this.view) { this.view.dispose(); this.view = null; }
+    if (this.qv) { this.qv.dispose(); this.qv = null; }
+    this.viewKey = null;
+    clearTimeout(this.preT);
     clearTimeout(this.bannerT);
     clearTimeout(this.msgT);
   }
 
   // ---------- cho kiểm thử ----------
+  // câu đang hỏi: loại, kiểu đề, chương, số khung khối Blockly đang vẽ
+  debugQuestion() {
+    if (!this.quiz) return null;
+    const q = this.quiz.current;
+    return { id: q.id, kind: q.kind, viewType: (q.view && q.view.type) || 'code', chapter: this.cfg.chapter, choices: q.choices.map((c) => this.choiceText(q, c)), answer: q.answer, frames: this.qv ? this.qv.previews.length : 0, pending: !!this.quiz.pending };
+  }
+
   debug() {
     const b = this.b;
     if (!b) return null;

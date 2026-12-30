@@ -1,7 +1,7 @@
 // Trình soạn khối của sân khấu: một khu soạn Blockly dùng chung, nạp kịch bản của nhân vật đang chọn.
 // Biến dùng chung cho mọi nhân vật (lưu ở dự án).
 import * as Blockly from 'blockly/core';
-import { ensureBlocklySetup, applyBlockLocale, CATEGORY_ICONS, EXTRA_BLOCK_MSGS, CONTINUOUS_PLUGINS, attachPaletteTools } from '../blocks/editor.js';
+import { ensureBlocklySetup, applyBlockLocale, CATEGORY_ICONS, EXTRA_BLOCK_MSGS, CONTINUOUS_PLUGINS, attachPaletteTools, renderStatePreview } from '../blocks/editor.js';
 import { getBlockTheme } from '../blocks/theme.js';
 import { icon } from '../icons.js';
 import { installBlockIcons, setCurrentLook, markRendered, applyLook, attachLookButton, registerIconCategory, toLook } from '../blocks/blockLook.js';
@@ -37,6 +37,16 @@ function defineOnce() {
   defined = true;
   for (const c of STUDIO_CATEGORIES) CATEGORY_ICONS['st-' + c.id] = c.icon;
   EXTRA_BLOCK_MSGS.push(STUDIO_MSGS);
+}
+
+// Vẽ kịch bản Scratch của một nhân vật (chỉ xem) — ô câu hỏi của Vượt ải (bản 2.21.0-beta.23)
+let studioDefined = false;
+export function renderStudioPreview(container, state, opts = {}) {
+  ensureBlocklySetup();
+  defineOnce();
+  applyBlockLocale(opts.lang || 'vi');
+  if (!studioDefined) { Blockly.defineBlocksWithJsonArray(STUDIO_BLOCK_DEFS); studioDefined = true; }
+  return renderStatePreview(container, state, opts);
 }
 
 export class StudioEditor {

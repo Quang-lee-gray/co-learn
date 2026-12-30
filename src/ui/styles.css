@@ -3590,11 +3590,24 @@ html[data-lite] .rscreen { animation: none; box-shadow: 0 4px 10px rgba(15, 23, 
 .ar-streak { min-width: 40px; text-align: center; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 24px; color: #EA580C; }
 .ar-q-prompt { margin: 0; font-weight: 700; }
 .ar-q-code { margin: 0; padding: 10px 12px; border-radius: 12px; background: #0F172A; color: #E2E8F0; font: 600 15px/1.5 "JetBrains Mono", Consolas, monospace; white-space: pre; overflow-x: auto; }
-.ar-q-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ar-choice { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg, #fff); color: var(--text); cursor: pointer; text-align: left; transition: transform .08s, border-color .15s; }
+/* đợt 2 (2.21.0-beta.23): phần đề vẽ theo môn — code, khối GO / Scratch chỉ xem, lưới sân robot */
+.ar-q-view { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ar-q-input { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); }
+.ar-q-input code { font: 600 14px "JetBrains Mono", Consolas, monospace; color: var(--text); }
+.ar-q-blocks { width: 100%; max-height: 240px; border-radius: 12px; background: var(--hover); overflow: hidden; }
+.ar-q-blocks .blocklyMainBackground { fill: transparent !important; stroke: none; }
+.ar-q-sprite { display: flex; flex-direction: column; gap: 4px; }
+.ar-q-who { font-weight: 700; font-size: 13px; color: var(--muted); }
+.ar-q-gridwrap { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ar-q-gridwrap .ar-q-blocks { align-self: stretch; }
+.ar-q-grid { flex: none; width: 160px; height: 160px; border-radius: 10px; border: 1px solid var(--border); }
+.ar-chapter-pick select { max-width: 230px; min-height: 36px; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: 600 13px var(--font, sans-serif); }
+@media (max-width: 900px) { .ar-chapter-pick select { max-width: 140px; } }
+.ar-q-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ar-choice { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg, #fff); color: var(--text); cursor: pointer; text-align: left; transition: transform .08s, border-color .15s; }
 .ar-choice:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); }
 .ar-choice:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
-.ar-choice code { font: 700 15px "JetBrains Mono", Consolas, monospace; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.ar-choice code { min-width: 0; font: 700 15px "JetBrains Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ar-choice kbd, .ar-card kbd { font: 700 11px var(--font, sans-serif); padding: 1px 6px; border-radius: 6px; background: var(--hover); color: var(--muted); }
 .ar-choice.right { border-color: #059669; background: #D1FAE5; color: #064E3B; }
 [data-theme="dark"] .ar-choice.right { background: #064E3B; color: #D1FAE5; }

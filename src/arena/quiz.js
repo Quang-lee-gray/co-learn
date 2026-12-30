@@ -27,8 +27,10 @@ export function createQuiz({ seed = 1, diff = 1, chapter = 31, env = {}, make = 
     return q;
   };
   const quiz = {
-    current: null, startedAt: now, streak: 0, asked: 0, correct: 0, lockedUntil: -Infinity, reveal: null,
-    next(t) { this.current = fresh(); this.startedAt = t; this.reveal = null; this.lockedUntil = -Infinity; },
+    current: null, pending: null, startedAt: now, streak: 0, asked: 0, correct: 0, lockedUntil: -Infinity, reveal: null,
+    // sinh sẵn câu tiếp theo lúc rảnh (giao diện gọi sau khi vẽ câu hiện tại) để lúc em bấm trả lời không bị khựng
+    prefetch() { if (!this.pending) this.pending = fresh(); return this.pending; },
+    next(t) { this.current = this.pending || fresh(); this.pending = null; this.startedAt = t; this.reveal = null; this.lockedUntil = -Infinity; },
     // i: lựa chọn em bấm. null = bỏ qua (đang khoá / đã hết giờ)
     answer(i, t) {
       if (t < this.lockedUntil || this.reveal) return null;

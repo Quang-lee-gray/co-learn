@@ -62,7 +62,7 @@ import { loadProgress, saveProgress, saveProgressSync } from './progressStore.js
 import { listProjects, loadProject as loadStoredProject, saveProject, saveProjectSync } from './projectStore.js';
 import { renderHome, starsHtml } from './home.js';
 import { load3D, webglSupported } from './view3d/loader.js';
-import { ArenaView } from './arena/arenaView.js';
+import { ArenaView, chaptersOf } from './arena/arenaView.js';
 import { LessonPanel } from './lessonPanel.js';
 import { showWin } from './celebrate.js';
 import { openLeaderboard, fetchLeaderboard, monthShort } from './leaderboard.js';
@@ -2280,7 +2280,7 @@ function renderHomeView() {
     english: () => showEnglish(),
     rush: () => showRushPicker(),
     build: () => showBuild(),
-    arena: () => showArena(),
+    arena: (chapter) => showArena({ chapter }),
     // đeo một huy hiệu đã đạt làm danh hiệu cạnh tên
     wear: (id) => {
       if (!wearTitle(app.progress, app.track, id)) return;
@@ -2337,8 +2337,8 @@ async function showBuild() {
 }
 
 // Vượt ải – Đấu trường Code (bản 2.21.0-beta.22): trận đấu tháp 3D, giải câu hỏi nhanh để có năng lượng thả quân.
-// Đợt 1: chỉ môn Python, câu hỏi chương 1, ải 1.
-async function showArena(stage = 1) {
+// Đợt 2 (2.21.0-beta.23): cả 3 môn; chương = chương của bài em đang học (trang chủ truyền vào), ải 1.
+async function showArena({ chapter, stage = 1 } = {}) {
   if (!app.profile) return;
   await leaveWorkspace();
   app.lesson = null;
@@ -2349,10 +2349,14 @@ async function showArena(stage = 1) {
       load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),
       webgl: webglSupported(),
       isHealthOpen: () => !!(app.health && app.health.overlay),
+      env: { goPython: (state) => pythonFromState(state) },
+      theme: () => app.settings.theme,
+      look: () => lookFromSettings(app.settings),
     });
   }
   setView('arena');
-  app.arena.open({ track: 'python', chapter: 31, stage });
+  const chs = chaptersOf(app.track);
+  app.arena.open({ track: app.track, chapter: chs.includes(chapter) ? chapter : chs[0], stage });
 }
 
 function attachComments(host) {
@@ -3349,6 +3353,7 @@ async function main() {
       set: (o) => app.arena && app.arena.debugSet(o),
       screenOf: (x, y) => (app.arena ? app.arena.screenOf(x, y) : null),
       running: () => !!(app.arena && app.arena.running),
+      question: () => (app.arena ? app.arena.debugQuestion() : null),
     },
     view3d: () => ({ on: is3d(), cam: app.settings.cam3d, stats: app.view3d ? app.view3d.stats() : null }),
     setView3d: (on) => setView3d(on),

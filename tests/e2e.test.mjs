@@ -1769,10 +1769,63 @@ test('vượt ải: máy yếu không bóng đổ, máy không có WebGL thì b�
   }, undefined, { ...PY_HOME, init: () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; } });
 });
 
-test('vượt ải: chỉ có ở môn Python trong đợt này', () => withApp(async (page) => {
-  await page.waitForSelector('#home:not([hidden])');
-  eq(await page.$('.hero-arena'), null);
+// Đợt 2 (bản 2.21.0-beta.23): câu hỏi tự sinh cho cả 3 môn — khối VEXcode GO / Scratch chỉ xem, lưới sân robot
+const arenaQ = (page) => page.evaluate(() => window.__robonhi.arena.question());
+
+test('vượt ải Robotics: câu hỏi có khối VEXcode GO chỉ xem và lưới sân; đổi VI/EN vẽ lại khối', () => withApp(async (page, problems) => {
+  await openArena(page);
+  const q = await arenaQ(page);
+  ok(['go-grid', 'go-shape', 'go-output'].includes(q.kind), q.kind);
+  eq(q.chapter >= 1 && q.chapter <= 4, true);
+  await page.waitForSelector('.ar-q-view .ar-q-blocks .blocklySvg');
+  if (q.viewType === 'grid') ok(await page.$('.ar-q-view canvas.ar-q-grid'), 'thiếu lưới sân');
+  const vi = (await page.textContent('.ar-q-view .ar-q-blocks')).trim();
+  ok(vi.length > 0, 'khối trống');
+  // 4 nút trả lời nằm gọn trong ô câu hỏi
+  const fit = await page.evaluate(() => { const box = document.querySelector('.ar-quiz').getBoundingClientRect(); return [...document.querySelectorAll('.ar-choice')].every((b) => b.getBoundingClientRect().right <= box.right + 1); });
+  ok(fit, 'nút trả lời tràn ra ngoài ô câu hỏi');
+  await shot(page, 'arena-go');
+  await page.click('#btnLang');
+  await page.waitForFunction((v) => { const e = document.querySelector('.ar-q-view .ar-q-blocks'); return e && e.textContent.trim() && e.textContent.trim() !== v; }, vi);
+  eq(await page.$$eval('.ar-q-view .injectionDiv', (e) => e.length), q.frames);
+  await page.click('#btnLang');
+  eq(problems, []);
 }, undefined, { level: 1, seed: { view: 'home', id: null } }));
+
+test('vượt ải Scratch: câu hỏi hiện khối Scratch chỉ xem', () => withApp(async (page, problems) => {
+    await openArena(page);
+    const q = await arenaQ(page);
+    ok(q.kind.startsWith('sc-'), q.kind);
+    eq(q.viewType, 'scratch');
+    await page.waitForSelector('.ar-q-view .ar-q-blocks .blocklySvg');
+    ok((await page.textContent('.ar-q-view .ar-q-who')).trim().length > 0, 'thiếu tên nhân vật');
+    await shot(page, 'arena-scratch');
+    eq(problems, []);
+}, undefined, { level: 2, seed: { view: 'home', id: null } }));
+
+test('vượt ải: trả lời 15 câu Robotics vẫn chỉ còn 1 khung khối', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));
+  for (let i = 0; i < 15; i++) {
+    const before = (await arenaQ(page)).id;
+    await page.evaluate(() => window.__robonhi.arena.answerRight());
+    await page.waitForFunction((b) => window.__robonhi.arena.question().id !== b, before);
+  }
+  const q = await arenaQ(page);
+  await page.waitForFunction((n) => document.querySelectorAll('.ar-q-view .injectionDiv').length === n, q.frames);
+  eq(await page.evaluate(() => document.querySelectorAll('#arena .injectionDiv').length), q.frames);
+  ok(q.frames >= 1 && q.frames <= 3, 'số khung khối lạ: ' + q.frames);
+  eq(problems, []);
+}, undefined, { level: 1, seed: { view: 'home', id: null } }));
+
+test('vượt ải: chọn chương trong trận đổi bộ câu hỏi', () => withApp(async (page, problems) => {
+  await openArena(page);
+  eq((await arenaQ(page)).chapter, 31);
+  await page.selectOption('.ar-chapter', '35');
+  await page.waitForFunction(() => { const q = window.__robonhi.arena.question(); return q && q.chapter === 35; });
+  ok((await page.textContent('.ar-q-view')).includes('turtle'), 'chương 35 phải là câu hỏi rùa');
+  eq(problems, []);
+}, undefined, PY_HOME));
 
 test('danh hiệu cạnh tên (2.21.0-beta.16): đạt huy hiệu thì hiện dải danh hiệu phát sáng dưới tên + hàng huy hiệu nhỏ; bấm để đổi danh hiệu đang đeo', () => withApp(async (page, problems) => {
   await page.waitForSelector('.home-hero');
