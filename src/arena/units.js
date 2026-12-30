@@ -1,0 +1,50 @@
+// Đấu trường Code (bản 2.21.0-beta.22): chỉ số quân, tháp và sân. Quân tự nghĩ theo chủ đề lập trình — không lấy tên / hình
+// nhân vật của game nào. Bên em là đội Cố Learn, bên địch là lũ Bọ Lỗi (cùng kiểu đánh, khác hình và tên).
+// Đơn vị: ô (tile). Thời gian: giây. rate = số giây giữa hai đòn. Chỉ số cân bằng bằng tests/arena.test.mjs ("cân bằng ải 1").
+
+// sân 18 × 32 ô: x trái → phải, y từ sau lưng em (0) tới sau lưng địch (32); sông ở giữa, 2 cầu
+export const FIELD = { W: 18, L: 32, riverY0: 15.5, riverY1: 16.5, bridges: [3.5, 14.5], bridgeHalf: 1 };
+
+export const UNITS = {
+  knight: {
+    id: 'knight', cost: 3, count: 1, hp: 700, dmg: 75, rate: 1.1, range: 0.8, speed: 1.0, splash: 0, targets: 'any', radius: 0.45,
+    name: { vi: 'Hiệp sĩ Code', en: 'Code Knight' }, bug: { vi: 'Bọ Cú pháp', en: 'Syntax Bug' },
+  },
+  archer: {
+    id: 'archer', cost: 3, count: 2, hp: 250, dmg: 45, rate: 1.0, range: 5, speed: 1.1, splash: 0, targets: 'any', radius: 0.35,
+    name: { vi: 'Cung thủ Bit', en: 'Bit Archer' }, bug: { vi: 'Bọ Chia cho 0', en: 'Divide-by-Zero Bug' },
+  },
+  shield: {
+    id: 'shield', cost: 5, count: 1, hp: 2000, dmg: 120, rate: 1.5, range: 0.8, speed: 0.6, splash: 0, targets: 'towers', radius: 0.7,
+    name: { vi: 'Robot Khiên', en: 'Shield Bot' }, bug: { vi: 'Bọ Tràn bộ nhớ', en: 'Memory Leak Bug' },
+  },
+  mage: {
+    id: 'mage', cost: 4, count: 1, hp: 450, dmg: 110, rate: 1.4, range: 5, speed: 1.0, splash: 1.5, targets: 'any', radius: 0.4,
+    name: { vi: 'Pháp sư Vòng lặp', en: 'Loop Wizard' }, bug: { vi: 'Bọ Lặp vô tận', en: 'Infinite Loop Bug' },
+  },
+  pixels: {
+    id: 'pixels', cost: 2, count: 6, hp: 60, dmg: 35, rate: 0.8, range: 0.6, speed: 1.6, splash: 0, targets: 'any', radius: 0.25,
+    name: { vi: 'Bầy Pixel', en: 'Pixel Swarm' }, bug: { vi: 'Bầy Lỗi chính tả', en: 'Typo Swarm' },
+  },
+  cart: {
+    id: 'cart', cost: 4, count: 1, hp: 900, dmg: 200, rate: 1.2, range: 0.8, speed: 1.8, splash: 0, targets: 'towers', radius: 0.6,
+    name: { vi: 'Xe Lệnh', en: 'Command Cart' }, bug: { vi: 'Bọ Treo máy', en: 'Freeze Bug' },
+  },
+};
+
+export const UNIT_IDS = Object.keys(UNITS);
+
+export const TOWERS = {
+  guard: { hp: 1400, dmg: 60, rate: 0.8, range: 7, radius: 1.2 },
+  castle: { hp: 2400, dmg: 80, rate: 1.0, range: 7, radius: 1.6 },
+};
+
+// vị trí tháp bên em; bên địch là ảnh gương y' = 32 − y
+export const TOWER_POS = [
+  { key: 'left', x: 3.5, y: 6 },
+  { key: 'right', x: 14.5, y: 6 },
+  { key: 'castle', x: 9, y: 2.5 },
+];
+
+// bộ bài đợt 1: 6 thẻ (4 trên tay + thẻ tiếp + 1 chờ)
+export const DECK1 = ['knight', 'archer', 'pixels', 'mage', 'cart', 'shield'];
