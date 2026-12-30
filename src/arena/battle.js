@@ -2,7 +2,7 @@
 // (số ngẫu nhiên lưu trong trận nên chụp / so trạng thái được). Phần vẽ 3D và giao diện chỉ đọc trạng thái này.
 //   b.units: quân hai bên · b.towers: 6 tháp · b.energy: [em, địch] 0–10 · b.events: sự kiện cho hiệu ứng (drainEvents)
 //   b.stats: { asked, correct } do ô câu hỏi cập nhật — dùng để tính sao khi hết trận
-import { UNITS, TOWERS, TOWER_POS, DECK1, FIELD } from './units.js';
+import { UNITS, TOWERS, TOWER_POS, DECK1, FIELD, levelMul } from './units.js';
 import { enemyPlan, enemyStep } from './enemy.js';
 
 export const STEP = 0.1;
@@ -21,7 +21,7 @@ export function rand(b) {
 
 const cardsOf = (deck) => ({ hand: deck.slice(0, 4), next: deck[4] || deck[0], queue: deck.slice(5) });
 
-export function createBattle({ seed = 1, stage = 1, deck = DECK1, enemy = true } = {}) {
+export function createBattle({ seed = 1, stage = 1, deck = DECK1, enemy = true, levels = {} } = {}) {
   const towers = [];
   for (const side of [0, 1]) {
     for (const p of TOWER_POS) {
@@ -37,6 +37,7 @@ export function createBattle({ seed = 1, stage = 1, deck = DECK1, enemy = true }
     rng: (seed * 2654435761) | 0,
     uid: 0, over: false, result: null, lastMinute: false,
     stats: { asked: 0, correct: 0 },
+    levels: { ...levels },   // cấp thẻ của em (đợt 4) — quân địch luôn cấp 1
     enemy: null,
   };
   const plan = enemyPlan(stage);
@@ -61,26 +62,47 @@ export function deploy(b, side, handIndex, x, y) {
   const kind = holder.hand[handIndex];
   const def = UNITS[kind];
   if (!def) return { ok: false, reason: 'card' };
-  if (!inZone(side, x, y)) return { ok: false, reason: 'zone' };
+  // phép thả được mọi nơi trên sân; quân chỉ thả ở nửa sân mình
+  if (def.spell ? !(x >= 0 && x <= FIELD.W && y >= 0 && y <= FIELD.L) : !inZone(side, x, y)) return { ok: false, reason: 'zone' };
   if (b.energy[side] + 1e-9 < def.cost) return { ok: false, reason: 'energy' };
   b.energy[side] = Math.max(0, b.energy[side] - def.cost);
   holder.hand[handIndex] = holder.next;
   holder.next = holder.queue.length ? holder.queue.shift() : kind;
   if (holder.next !== kind) holder.queue.push(kind);
+  if (def.spell) { castSpell(b, side, kind, x, y); return { ok: true, kind }; }
   spawnUnits(b, side, kind, x, y);
   b.events.push({ t: 'spawn', side, kind, x, y, n: def.count });
   return { ok: true, kind };
 }
 
+const mulOf = (b, side, kind) => (side === 0 ? levelMul(b.levels[kind]) : 1);
+
+// phép (đợt 4): sấm — sát thương vùng (tháp nhận towerPct); khiên — đồng đội trong vùng giảm sát thương trong dur giây
+function castSpell(b, side, kind, x, y) {
+  const sp = UNITS[kind].spell;
+  b.events.push({ t: 'spell', side, kind, x, y, r: sp.radius });
+  if (sp.guard) {
+    for (const u of b.units) if (u.side === side && u.hp > 0 && Math.hypot(u.x - x, u.y - y) <= sp.radius) { u.guard = sp.guard; u.guardUntil = b.time + sp.dur; }
+    return;
+  }
+  const dmg = UNITS[kind].dmg * mulOf(b, side, kind);
+  for (const v of b.units) if (v.side !== side && v.hp > 0 && Math.hypot(v.x - x, v.y - y) <= sp.radius) damageUnit(b, v, dmg, kind);
+  for (const t of b.towers) {
+    if (t.side !== side && t.alive && Math.hypot(t.x - x, t.y - y) <= sp.radius + t.radius) damageTower(b, t, dmg * sp.towerPct, kind);
+  }
+}
+
 function spawnUnits(b, side, kind, x, y) {
   const def = UNITS[kind];
+  const mul = mulOf(b, side, kind);
+  const hp = Math.round(def.hp * mul);
   for (let i = 0; i < def.count; i++) {
     // đàn nhiều con: xếp vòng tròn nhỏ quanh điểm thả
     const a = (i / def.count) * Math.PI * 2;
     const r = def.count > 1 ? 0.35 + 0.15 * (i % 2) : 0;
     const ux = Math.max(0.3, Math.min(FIELD.W - 0.3, x + Math.cos(a) * r));
     const uy = y + Math.sin(a) * r;
-    b.units.push({ uid: ++b.uid, kind, side, x: ux, y: uy, hp: def.hp, maxHp: def.hp, state: 'wait', target: null, cd: 0, wait: DEPLOY_WAIT, facing: side ? Math.PI : 0 });
+    b.units.push({ uid: ++b.uid, kind, side, x: ux, y: uy, hp, maxHp: hp, dmgMul: mul, state: 'wait', target: null, cd: 0, wait: DEPLOY_WAIT, facing: side ? Math.PI : 0 });
   }
 }
 
@@ -105,9 +127,23 @@ function pickTarget(b, u) {
   const def = UNITS[u.kind];
   const foe = 1 - u.side;
   let best = null, bestD = SIGHT;
+  if (def.targets === 'allies') {
+    // thợ sửa lỗi: bám theo đồng đội gần nhất (ưu tiên quân đang mất máu); không có đồng đội thì đứng sau tháp nhà
+    let hurt = null, hd = SIGHT * 2, any = null, ad = SIGHT * 2;
+    for (const v of b.units) {
+      if (v.side !== u.side || v === u || v.hp <= 0 || UNITS[v.kind].heal) continue;
+      const d = dist(u, v);
+      if (v.hp < v.maxHp && d < hd) { hd = d; hurt = v; }
+      if (d < ad) { ad = d; any = v; }
+    }
+    const v = hurt || any;
+    if (v) return { type: 'ally', ref: v };
+    return null;
+  }
   if (def.targets === 'any') {
     for (const v of b.units) {
       if (v.side !== foe || v.hp <= 0) continue;
+      if (UNITS[v.kind].flying && !def.hitsAir) continue;
       const d = edgeDist(u, v);
       if (d < bestD) { bestD = d; best = { type: 'unit', ref: v }; }
     }
@@ -144,7 +180,7 @@ function hit(b, attacker, kind, target, dmg) {
   if (def && def.splash > 0) {
     const cx = target.ref.x, cy = target.ref.y;
     for (const v of b.units) {
-      if (v.side === target.ref.side && v.hp > 0 && Math.hypot(v.x - cx, v.y - cy) <= def.splash) damageUnit(b, v, dmg, kind);
+      if (v.side === target.ref.side && v.hp > 0 && Math.hypot(v.x - cx, v.y - cy) <= def.splash && (def.hitsAir || !UNITS[v.kind].flying)) damageUnit(b, v, dmg, kind);
     }
     if (target.type === 'tower') damageTower(b, target.ref, dmg, kind);
     return;
@@ -153,6 +189,7 @@ function hit(b, attacker, kind, target, dmg) {
   else damageTower(b, target.ref, dmg, kind);
 }
 function damageUnit(b, v, dmg, by) {
+  if (v.guardUntil > b.time) dmg *= 1 - v.guard;
   v.hp -= dmg;
   b.events.push({ t: 'hit', target: 'unit', uid: v.uid, side: v.side, by, dmg, x: v.x, y: v.y });
 }
@@ -160,6 +197,20 @@ function damageTower(b, t, dmg, by) {
   if (!t.alive) return;
   t.hp -= dmg;
   b.events.push({ t: 'hit', target: 'tower', key: t.key, side: t.side, by, dmg, x: t.x, y: t.y });
+}
+
+// thợ sửa lỗi: mỗi heal.rate giây hồi heal.amount cho mọi đồng đội trong bán kính (không quá máu tối đa)
+function healStep(b, u, heal, dt) {
+  u.healCd = (u.healCd || 0) - dt;
+  if (u.healCd > 1e-9) return;
+  u.healCd = heal.rate;
+  const n = heal.amount * (u.dmgMul || 1);
+  for (const v of b.units) {
+    if (v.side !== u.side || v.hp <= 0 || v.hp >= v.maxHp || Math.hypot(v.x - u.x, v.y - u.y) > heal.radius) continue;
+    const add = Math.min(n, v.maxHp - v.hp);
+    v.hp += add;
+    b.events.push({ t: 'heal', side: v.side, uid: v.uid, n: add, x: v.x, y: v.y });
+  }
 }
 
 // hồi năng lượng tự động: +1 mỗi 6 giây, phút cuối +1 mỗi 3 giây (bên địch: theo nhịp của ải nếu có)
@@ -180,17 +231,20 @@ export function stepBattle(b, dt = STEP) {
     if (u.hp <= 0) continue;
     const def = UNITS[u.kind];
     if (u.wait > 0) { u.wait -= dt; continue; }
+    if (def.heal) healStep(b, u, def.heal, dt);
     const tg = pickTarget(b, u);
     u.target = tg ? (tg.type === 'unit' ? { type: 'unit', uid: tg.ref.uid } : { type: 'tower', side: tg.ref.side, key: tg.ref.key }) : null;
     if (!tg) { u.state = 'idle'; continue; }
     u.cd = Math.max(0, u.cd - dt);
-    if (edgeDist(u, tg.ref) <= def.range) {
+    if (tg.type === 'ally' && dist(u, tg.ref) <= def.range) { u.state = 'idle'; continue; }
+    if (tg.type !== 'ally' && edgeDist(u, tg.ref) <= def.range) {
       u.state = 'attack';
       u.facing = Math.atan2(tg.ref.x - u.x, tg.ref.y - u.y);
-      if (u.cd <= 0) { hit(b, u, u.kind, tg, def.dmg); u.cd = def.rate; }
+      if (u.cd <= 0) { hit(b, u, u.kind, tg, def.dmg * (u.dmgMul || 1)); u.cd = def.rate; }
     } else {
       u.state = 'walk';
-      const w = waypoint(u, tg.ref);
+      // quân bay đi thẳng, không cần cầu
+      const w = def.flying ? tg.ref : waypoint(u, tg.ref);
       const dx = w.x - u.x, dy = w.y - u.y, d = Math.hypot(dx, dy) || 1;
       const s = Math.min(def.speed * dt, d);
       u.x += (dx / d) * s;

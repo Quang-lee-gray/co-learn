@@ -2,7 +2,7 @@
 // sao), máy địch + cân bằng ải 1, câu hỏi Python chương 1 tự sinh (đáp án lấy từ chạy thật). Chạy: node tests/arena.test.mjs
 import { test, eq, ok, near, run } from './lib/assert.mjs';
 import {
-  UNITS, TOWERS, TOWER_POS, DECK1, PLAYER_UNIT_IDS,
+  UNITS, TOWERS, TOWER_POS, DECK1, PLAYER_UNIT_IDS, UNIT_IDS, levelMul,
 } from '../src/arena/units.js';
 import {
   createBattle, stepBattle, deploy, addEnergy, endState, starsFor, drainEvents, advanceClock,
@@ -182,8 +182,23 @@ test('đồng hồ: tab ẩn 60 s quay lại không chạy bù quá 3 bước', 
 });
 
 // người chơi giả: cứ 8 giây trả lời một câu (đúng với xác suất rate), có tiền là thả thẻ rẻ nhất, xen kẽ hai làn
-function botPlay(stage, rate, seed) {
-  const b = createBattle({ seed, stage });
+// người chơi giả: phép sấm vào quân địch đã sang nửa sân em, phép khiên lên nhóm quân em đi đầu (≥ 2 con);
+// còn lại thả quân rẻ nhất sau cầu, đổi làn sau mỗi lần thả
+function botAct(b, lane) {
+  for (let j = 0; j < 4; j++) {
+    const k = b.hand[j], sp = UNITS[k].spell;
+    if (!sp || b.energy[0] < UNITS[k].cost) continue;
+    if (k === 'zap') { const foe = b.units.filter((u) => u.side === 1 && u.y < 18); if (foe.length) { deploy(b, 0, j, foe[0].x, foe[0].y); return false; } }
+    else { const me = b.units.filter((u) => u.side === 0 && u.y > 14).sort((a, c) => c.y - a.y); if (me.length >= 2) { deploy(b, 0, j, me[0].x, me[0].y); return false; } }
+  }
+  let best = -1;
+  b.hand.forEach((k, j) => { if (UNITS[k].spell) return; if (best < 0 || UNITS[k].cost < UNITS[b.hand[best]].cost) best = j; });
+  if (best >= 0 && b.energy[0] >= UNITS[b.hand[best]].cost) { deploy(b, 0, best, lane ? 14.5 : 3.5, 12); return true; }
+  return false;
+}
+
+function botPlay(stage, rate, seed, deck) {
+  const b = createBattle(deck ? { seed, stage, deck } : { seed, stage });
   const r = mulberry32(seed * 7 + 3);
   let streak = 0, lane = 0;
   for (let i = 0; !b.over && i < 4000; i++) {
@@ -191,9 +206,7 @@ function botPlay(stage, rate, seed) {
       b.stats.asked++;
       if (r() < rate) { streak++; b.stats.correct++; addEnergy(b, 0, streak >= 3 ? 5 : streak === 2 ? 4 : 3); } else streak = 0;
     }
-    let best = -1;
-    b.hand.forEach((k, j) => { if (best < 0 || UNITS[k].cost < UNITS[b.hand[best]].cost) best = j; });
-    if (b.energy[0] >= UNITS[b.hand[best]].cost) { deploy(b, 0, best, lane ? 14.5 : 3.5, 12); lane = 1 - lane; }
+    if (botAct(b, lane)) lane = 1 - lane;
     stepBattle(b, 0.1);
   }
   return endState(b);
@@ -406,3 +419,113 @@ test('tháp bắn: mỗi phát có sự kiện shot (tháp nào, bắn vào đâ
 });
 
 run('Game vượt ải: trận đấu, câu hỏi');
+
+// ===== đợt 4 (bản 2.21.0-beta.25): thẻ mới, phép, quân bay, quân chữa, cấp thẻ =====
+const START8 = ['knight', 'archer', 'pixels', 'mage', 'cart', 'shield', 'medic', 'zap'];
+const put = (b, side, kind, x, y) => { b.units.push({ uid: ++b.uid, kind, side, x, y, hp: UNITS[kind].hp, maxHp: UNITS[kind].hp, state: 'wait', target: null, cd: 0, wait: 0, facing: 0 }); return b.units[b.units.length - 1]; };
+
+test('10 thẻ của em: 6 cũ + thợ sửa lỗi, rồng, phép sấm, phép khiên; phép không phải quân trên sân', () => {
+  eq(PLAYER_UNIT_IDS.length, 10);
+  for (const k of ['medic', 'dragon', 'zap', 'shieldspell']) ok(PLAYER_UNIT_IDS.includes(k), k);
+  ok(UNITS.zap.spell && UNITS.shieldspell.spell);
+  ok(!UNIT_IDS.includes('zap') && !UNIT_IDS.includes('shieldspell'), 'UNIT_IDS chỉ gồm quân có hình');
+  ok(UNIT_IDS.includes('dragon') && UNIT_IDS.includes('medic'));
+});
+
+test('phép thả được mọi nơi trên sân, không sinh quân, trừ năng lượng', () => {
+  const b = quiet(3); b.hand = ['zap', 'knight', 'archer', 'mage']; b.energy[0] = 6;
+  const r = deploy(b, 0, 0, 9, 26);
+  ok(r.ok, JSON.stringify(r)); eq(b.units.length, 0); near(b.energy[0], 3, 1e-9);
+  ok(drainEvents(b).some((e) => e.t === 'spell' && e.kind === 'zap' && e.side === 0));
+  b.hand[0] = 'zap'; b.energy[0] = 6;
+  eq(deploy(b, 0, 0, 9, 40).ok, false, 'ngoài sân vẫn bị chặn');
+});
+
+test('Phép Sấm Debug: quân địch trong vùng mất 260 máu, tháp chỉ mất 35%; quân ngoài vùng không sao', () => {
+  const b = quiet(4); b.hand = ['zap', 'knight', 'archer', 'mage']; b.energy[0] = 10;
+  const g = b.towers.find((t) => t.side === 1 && t.key === 'left');
+  const v = put(b, 1, 'knight', g.x + 1, g.y), far = put(b, 1, 'knight', g.x + 6, g.y);
+  const h0 = g.hp;
+  deploy(b, 0, 0, g.x, g.y);
+  near(UNITS.knight.hp - v.hp, 260, 1e-6); near(h0 - g.hp, 91, 1e-6); eq(far.hp, UNITS.knight.hp);
+});
+
+test('Phép Khiên Biên dịch: đồng đội trong vùng chịu nửa sát thương trong 4 giây', () => {
+  const b = quiet(5); b.hand = ['shieldspell', 'knight', 'archer', 'mage']; b.energy[0] = 10;
+  const a = put(b, 0, 'knight', 9, 10), c = put(b, 0, 'knight', 15, 10);
+  a.wait = c.wait = 999;
+  deploy(b, 0, 0, 9, 10);
+  const f1 = put(b, 1, 'knight', 9, 10.6), f2 = put(b, 1, 'knight', 15, 10.6);
+  f1.wait = f2.wait = 0;
+  const ha = a.hp, hc = c.hp;
+  stepBattle(b, 0.1);
+  near(ha - a.hp, UNITS.knight.dmg * 0.5, 1e-6); near(hc - c.hp, UNITS.knight.dmg, 1e-6);
+  steps(b, 4.1);
+  const h1 = a.hp; f1.cd = 0; stepBattle(b, 0.1);
+  near(h1 - a.hp, UNITS.knight.dmg, 1e-6);
+});
+
+test('Rồng bay: hiệp sĩ địch không đánh được, cung thủ và tháp đánh được', () => {
+  const b = quiet(6);
+  const d = put(b, 0, 'dragon', 9, 20);
+  const k = put(b, 1, 'knight', 9, 20.5);
+  for (let i = 0; i < 30; i++) stepBattle(b, 0.1);
+  eq(d.hp, UNITS.dragon.hp, 'hiệp sĩ đánh trúng rồng');
+  ok(k.hp < UNITS.knight.hp, 'rồng không đánh hiệp sĩ');
+  const b2 = quiet(7);
+  const d2 = put(b2, 0, 'dragon', 9, 21);
+  put(b2, 1, 'archer', 9, 24);
+  for (let i = 0; i < 30; i++) stepBattle(b2, 0.1);
+  ok(d2.hp < UNITS.dragon.hp, 'cung thủ không bắn được rồng');
+  const b3 = quiet(8);
+  const g = b3.towers.find((t) => t.side === 1 && t.key === 'left');
+  const d3 = put(b3, 0, 'dragon', g.x, g.y - 5);
+
+  for (let i = 0; i < 20; i++) stepBattle(b3, 0.1);
+  ok(d3.hp < UNITS.dragon.hp, 'tháp không bắn được rồng');
+});
+
+test('Thợ Sửa lỗi hồi máu đồng đội trong bán kính 2,5, không vượt quá máu tối đa, không đánh', () => {
+  const b = quiet(9);
+  const m = put(b, 0, 'medic', 9, 8);
+  const a = put(b, 0, 'knight', 10, 8); a.hp = 300; a.wait = 999;
+  const far = put(b, 0, 'knight', 9, 14); far.hp = 300; far.wait = 999;
+  const full = put(b, 0, 'archer', 8, 8); full.wait = 999;
+  m.wait = 0;
+  steps(b, 3.05);
+  ok(a.hp >= 300 + 2 * UNITS.medic.heal.amount - 1e-6, 'hồi chậm: ' + a.hp);
+  eq(far.hp, 300, 'hồi cả quân ở xa');
+  eq(full.hp, full.maxHp, 'quá máu tối đa');
+  ok(drainEvents(b).some((e) => e.t === 'heal' && e.uid === a.uid));
+  eq(UNITS.medic.dmg, 0);
+});
+
+test('cấp thẻ: cấp 3 có máu và sát thương ×1,2; quân địch không đổi', () => {
+  near(levelMul(1), 1, 1e-12); near(levelMul(3), 1.2, 1e-12); near(levelMul(5), 1.4, 1e-12);
+  const b = createBattle({ seed: 2, enemy: false, levels: { knight: 3 } });
+  b.hand = ['knight', 'archer', 'pixels', 'mage']; b.energy[0] = 10;
+  deploy(b, 0, 0, 9, 10);
+  const u = b.units[0];
+  eq(u.maxHp, Math.round(UNITS.knight.hp * 1.2)); eq(u.hp, u.maxHp); near(u.dmgMul, 1.2, 1e-12);
+  b.enemy.hand = ['knight', 'archer', 'pixels', 'mage']; b.energy[1] = 10;
+  deploy(b, 1, 0, 9, 22);
+  eq(b.units[1].maxHp, UNITS.knight.hp);
+  const z = createBattle({ seed: 2, enemy: false, levels: { zap: 2 } });
+  z.hand = ['zap', 'knight', 'archer', 'mage']; z.energy[0] = 10;
+  const v = put(z, 1, 'knight', 9, 22);
+  deploy(z, 0, 0, 9, 22);
+  near(UNITS.knight.hp - v.hp, 260 * 1.1, 1e-6);
+});
+
+test('cân bằng với bộ bài 8 thẻ khởi đầu: ải 1 đúng 60% thắng ≥ 8/10, đúng 20% thắng ≤ 3/10; ải 10 đúng 85% thắng ≥ 7/10, đúng 60% ≤ 3/10', () => {
+  let a = 0, c = 0, d = 0, e = 0;
+  for (let s = 1; s <= 10; s++) {
+    if (botPlay(1, 0.6, s, START8).result === 'win') a++;
+    if (botPlay(1, 0.2, s, START8).result === 'win') c++;
+    if (botPlay(10, 0.85, s, START8).result === 'win') d++;
+    if (botPlay(10, 0.6, s, START8).result === 'win') e++;
+  }
+  ok(a >= 8, 'ải 1 60%: ' + a); ok(c <= 3, 'ải 1 20%: ' + c); ok(d >= 7, 'ải 10 85%: ' + d); ok(e <= 3, 'ải 10 60%: ' + e);
+});
+
+run();
