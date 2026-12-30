@@ -1629,6 +1629,151 @@ test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VE
   eq(problems, []);
 }, undefined, { seed: HOME }));
 
+// ---------- Vượt ải – Đấu trường Code (bản 2.21.0-beta.22) ----------
+const PY_HOME = { level: 3, seed: { view: 'home', id: null } };
+const arenaState = (page) => page.evaluate(() => window.__robonhi.arena.state());
+async function openArena(page) {
+  await page.click('.hero-arena');
+  await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && s.running && s.tier && s.time > 0.2; }, null, { timeout: 20000 });
+}
+async function clickField(page, x, y) {
+  const p = await page.evaluate(([a, b]) => window.__robonhi.arena.screenOf(a, b), [x, y]);
+  await page.mouse.click(p.clientX, p.clientY);
+}
+
+test('vượt ải: vào trận, trả lời đúng có năng lượng, thả quân, phá lâu đài là thắng 3 sao', () => withApp(async (page, problems) => {
+  await openArena(page);
+  const s0 = await arenaState(page);
+  eq(s0.towers.length, 6);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false, energy: 0 }));
+  const gains = [];
+  for (let i = 0; i < 3; i++) {
+    const before = (await arenaState(page)).energy[0];
+    await page.evaluate(() => window.__robonhi.arena.answerRight());
+    gains.push(Math.round((await arenaState(page)).energy[0] - before));
+  }
+  eq(gains, [3, 4, 3], 'năng lượng +3, +4, rồi +5 bị chặn ở 10');
+  ok(await page.isVisible('.ar-streak'), 'hiện chuỗi đúng');
+  // bấm thẻ đầu rồi chạm sân
+  await page.click('.ar-card[data-card="0"]');
+  ok(await page.isVisible('.ar-card.sel'), 'thẻ được chọn');
+  await clickField(page, 9, 8);
+  const s1 = await arenaState(page);
+  ok(s1.units.some((u) => u.side === 0), 'chưa thả được quân');
+  eq(s1.sel, null);
+  // phá lâu đài địch bằng Xe Lệnh
+  await page.evaluate(() => window.__robonhi.arena.set({ energy: 10, hp: { side: 1, key: 'castle', hp: 1 } }));
+  const hand = (await arenaState(page)).hand;
+  const ci = hand.indexOf('cart') >= 0 ? hand.indexOf('cart') : 0;
+  await page.click(`.ar-card[data-card="${ci}"]`);
+  await clickField(page, 9, 12);
+  // vừa tua vừa trả lời đúng (câu để hết giờ cũng tính là đã hỏi -> mất sao)
+  for (let i = 0; i < 8 && !(await arenaState(page)).over; i++) {
+    await page.evaluate(() => { window.__robonhi.arena.answerRight(); window.__robonhi.arena.advance(3); });
+  }
+  await page.waitForSelector('.ar-result.win');
+  ok((await page.textContent('.ar-result')).includes('Chiến thắng'), 'không hiện Chiến thắng');
+  const st = await arenaState(page);
+  eq(st.result.result, 'win');
+  eq(st.result.stars, 3);
+  eq(await page.$$eval('.ar-result .ar-star.on', (e) => e.length), 3);
+  await shot(page, 'arena-win');
+  // thử lại: trận mới
+  await page.click('.ar-result [data-ar="retry"]');
+  await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && !s.over && s.running; });
+  ok(await page.isHidden('.ar-result'), 'bảng kết quả vẫn hiện sau Thử lại');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: trả lời sai bị khoá 2 giây, hiện đáp án và giải thích', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));
+  const q = (await arenaState(page)).quiz;
+  const wrong = (q.answer + 1) % 4;
+  await page.click(`.ar-choice[data-choice="${wrong}"]`);
+  await page.waitForSelector('.ar-q-explain:not([hidden])');
+  ok((await page.textContent('.ar-q-explain')).includes('Chưa đúng'), 'không báo chưa đúng');
+  ok(await page.isVisible(`.ar-choice.right[data-choice="${q.answer}"]`), 'không tô đáp án đúng');
+  eq((await arenaState(page)).quiz.locked, true);
+  ok(await page.isDisabled(`.ar-choice[data-choice="${q.answer}"]`), 'vẫn bấm được lúc khoá');
+  await page.evaluate(() => window.__robonhi.arena.advance(2.2));
+  const s = await arenaState(page);
+  eq(s.quiz.locked, false);
+  ok(s.quiz.id !== q.id, 'hết khoá mà không đổi câu');
+  eq([s.quiz.asked, s.quiz.correct], [1, 0]);
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: lời nhắc nghỉ bật lên thì trận dừng', () => withApp(async (page, problems) => {
+  await page.waitForSelector('.hl-checkin', { timeout: 10000 });
+  await page.click('.hl-checkin [data-hl="skip"]');
+  await openArena(page);
+  await page.evaluate(() => { window.__robonhi.health.durations({ eye: 2, ex: 2 }); window.__robonhi.health.settings({ moveOn: false }); });
+  await page.evaluate(() => window.__robonhi.health.advance(20 * 60 + 5));
+  await page.waitForSelector('.hl-eye');
+  const t0 = (await arenaState(page)).time;
+  await page.waitForTimeout(1500);
+  const s = await arenaState(page);
+  eq(s.paused, true);
+  near(s.time, t0, 0.001, 'đồng hồ trận vẫn chạy khi đang nghỉ');
+  eq(problems, []);
+}, undefined, { ...PY_HOME, health: true }));
+
+test('vượt ải: đổi cỡ cửa sổ giữa trận vẫn thả đúng chỗ; đổi VI/EN không reset trận', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false, energy: 10 }));
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.waitForTimeout(400);
+  await page.click('.ar-card[data-card="0"]');
+  await clickField(page, 14.5, 9);
+  const u = (await arenaState(page)).units.filter((x) => x.side === 0);
+  ok(u.length > 0, 'không thả được quân sau khi đổi cỡ');
+  ok(u.some((x) => Math.hypot(x.x - 14.5, x.y - 9) < 1), 'quân rơi lệch chỗ: ' + JSON.stringify(u[0]));
+  await shot(page, 'arena-portrait');
+  const viPrompt = await page.textContent('.ar-q-prompt');
+  const t0 = (await arenaState(page)).time;
+  await page.click('#btnLang');
+  await page.waitForFunction((p) => document.querySelector('.ar-q-prompt').textContent !== p, viPrompt);
+  ok((await page.textContent('.ar-q-prompt')).includes('print'), 'chữ câu hỏi không đổi sang tiếng Anh');
+  ok((await arenaState(page)).time >= t0, 'trận bị reset khi đổi ngôn ngữ');
+  await page.click('#btnLang');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: vào ra 5 lần không rò WebGL, không lỗi console', () => withApp(async (page, problems) => {
+  for (let i = 0; i < 5; i++) {
+    await openArena(page);
+    await page.click('.ar-top [data-ar="home"]');
+    await page.waitForFunction(() => window.__robonhi.view() === 'home');
+    eq(await page.evaluate(() => window.__robonhi.arena.running()), false);
+  }
+  await openArena(page);
+  ok((await arenaState(page)).drawCalls > 0, 'lần thứ 6 không vẽ được');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: máy yếu không bóng đổ, máy không có WebGL thì báo', async () => {
+  await withApp(async (page, problems) => {
+    await openArena(page);
+    const s = await arenaState(page);
+    eq([s.tier, s.shadows], ['low', false]);
+    eq(problems, []);
+  }, undefined, { ...PY_HOME, init: () => { try { localStorage.setItem('rn.gfx', 'low'); } catch (_) { /* trang trống */ } } });
+  await withApp(async (page, problems) => {
+    await page.click('.hero-arena');
+    await page.waitForSelector('.ar-nowebgl');
+    ok((await page.textContent('.ar-nowebgl')).includes('chưa chơi được'), 'không báo máy không có WebGL');
+    await page.click('.ar-nowebgl [data-ar="home"]');
+    await page.waitForFunction(() => window.__robonhi.view() === 'home');
+    eq(problems, []);
+  }, undefined, { ...PY_HOME, init: () => { delete window.WebGLRenderingContext; delete window.WebGL2RenderingContext; } });
+});
+
+test('vượt ải: chỉ có ở môn Python trong đợt này', () => withApp(async (page) => {
+  await page.waitForSelector('#home:not([hidden])');
+  eq(await page.$('.hero-arena'), null);
+}, undefined, { level: 1, seed: { view: 'home', id: null } }));
+
 test('danh hiệu cạnh tên (2.21.0-beta.16): đạt huy hiệu thì hiện dải danh hiệu phát sáng dưới tên + hàng huy hiệu nhỏ; bấm để đổi danh hiệu đang đeo', () => withApp(async (page, problems) => {
   await page.waitForSelector('.home-hero');
   ok(await page.$('.hero-titles') === null, 'chưa có huy hiệu: chưa có danh hiệu');

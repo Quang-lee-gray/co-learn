@@ -111,6 +111,8 @@ export async function openApp(browser, url, viewport = { width: 1366, height: 76
   // mức đồ hoạ: trình duyệt chạy test vẽ bằng phần mềm nên "Tự động" sẽ chọn Thấp -> các bài khác đặt cố định mức Cao (như máy thật);
   // bài test riêng (opts.lite) để Tự động
   if (!opts.lite) await context.addInitScript(() => { try { localStorage.setItem('rn.gfx', 'high'); } catch (_) { /* trang trống */ } });
+  // opts.init: đoạn chạy trước mọi script của trang (ví dụ giả máy không có WebGL)
+  if (opts.init) await context.addInitScript(opts.init);
   const page = await context.newPage();
   const problems = watchProblems(page);
   let account = null;
