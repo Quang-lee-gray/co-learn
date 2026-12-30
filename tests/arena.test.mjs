@@ -9,6 +9,9 @@ import {
 } from '../src/arena/battle.js';
 import { enemyPlan } from '../src/arena/enemy.js';
 import { mulberry32 } from '../src/engine/generators.js';
+import { PY1_TEMPLATES, makePy1Question } from '../src/arena/questions/python1.js';
+import { createQuiz, diffForStage } from '../src/arena/quiz.js';
+import { runOnce, normalizeOutput } from '../src/pylab/grade.js';
 
 const steps = (b, sec) => { for (let i = 0; i < Math.round(sec / 0.1); i++) stepBattle(b, 0.1); };
 const quiet = (seed = 1) => createBattle({ seed, enemy: false });
@@ -249,6 +252,96 @@ test('cân bằng ải 1: người chơi đúng 60% câu thắng ≥ 8/10 hạt 
 test('ải càng cao địch càng mạnh: enemyPlan(10) hồi nhanh và nghĩ nhanh hơn enemyPlan(1)', () => {
   ok(enemyPlan(10).regen > enemyPlan(1).regen);
   ok(enemyPlan(10).think < enemyPlan(1).think);
+});
+
+test('câu Python chương 1: đáp án đúng chính là kết quả chạy thật (300 hạt giống × 3 độ khó)', () => {
+  for (const diff of [1, 2, 3]) {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = makePy1Question(mulberry32(seed * 31 + diff), diff);
+      const r = runOnce(q.code);
+      ok(!r.error && !r.timedOut, 'code lỗi: ' + q.code + ' → ' + (r.error && r.error.message));
+      eq(q.choices[q.answer], normalizeOutput(r.output), 'sai đáp án cho ' + q.code);
+    }
+  }
+});
+
+test('4 lựa chọn khác nhau, không rỗng, đáp án đúng nằm ở vị trí ngẫu nhiên (cả 4 vị trí đều xuất hiện)', () => {
+  const pos = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    const q = makePy1Question(mulberry32(seed), 1 + (seed % 3));
+    eq(q.choices.length, 4);
+    eq(new Set(q.choices).size, 4, 'trùng lựa chọn: ' + JSON.stringify(q.choices));
+    ok(q.choices.every((c) => typeof c === 'string' && c.trim() !== ''), 'lựa chọn rỗng');
+    ok(q.prompt.vi && q.prompt.en && q.explain.vi && q.explain.en, 'thiếu chữ vi/en');
+    pos.add(q.answer);
+  }
+  eq([...pos].sort(), [0, 1, 2, 3]);
+});
+
+test('mỗi mẫu đều được dùng; độ khó 1 không có // và %', () => {
+  const used = new Set();
+  for (let seed = 1; seed <= 400; seed++) {
+    const diff = 1 + (seed % 3);
+    const q = makePy1Question(mulberry32(seed * 13), diff);
+    used.add(q.id.split(':')[0]);
+    if (diff === 1) ok(!/\/\/|%/.test(q.code), 'độ khó 1 có // hoặc %: ' + q.code);
+  }
+  eq([...used].sort(), PY1_TEMPLATES.map((t) => t.id).sort());
+});
+
+test('thời gian câu 10–30 s, tăng theo độ khó', () => {
+  const t = [1, 2, 3].map((d) => makePy1Question(mulberry32(7), d).time);
+  ok(t.every((x) => x >= 10 && x <= 30), JSON.stringify(t));
+  ok(t[0] < t[1] && t[1] < t[2], JSON.stringify(t));
+  eq([1, 2, 3, 4, 7, 8, 10].map(diffForStage), [1, 1, 1, 2, 2, 3, 3]);
+});
+
+test('trong một trận không lặp câu y hệt (60 câu liên tiếp, id khác nhau)', () => {
+  const quiz = createQuiz({ seed: 3, diff: 2 });
+  const ids = new Set();
+  let now = 0;
+  for (let i = 0; i < 60; i++) {
+    ok(!ids.has(quiz.current.id), 'lặp câu ' + quiz.current.id);
+    ids.add(quiz.current.id);
+    quiz.answer(quiz.current.answer, now);
+    now += 1;
+    quiz.tick(now);
+  }
+});
+
+test('chuỗi đúng: +3, +4, +5, +5; sai về 0 và khoá 2 s, bấm trong lúc khoá bị bỏ qua, hết khoá hiện câu mới', () => {
+  const quiz = createQuiz({ seed: 11, diff: 1 });
+  const gains = [];
+  let now = 10;
+  for (let i = 0; i < 4; i++) { gains.push(quiz.answer(quiz.current.answer, now).gain); quiz.tick(now); now += 1; }
+  eq(gains, [3, 4, 5, 5]);
+  eq(quiz.streak, 4);
+  const q = quiz.current;
+  const wrong = (q.answer + 1) % 4;
+  const r = quiz.answer(wrong, now);
+  eq({ correct: r.correct, gain: r.gain, streak: r.streak }, { correct: false, gain: 0, streak: 0 });
+  ok(quiz.reveal && quiz.reveal.answer === q.answer && quiz.reveal.explain.vi, 'không hiện đáp án đúng');
+  eq(quiz.answer(q.answer, now + 1), null, 'bấm lúc khoá vẫn được tính');
+  quiz.tick(now + 1.5);
+  eq(quiz.current.id, q.id, 'đổi câu trước khi hết khoá');
+  quiz.tick(now + 2.01);
+  ok(quiz.current.id !== q.id, 'hết khoá mà không đổi câu');
+  eq(quiz.reveal, null);
+  eq(quiz.asked, 5);
+  eq(quiz.correct, 4);
+});
+
+test('hết giờ câu: đổi câu, không thưởng, tính vào số câu đã hỏi', () => {
+  const quiz = createQuiz({ seed: 4, diff: 1 });
+  quiz.answer(quiz.current.answer, 0);
+  quiz.tick(0);
+  eq(quiz.streak, 1);
+  const q = quiz.current;
+  quiz.tick(q.time + 0.5);
+  ok(quiz.current.id !== q.id, 'hết giờ mà không đổi câu');
+  eq(quiz.streak, 0);
+  eq(quiz.asked, 2);
+  eq(quiz.correct, 1);
 });
 
 run('Game vượt ải: trận đấu, câu hỏi');
