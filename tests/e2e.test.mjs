@@ -1821,9 +1821,16 @@ test('vượt ải: trả lời 15 câu Robotics vẫn chỉ còn 1 khung khối
 test('vượt ải: chọn chương trong trận đổi bộ câu hỏi', () => withApp(async (page, problems) => {
   await openArena(page);
   eq((await arenaQ(page)).chapter, 31);
+  await page.focus('.ar-chapter');  // như khi em bấm chuột chọn: ô chọn đang giữ bàn phím
   await page.selectOption('.ar-chapter', '35');
   await page.waitForFunction(() => { const q = window.__robonhi.arena.question(); return q && q.chapter === 35; });
   ok((await page.textContent('.ar-q-view')).includes('turtle'), 'chương 35 phải là câu hỏi rùa');
+  // ô chọn chương không giữ bàn phím: bấm A–D vẫn là trả lời, bấm C không đổi chương
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));
+  const asked0 = (await arenaState(page)).quiz.asked;
+  await page.keyboard.press('c');
+  await page.waitForFunction((n) => window.__robonhi.arena.state().quiz.asked > n, asked0, { timeout: 3000 });
+  eq((await arenaQ(page)).chapter, 35);
   eq(problems, []);
 }, undefined, PY_HOME));
 

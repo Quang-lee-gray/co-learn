@@ -136,7 +136,8 @@ export class ArenaView {
     this.root.querySelector('.ar-cards').addEventListener('pointerdown', (e) => this.onCardDown(e));
     const cv = this.$('.ar-canvas');
     cv.addEventListener('click', (e) => this.onStageClick(e));
-    this.$('[data-ar="chapter"]').addEventListener('change', (e) => this.setChapter(Number(e.target.value)));
+    // chọn xong thì trả bàn phím về trận (A–D để trả lời; chữ cái không nhảy sang chương khác)
+    this.$('[data-ar="chapter"]').addEventListener('change', (e) => { this.setChapter(Number(e.target.value)); e.target.blur(); });
     if (this.qv) this.qv.dispose();
     this.qv = new QuestionView(this.$('[data-ar="view"]'), { theme: this.opts.theme, look: this.opts.look, inputLabel: () => t('arena.input') });
     this.renderText();
