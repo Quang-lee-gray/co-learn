@@ -2,7 +2,7 @@
 // câu sai khoá 2 giây và hiện đáp án đúng + giải thích, hết giờ thì đổi câu (không thưởng), không lặp câu trong một trận.
 // now: giây (đồng hồ trận). Hàm thuần — không đụng tới giao diện.
 import { mulberry32 } from '../engine/generators.js';
-import { makePy1Question } from './questions/python1.js';
+import { makeQuestion } from './questions/index.js';
 
 export const WRONG_LOCK = 2;
 
@@ -13,7 +13,8 @@ export function diffForStage(stage) {
 
 const gainFor = (streak) => (streak >= 3 ? 5 : streak === 2 ? 4 : 3);
 
-export function createQuiz({ seed = 1, diff = 1, make = makePy1Question, now = 0 } = {}) {
+// chapter: chương đang chơi (Robotics 1–4, Scratch 21–23, Python 31–35); env: xem questions/index.js
+export function createQuiz({ seed = 1, diff = 1, chapter = 31, env = {}, make = (rand, d) => makeQuestion(chapter, rand, d, env), now = 0 } = {}) {
   const rand = mulberry32((seed * 40503 + 17) >>> 0);
   const seen = new Set();
   const fresh = () => {

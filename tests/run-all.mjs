@@ -26,6 +26,7 @@ const steps = [
   ['Học tiếng Anh: từ vựng theo buổi', ['tests/english.test.mjs']],
   ['Xưởng lắp ráp robot', ['tests/build.test.mjs']],
   ['Game vượt ải: trận đấu, câu hỏi', ['tests/arena.test.mjs']],
+  ['Game vượt ải: câu hỏi cả 3 môn', ['tests/arena-questions.test.mjs']],
   ['Thời tiết + dịp lễ: âm lịch, hiệu ứng, logo', ['tests/fx.test.mjs']],
   ['Bộ triển khai VPS (Docker, kịch bản cài đặt)', ['tests/deploy.test.mjs']],
 ];
