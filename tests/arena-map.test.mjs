@@ -70,9 +70,9 @@ test('ải tiếp theo: trong đấu trường, sang đấu trường sau khi đ
 });
 
 test('tiến độ cũ / rác: không lỗi, chỉ giữ sao hợp lệ 1..3', () => {
-  eq(normalizeProgress({ xp: 0 }).arena, { stages: {} });
-  eq(normalizeProgress({ arena: [] }).arena, { stages: {} });
-  eq(normalizeProgress({ arena: { stages: 'x' } }).arena, { stages: {} });
+  eq(normalizeProgress({ xp: 0 }).arena.stages, {});
+  eq(normalizeProgress({ arena: [] }).arena.stages, {});
+  eq(normalizeProgress({ arena: { stages: 'x' } }).arena.stages, {});
   const n = normalizeProgress({ arena: { stages: { '31-1': 2, '99-0': 7, x: 1, '32-2': 9, '33-3': '2', '34-1': 0, '35-11': 1 } } });
   eq(n.arena.stages, { '31-1': 2, '32-2': 3, '33-3': 2 });
 });
@@ -80,7 +80,7 @@ test('tiến độ cũ / rác: không lỗi, chỉ giữ sao hợp lệ 1..3', (
 test('gộp hai máy: sao từng ải lấy số lớn hơn, không mất ải nào', () => {
   const m = mergeProgress({ arena: { stages: { '31-1': 3, '31-2': 1 } } }, { arena: { stages: { '31-1': 1, '31-3': 2 } } });
   eq(m.arena.stages, { '31-1': 3, '31-2': 1, '31-3': 2 });
-  eq(mergeProgress(null, null).arena, { stages: {} });
+  eq(mergeProgress(null, null).arena.stages, {});
 });
 
 run('Game vượt ải: bản đồ ải');

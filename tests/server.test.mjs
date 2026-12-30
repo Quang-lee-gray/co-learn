@@ -212,6 +212,26 @@ test('Vượt ải: thầy cô bật / tắt game theo lớp; sao ải không b�
   } finally { await w.close(); }
 });
 
+test('Vượt ải: thẻ, bộ bài, XP rương lưu qua máy chủ và gộp đúng', async () => {
+  const w = await world();
+  try {
+    const lone = await w.admin.must('POST', '/users', { role: 'student', displayName: 'Đỗ Mở Rương', level: 3 });
+    const c = new Client(w.s.base);
+    await c.login(lone.user.username, lone.password);
+    const send = (arena, at) => c.must('POST', '/data/sync', { ops: [{ t: 'progress', level: 3, data: { ...emptyProgress(), updatedAt: at, arena } }] }).then((x) => x.progress[3]);
+    const deck = ['zap', 'knight', 'archer', 'pixels', 'mage', 'cart', 'shield', 'medic'];
+    let p = await send({ stages: { '31-1': 2 }, cards: { knight: { level: 3, shards: 4 } }, deck, deckAt: 50, xp: 120 }, 20);
+    eq(p.arena.cards.knight, { level: 3, shards: 4 });
+    eq(p.arena.deck, deck); eq(p.arena.xp, 120);
+    eq(p.xp, 120, 'XP tổng tính cả XP rương');
+    // bản cũ hơn từ máy khác: không làm tụt cấp / XP, bộ bài vẫn theo deckAt mới hơn
+    p = await send({ cards: { knight: { level: 1, shards: 9 }, dragon: { level: 1, shards: 0 } }, deck: ['knight'], deckAt: 10, xp: 40 }, 10);
+    eq(p.arena.cards.knight, { level: 3, shards: 4 }); eq(p.arena.cards.dragon, { level: 1, shards: 0 });
+    eq(p.arena.deck, deck); eq(p.arena.xp, 120); eq(p.arena.stages['31-1'], 2);
+    eq((await c.must('GET', '/data/state')).progress.arena.xp, 120, 'tải lại vẫn còn');
+  } finally { await w.close(); }
+});
+
 test('khóa tài khoản: không đăng nhập được, phiên đang mở bị đăng xuất; mở khóa thì dùng lại được', async () => {
   const w = await world();
   try {

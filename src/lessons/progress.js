@@ -3,8 +3,10 @@
 // rush (bản 2.21.0-beta.10): Debug Rush – sửa "code bị nguyền" của từng bài: { best: giây nhanh nhất, wins: số lần thắng }.
 // cards (bản 2.21.0-beta.10): sổ tay khối lệnh – thẻ ghi nhớ của từng loại khối: { box: 0..5, due: lúc cần ôn lại, seen }.
 // arena (bản 2.21.0-beta.24): Vượt ải – sao từng ải { stages: { "<chương>-<ải>": 1..3 } } (src/arena/map.js).
+// arena đợt 4 (bản 2.21.0-beta.25): thẻ, bộ bài, bộ đếm rương, XP rương (src/arena/rewards.js) — XP rương cộng vào xpOf.
 import { normalizeVocabEntry, mergeVocabEntry } from '../english/vocabCore.js';
 import { normalizeBuild, mergeBuild } from '../robot/build.js';
+import { emptyArena, normalizeArena, mergeArena } from '../arena/rewards.js';
 
 export const XP_PER_STAR = 10;
 export const BADGE_XP = 20;
@@ -19,7 +21,7 @@ export const RANKS = [
 ];
 
 export function emptyProgress() {
-  return { version: 1, xp: 0, lessons: {}, badges: {}, last: null, flags: {}, vocab: {}, rush: {}, cards: {}, robot: null, title: null, titles: {}, arena: { stages: {} }, updatedAt: 0 };
+  return { version: 1, xp: 0, lessons: {}, badges: {}, last: null, flags: {}, vocab: {}, rush: {}, cards: {}, robot: null, title: null, titles: {}, arena: emptyArena(), updatedAt: 0 };
 }
 
 export function normalizeProgress(p) {
@@ -66,16 +68,10 @@ export function normalizeProgress(p) {
       if (TITLE_TRACKS.includes(track) && typeof id === 'string' && out.badges[id]) out.titles[track] = id;
     }
   }
-  if (p.arena && typeof p.arena === 'object' && p.arena.stages && typeof p.arena.stages === 'object' && !Array.isArray(p.arena.stages)) {
-    for (const [k, v] of Object.entries(p.arena.stages)) {
-      const n = Math.min(3, Math.floor(Number(v) || 0));
-      if (STAGE_KEY.test(k) && n >= 1) out.arena.stages[k] = n;
-    }
-  }
+  out.arena = normalizeArena(p.arena);
   return out;
 }
 
-const STAGE_KEY = /^\d{1,2}-(10|[1-9])$/;
 const CARD_KEY = /^[A-Za-z0-9_]{1,60}$/;
 function normalizeRush(e) {
   if (!e || typeof e !== 'object') return null;
@@ -96,11 +92,12 @@ export function recordRush(progress, lessonId, seconds) {
   return progress.rush[lessonId];
 }
 
-// XP luôn bằng 10 × tổng số sao + 20 × số huy hiệu
+// XP luôn bằng 10 × tổng số sao + 20 × số huy hiệu + XP rương Vượt ải
 export function xpOf(progress) {
   let stars = 0;
   for (const e of Object.values(progress.lessons || {})) stars += Math.max(0, Math.min(3, Number(e && e.stars) || 0));
-  return stars * XP_PER_STAR + Object.keys(progress.badges || {}).length * BADGE_XP;
+  const chestXp = Math.max(0, Math.floor(Number(progress.arena && progress.arena.xp) || 0));
+  return stars * XP_PER_STAR + Object.keys(progress.badges || {}).length * BADGE_XP + chestXp;
 }
 
 // Gộp hai bản tiến độ của cùng một học sinh (vd hai máy, hoặc máy và máy chủ): giữ số sao cao nhất,
@@ -145,8 +142,8 @@ export function mergeProgress(a, b) {
     const p = x.cards[id], q = y.cards[id];
     out.cards[id] = { ...(!p ? q : !q ? p : (q.updatedAt > p.updatedAt ? q : p)) };
   }
-  // Vượt ải: sao từng ải lấy số lớn hơn
-  for (const [k, v] of [...Object.entries(x.arena.stages), ...Object.entries(y.arena.stages)]) out.arena.stages[k] = Math.max(out.arena.stages[k] || 0, v);
+  // Vượt ải: sao lớn hơn, thẻ cấp / mảnh lớn hơn, bộ bài theo bản sửa sau cùng, XP rương lớn hơn
+  out.arena = mergeArena(x.arena, y.arena);
   const newerDoc = y.updatedAt > x.updatedAt ? y : x;
   out.last = newerDoc.last || (newerDoc === x ? y.last : x.last) || null;
   out.title = newerDoc.title || (newerDoc === x ? y.title : x.title) || null;
