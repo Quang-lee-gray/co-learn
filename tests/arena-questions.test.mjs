@@ -9,6 +9,7 @@ import { setupGenerators, generatePython } from '../src/ui/blocks/generators.js'
 import { Runner } from '../src/runtime/runner.js';
 import { CELL } from '../src/arena/questions/robotics.js';
 import { shapeName } from '../src/arena/questions/python.js';
+import { runStageQuestion, readStage } from '../src/arena/questions/scratch.js';
 import { mulberry32 } from '../src/engine/generators.js';
 import { QUESTION_CHAPTERS, makeQuestion, templatesFor } from '../src/arena/questions/index.js';
 import { createQuiz } from '../src/arena/quiz.js';
@@ -21,7 +22,8 @@ const goPython = (state) => { const ws = new Blockly.Workspace(); try { Blockly.
 
 const PY_CHAPTERS = [31, 32, 33, 34, 35];
 const GO_CHAPTERS = [1, 2, 3, 4];
-const ALL_CHAPTERS = [...GO_CHAPTERS, ...PY_CHAPTERS];
+const SC_CHAPTERS = [21, 22, 23];
+const ALL_CHAPTERS = [...GO_CHAPTERS, ...SC_CHAPTERS, ...PY_CHAPTERS];
 const ENV = { goPython };
 const VIEW_TYPES = ['code', 'go', 'scratch', 'grid'];
 const keyOf = (c) => (typeof c === 'string' ? c : c && c.vi);
@@ -45,6 +47,10 @@ function truthOf(q) {
     }
     if (q.kind === 'go-shape') return shapeName(r.world.trail.length).vi;
     return out.trim();
+  }
+  if (q.view.type === 'scratch') {
+    const t = readStage(runStageQuestion(q.sim.project, q.sim.keys), q.sim.read, q.sim.sprite);
+    return typeof t === 'string' ? t : t.vi;
   }
   return null;
 }
@@ -78,7 +84,7 @@ for (const c of ALL_CHAPTERS) {
   });
 }
 
-for (const c of [...GO_CHAPTERS, ...PY_CHAPTERS]) {
+for (const c of ALL_CHAPTERS) {
   test(`câu hỏi chương ${c}: chạy lại code cho đúng lựa chọn đã đánh dấu, không lựa chọn nào khác trùng`, () => {
     for (const diff of [1, 2, 3]) {
       for (let seed = 1; seed <= SEEDS; seed++) {
@@ -103,7 +109,7 @@ test('mỗi chương có ít nhất 3 mẫu, và mọi mẫu đều được dù
 });
 
 test('độ khó 3 cho chương trình dài hơn độ khó 1', () => {
-  const size = (q) => (q.view.type === 'code' ? q.view.code.split('\n').length : JSON.stringify(q.view.state || q.view.blocks).length);
+  const size = (q) => (q.view.type === 'code' ? q.view.code.split('\n').length : JSON.stringify(q.view.state || q.view.blocks || q.view.scripts).length);
   for (const c of ALL_CHAPTERS) {
     const avg = (d) => { let s = 0; for (let seed = 1; seed <= 50; seed++) s += size(makeQuestion(c, mulberry32(seed + d * 500), d, ENV)); return s / 50; };
     ok(avg(3) > avg(1), `chương ${c}: độ khó 3 (${avg(3)}) không dài hơn độ khó 1 (${avg(1)})`);

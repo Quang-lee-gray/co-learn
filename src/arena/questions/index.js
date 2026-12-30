@@ -4,9 +4,11 @@
 // để phần game không phải tự nạp Blockly).
 import { PY_TEMPLATES, makePyQuestion } from './python.js';
 import { GO_TEMPLATES, makeGoQuestion } from './robotics.js';
+import { SC_TEMPLATES, makeScratchQuestion } from './scratch.js';
 
 const SETS = {};
 for (const c of [1, 2, 3, 4]) SETS[c] = { templates: GO_TEMPLATES[c], make: (rand, diff, env) => makeGoQuestion(c, rand, diff, env) };
+for (const c of [21, 22, 23]) SETS[c] = { templates: SC_TEMPLATES[c], make: (rand, diff) => makeScratchQuestion(c, rand, diff) };
 for (const c of [31, 32, 33, 34, 35]) SETS[c] = { templates: PY_TEMPLATES[c], make: (rand, diff) => makePyQuestion(c, rand, diff) };
 
 export const QUESTION_CHAPTERS = Object.keys(SETS).map(Number).sort((a, b) => a - b);
