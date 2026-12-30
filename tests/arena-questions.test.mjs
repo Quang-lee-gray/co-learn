@@ -1,14 +1,28 @@
 // Đấu trường Code (đợt 2, bản 2.21.0-beta.23): câu hỏi nhanh tự sinh cho cả 3 môn, mọi chương.
 // Mỗi câu phải: 4 lựa chọn khác nhau, đúng 1 lựa chọn khớp kết quả CHẠY THẬT, có chữ vi/en, thời gian 10–30 s.
+import Blockly from 'blockly/core';
+import 'blockly/blocks';
 import { test, eq, ok, run } from './lib/assert.mjs';
+import { BLOCK_DEFS } from '../src/ui/blocks/definitions.js';
+import { BLOCK_MSGS, BLOCKLY_OVERRIDES } from '../src/ui/blocks/messages.js';
+import { setupGenerators, generatePython } from '../src/ui/blocks/generators.js';
+import { Runner } from '../src/runtime/runner.js';
+import { CELL } from '../src/arena/questions/robotics.js';
+import { shapeName } from '../src/arena/questions/python.js';
 import { mulberry32 } from '../src/engine/generators.js';
 import { QUESTION_CHAPTERS, makeQuestion, templatesFor } from '../src/arena/questions/index.js';
 import { createQuiz } from '../src/arena/quiz.js';
 import { runOnce, normalizeOutput } from '../src/pylab/grade.js';
 
+Object.assign(Blockly.Msg, BLOCKLY_OVERRIDES.vi, BLOCK_MSGS.vi);
+Blockly.defineBlocksWithJsonArray(BLOCK_DEFS);
+setupGenerators();
+const goPython = (state) => { const ws = new Blockly.Workspace(); try { Blockly.serialization.workspaces.load(state, ws); return generatePython(ws).code; } finally { ws.dispose(); } };
+
 const PY_CHAPTERS = [31, 32, 33, 34, 35];
-const ALL_CHAPTERS = [...PY_CHAPTERS];
-const ENV = {};
+const GO_CHAPTERS = [1, 2, 3, 4];
+const ALL_CHAPTERS = [...GO_CHAPTERS, ...PY_CHAPTERS];
+const ENV = { goPython };
 const VIEW_TYPES = ['code', 'go', 'scratch', 'grid'];
 const keyOf = (c) => (typeof c === 'string' ? c : c && c.vi);
 const SEEDS = Number(process.env.ARENA_SEEDS || 200);
@@ -19,6 +33,18 @@ function truthOf(q) {
     const r = runOnce(q.view.code, (q.view.input || []).join('\n'));
     if (q.check) return q.check(r);
     return normalizeOutput(r.output);
+  }
+  if (q.view.type === 'go' || (q.view.type === 'grid' && q.view.blocks)) {
+    let out = '';
+    const r = new Runner(q.sim.field, { onOutput: (t) => { out += t; } });
+    r.runHeadless(goPython(q.view.blocks || q.view.state), 60 * 90);
+    if (q.kind === 'go-grid') {
+      const c = Math.floor(r.world.robot.x / CELL), rr = Math.floor(r.world.robot.y / CELL);
+      const m = q.view.marks.find((k) => k.c === c && k.r === rr);
+      return m ? m.label : 'robot ở ô (' + c + ',' + rr + ') không có nhãn';
+    }
+    if (q.kind === 'go-shape') return shapeName(r.world.trail.length).vi;
+    return out.trim();
   }
   return null;
 }
@@ -52,15 +78,15 @@ for (const c of ALL_CHAPTERS) {
   });
 }
 
-for (const c of PY_CHAPTERS) {
-  test(`câu hỏi Python chương ${c}: chạy lại code cho đúng lựa chọn đã đánh dấu, không lựa chọn nào khác trùng`, () => {
+for (const c of [...GO_CHAPTERS, ...PY_CHAPTERS]) {
+  test(`câu hỏi chương ${c}: chạy lại code cho đúng lựa chọn đã đánh dấu, không lựa chọn nào khác trùng`, () => {
     for (const diff of [1, 2, 3]) {
       for (let seed = 1; seed <= SEEDS; seed++) {
         const q = makeQuestion(c, mulberry32(seed * 31 + diff + c * 1000), diff, ENV);
         const t = keyOf(truthOf(q));
         const keys = q.choices.map(keyOf);
-        eq(keys[q.answer], t, 'sai đáp án: ' + q.view.code);
-        eq(keys.filter((k) => k === t).length, 1, 'hai lựa chọn cùng đúng: ' + q.view.code);
+        eq(keys[q.answer], t, 'sai đáp án: ' + q.id);
+        eq(keys.filter((k) => k === t).length, 1, 'hai lựa chọn cùng đúng: ' + q.id);
       }
     }
   });
