@@ -172,6 +172,35 @@ function unitGeometry(kind, side) {
         beetle(1.05);
       }
       break;
+    // thẻ mới (bản 2.21.0-beta.25)
+    case 'medic':
+      if (!bug) {
+        kid(1, WHITE);
+        add(new CylinderGeometry(0.4, 0.4, 0.2, 14), t.main, [0, 1.24, -0.02]);
+        add(new BoxGeometry(0.08, 0.26, 0.06), 0x10B981, [0, 1.25, 0.37]); add(new BoxGeometry(0.26, 0.08, 0.06), 0x10B981, [0, 1.25, 0.37]);
+        add(new BoxGeometry(0.06, 0.5, 0.06), STEEL, [0.36, 0.55, 0.14], { rz: -0.3 });
+        add(new TorusGeometry(0.1, 0.035, 6, 12), STEEL, [0.44, 0.82, 0.14]);
+        add(new BoxGeometry(0.3, 0.22, 0.18), t.main, [-0.34, 0.42, 0.06]);
+      } else {
+        beetle(0.95, WHITE);
+        add(new BoxGeometry(0.06, 0.22, 0.04), 0xDC2626, [0, 0.95, 0.1]); add(new BoxGeometry(0.22, 0.06, 0.04), 0xDC2626, [0, 0.95, 0.1]);
+      }
+      break;
+    case 'dragon': {
+      // rồng bay: thân tròn, đầu to, mắt to, sừng vàng, hai cánh, đuôi — vẽ ở độ cao bay (sync nâng lên)
+      const body = bug ? t.dark : t.main, belly = t.light;
+      sph(0.42, body, [0, 0.45, -0.05], { s: [1, 0.9, 1.25] });
+      sph(0.3, belly, [0, 0.38, 0.18], { s: [0.9, 0.8, 0.8] });
+      sph(0.34, body, [0, 0.85, 0.42]);
+      eyes(0.92, 0.7, 0.13, 0.085, bug ? 0xDC2626 : PUPIL);
+      for (const sx of [-1, 1]) {
+        add(new ConeGeometry(0.06, 0.24, 6), GOLD, [sx * 0.14, 1.18, 0.38], { rz: -sx * 0.3 });
+        add(new BoxGeometry(0.75, 0.04, 0.45), belly, [sx * 0.6, 0.62, -0.1], { rz: sx * 0.35 });
+        add(new ConeGeometry(0.22, 0.5, 4), body, [sx * 0.92, 0.75, -0.1], { rz: sx * 1.9 });
+      }
+      add(new ConeGeometry(0.14, 0.7, 8), body, [0, 0.4, -0.65], { rx: -Math.PI / 2 - 0.3 });
+      break;
+    }
     case 'bigbug': {
       // trùm nhỏ: bọ khổng lồ có sừng
       beetle(1.9, t.dark);
@@ -335,6 +364,7 @@ export class ArenaView3D {
       }
     }
     this.floaters = [];   // số sát thương bay lên
+    this.spells = [];     // vòng phép đang hiện (sấm 0,6 s, khiên 4 s)
     this.shake = 0;
     this.lastBattle = null;
     this.ray = new Raycaster();
@@ -403,7 +433,8 @@ export class ArenaView3D {
     this.size = { w, h };
   }
 
-  showZone(on) { this.zone.visible = !!on; }
+  // all: thẻ phép — thả được cả sân, không hiện vùng nửa sân
+  showZone(on, all = false) { this.zone.visible = !!on && !all; }
 
   // events: sự kiện của trận (drainEvents) để vẽ số sát thương / rung màn hình
   sync(b, events = []) {
@@ -443,10 +474,11 @@ export class ArenaView3D {
         const w = fieldToWorld(u.x, u.y);
         const bob = u.state === 'walk' ? Math.abs(Math.sin(tnow * 9 + u.uid)) * 0.08 : 0;
         const lunge = u.state === 'attack' ? Math.max(0, Math.sin(tnow * 7 + u.uid)) * 0.12 : 0;
-        dummy.position.set(w.x + Math.sin(u.facing) * lunge, bob + (u.wait > 0 ? -0.3 * u.wait : 0), w.z - Math.cos(u.facing) * lunge);
+        const fly = UNITS[u.kind].flying ? 1.5 + Math.sin(tnow * 3 + u.uid) * 0.12 : 0;
+        dummy.position.set(w.x + Math.sin(u.facing) * lunge, fly + bob + (u.wait > 0 ? -0.3 * u.wait : 0), w.z - Math.cos(u.facing) * lunge);
         // hướng sân: facing = atan2(dx, dy) với y đi xa khỏi em = −Z
         dummy.rotation.set(0, Math.PI - u.facing, 0);
-        dummy.scale.setScalar(u.wait > 0 ? 1 - 0.5 * u.wait : 1);
+        dummy.scale.setScalar((u.wait > 0 ? 1 - 0.5 * u.wait : 1) * (u.kind === 'dragon' ? 1.35 : 1));
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       }
@@ -461,6 +493,8 @@ export class ArenaView3D {
       else if (e.t === 'hit' && e.dmg >= 100) this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '-' + Math.round(e.dmg), side: e.side, born: tnow });
       if (e.t === 'towerDown') this.shake = 0.5;
       if (e.t === 'shot') this.fireArrow(e, tnow);
+      if (e.t === 'heal') this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '+' + Math.round(e.n), heal: true, born: tnow });
+      if (e.t === 'spell') this.spells.push({ x: e.x, y: e.y, r: e.r, kind: e.kind, born: tnow, life: e.kind === 'zap' ? 0.6 : 4 });
     }
     if (this.floaters.length > 40) this.floaters.splice(0, this.floaters.length - 40);
   }
@@ -530,10 +564,32 @@ export class ArenaView3D {
     }
     for (const u of b.units) {
       if (u.hp >= u.maxHp) continue;
-      const p = this.project(u.x, u.y, u.kind === 'shield' ? 2.1 : 1.7);
+      const p = this.project(u.x, u.y, (u.kind === 'shield' ? 2.1 : 1.7) + (UNITS[u.kind].flying ? 1.5 : 0));
       bar(p.x, p.y, 26, u.hp / u.maxHp, u.side);
     }
     const now = performance.now() / 1000;
+    // vòng phép: sấm — vòng vàng loé rồi mờ + tia sét; khiên — vòng xanh nét đứt quanh đồng đội
+    this.spells = this.spells.filter((sp) => now - sp.born < sp.life);
+    for (const sp of this.spells) {
+      const k = (now - sp.born) / sp.life;
+      const c = this.project(sp.x, sp.y, 0.1), ex = this.project(sp.x + sp.r, sp.y, 0.1), ey = this.project(sp.x, sp.y + sp.r, 0.1);
+      const rx = Math.abs(ex.x - c.x), ry = Math.max(4, Math.abs(ey.y - c.y));
+      ctx.save();
+      if (sp.kind === 'zap') {
+        ctx.globalAlpha = 1 - k;
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, rx * (0.6 + 0.4 * k), ry * (0.6 + 0.4 * k), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#FEF9C3'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(c.x + 6, c.y - 120); ctx.lineTo(c.x - 8, c.y - 60); ctx.lineTo(c.x + 6, c.y - 55); ctx.lineTo(c.x - 4, c.y); ctx.stroke();
+      } else {
+        ctx.globalAlpha = k > 0.85 ? (1 - k) / 0.15 : 0.9;
+        ctx.fillStyle = 'rgba(96, 165, 250, 0.18)';
+        ctx.strokeStyle = '#60A5FA'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -now * 30;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.font = '800 16px "Baloo 2", Nunito, "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     this.floaters = this.floaters.filter((f) => now - f.born < 0.9);
@@ -544,7 +600,7 @@ export class ArenaView3D {
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#0F172A';
       ctx.strokeText(f.text, p.x, p.y);
-      ctx.fillStyle = f.side ? '#FDE68A' : '#FCA5A5';
+      ctx.fillStyle = f.heal ? '#86EFAC' : f.side ? '#FDE68A' : '#FCA5A5';
       ctx.fillText(f.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;

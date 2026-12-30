@@ -11,6 +11,8 @@ import { UNITS } from '../../arena/units.js';
 import { createBattle, stepBattle, deploy, addEnergy, endState, drainEvents, advanceClock, STEP, MAX_ENERGY } from '../../arena/battle.js';
 import { createQuiz, diffForStage } from '../../arena/quiz.js';
 import { stageKind } from '../../arena/map.js';
+import { CARD_ART } from './cardArt.js';
+import { ChestView } from './chestView.js';
 
 // chương có câu hỏi của từng môn (Robotics 1–4, Scratch 21–23, Python 31–35)
 const TRACK_RANGE = { robotics: [1, 19], scratch: [21, 29], python: [31, 39] };
@@ -19,21 +21,12 @@ export const chaptersOf = (track) => { const [a, b] = TRACK_RANGE[track] || TRAC
 const pick = (o) => (o && (o[getLang()] || o.vi)) || '';
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-// hình nhỏ trên thẻ (tự vẽ): đầu tròn + thân + đồ nghề của từng quân
-const CARD_ART = {
-  knight: '<rect x="14" y="22" width="20" height="16" rx="3" fill="#059669"/><circle cx="24" cy="15" r="9" fill="#FCD9B8"/><rect x="13" y="6" width="22" height="6" rx="2" fill="#CBD5E1"/><rect x="36" y="12" width="3" height="22" rx="1" fill="#94A3B8" transform="rotate(20 37 23)"/><rect x="6" y="22" width="8" height="12" rx="2" fill="#6EE7B7"/>',
-  archer: '<path d="M16 38 L19 22 H29 L32 38 Z" fill="#059669"/><circle cx="24" cy="16" r="8" fill="#FCD9B8"/><path d="M14 13 L24 2 L34 13 Z" fill="#065F46"/><path d="M36 10 Q44 22 36 34" stroke="#A16207" stroke-width="3" fill="none"/>',
-  shield: '<rect x="9" y="14" width="30" height="22" rx="4" fill="#94A3B8"/><rect x="7" y="16" width="34" height="18" rx="3" fill="#059669"/><rect x="16" y="20" width="16" height="4" rx="2" fill="#F8FAFC"/><rect x="15" y="5" width="18" height="10" rx="3" fill="#6EE7B7"/><rect x="8" y="36" width="10" height="5" fill="#334155"/><rect x="30" y="36" width="10" height="5" fill="#334155"/>',
-  mage: '<path d="M12 40 L24 20 L36 40 Z" fill="#059669"/><circle cx="24" cy="18" r="8" fill="#FCD9B8"/><path d="M16 12 L24 0 L32 12 Z" fill="#065F46"/><ellipse cx="24" cy="4" rx="9" ry="3" fill="none" stroke="#FBBF24" stroke-width="2.5"/>',
-  pixels: '<rect x="6" y="20" width="12" height="12" rx="2" fill="#059669"/><rect x="20" y="12" width="12" height="12" rx="2" fill="#10B981"/><rect x="30" y="26" width="12" height="12" rx="2" fill="#059669"/><circle cx="10" cy="25" r="1.6" fill="#1F2937"/><circle cx="14" cy="25" r="1.6" fill="#1F2937"/><circle cx="24" cy="17" r="1.6" fill="#1F2937"/><circle cx="28" cy="17" r="1.6" fill="#1F2937"/>',
-  cart: '<rect x="8" y="18" width="26" height="14" rx="3" fill="#A16207"/><path d="M34 18 L44 25 L34 32 Z" fill="#059669"/><rect x="12" y="10" width="14" height="9" rx="2" fill="#6EE7B7"/><circle cx="14" cy="35" r="5" fill="#1F2937"/><circle cx="29" cy="35" r="5" fill="#1F2937"/>',
-};
-
 const fmtTime = (s) => { const v = Math.max(0, Math.ceil(s)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
 export class ArenaView {
   // opts: { onHome(), onMap() (về bản đồ ải), onFinish({ chapter, stage, result, stars }) -> { next, needLesson } (gọi đúng một lần
   //         khi trận kết thúc), load3D() -> Promise<{ArenaView3D}>, webgl: bool, isHealthOpen(): bool,
+  //         battleSetup() -> { deck, levels } (bộ bài + cấp thẻ của em, đọc lại mỗi trận),
   //         env: { goPython(state) } (đổi khối GO sang Python cho câu hỏi Robotics), theme(), look() (màu khối) }
   constructor(root, opts) {
     this.root = root;
@@ -49,7 +42,10 @@ export class ArenaView {
   open({ track = 'python', chapter = 31, stage = 1, seed = (Date.now() % 100000) + 1 } = {}) {
     this.leave();
     this.cfg = { track, chapter, stage, seed };
-    this.b = createBattle({ seed, stage });
+    const setup = (this.opts.battleSetup && this.opts.battleSetup()) || {};
+    this.levels = setup.levels || {};
+    this.b = createBattle({ seed, stage, ...(setup.deck ? { deck: setup.deck } : {}), levels: this.levels });
+    if (this.chestView) { this.chestView.dispose(); this.chestView = null; }
     this.quiz = this.makeQuiz(chapter, seed);
     this.acc = 0;
     this.last = 0;
@@ -156,7 +152,9 @@ export class ArenaView {
   cardHtml(kind, i) {
     const u = UNITS[kind];
     const can = this.b.energy[0] + 1e-9 >= u.cost;
-    return `<button class="ar-card${this.sel === i ? ' sel' : ''}${can ? '' : ' poor'}" data-card="${i}" data-kind="${kind}" aria-label="${escapeHtml(pick(u.name))} – ${u.cost}" aria-pressed="${this.sel === i}">
+    const lv = (this.levels && this.levels[kind]) || 1;
+    return `<button class="ar-card${this.sel === i ? ' sel' : ''}${can ? '' : ' poor'}${u.spell ? ' spell' : ''}" data-card="${i}" data-kind="${kind}" aria-label="${escapeHtml(pick(u.name))} – ${u.cost}${lv > 1 ? ' – ' + escapeHtml(t('arena.level', { n: lv })) : ''}" aria-pressed="${this.sel === i}">
+      ${lv > 1 ? `<span class="ar-lv">${lv}</span>` : ''}
       <svg viewBox="0 0 48 44" aria-hidden="true">${CARD_ART[kind] || ''}</svg>
       <span class="ar-card-name">${escapeHtml(pick(u.name))}</span>
       <span class="ar-cost">${u.cost}</span>
@@ -343,6 +341,7 @@ export class ArenaView {
       <h2>${escapeHtml(title)}</h2>
       <div class="ar-stars">${stars}</div>
       <p>${escapeHtml(t('arena.accuracy', { c: this.quiz.correct, n: this.quiz.asked }))} · ${e.crowns[0]} : ${e.crowns[1]}</p>
+      ${fin.chest ? '<div class="ar-chest-box" data-ar-chest></div>' : ''}
       ${fin.needLesson ? `<p class="ar-needlesson">${icon('lock', 16)}<span>${escapeHtml(t('arena.needLesson', { ch: t('arena.chapter.' + fin.needLesson) }))}</span></p>` : ''}
       <div class="ar-result-btns">
         ${fin.next ? `<button class="btn btn-run" data-ar="nextStage">${icon('play', 18)}<span>${escapeHtml(t('arena.nextStage'))}</span></button>` : ''}
@@ -350,6 +349,10 @@ export class ArenaView {
         ${this.opts.onMap ? `<button class="btn" data-ar="map">${icon('map', 18)}<span>${escapeHtml(t('arena.map'))}</span></button>`
           : `<button class="btn" data-ar="home">${icon('home', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>`}
       </div></div>`;
+    if (fin.chest) {
+      if (!this.chestView) this.chestView = new ChestView(fin.chest, { lite: gfxOpts().tier === 'low' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) });
+      this.chestView.render(el.querySelector('[data-ar-chest]'));
+    }
   }
 
   // ---------- thao tác ----------
@@ -357,6 +360,7 @@ export class ArenaView {
     const a = e.target.closest('[data-ar]');
     const act = a && a.dataset.ar;
     if (act === 'home') { this.opts.onHome(); return; }
+    if (act === 'chest') { if (this.chestView) this.chestView.open(); return; }
     if (act === 'map') { this.opts.onMap(); return; }
     if (act === 'nextStage' && this.finish && this.finish.next) { const n = this.finish.next; this.open({ track: this.cfg.track, chapter: n.chapter, stage: n.stage }); return; }
     if (act === 'pause') { this.userPaused = !this.userPaused; return; }
@@ -384,7 +388,7 @@ export class ArenaView {
   selectCard(i) {
     if (this.b.over) return;
     this.sel = this.sel === i ? null : i;
-    if (this.view) this.view.showZone(this.sel !== null);
+    if (this.view) this.view.showZone(this.sel !== null, this.sel !== null && !!UNITS[this.b.hand[this.sel]].spell);
     this.renderCards(true);
   }
 
@@ -455,6 +459,7 @@ export class ArenaView {
     if (this.dragOff) { this.dragOff(); this.dragOff = null; }
     if (this.view) { this.view.dispose(); this.view = null; }
     if (this.qv) { this.qv.dispose(); this.qv = null; }
+    if (this.chestView) { this.chestView.dispose(); this.chestView = null; }
     this.viewKey = null;
     clearTimeout(this.preT);
     clearTimeout(this.bannerT);
@@ -489,7 +494,8 @@ export class ArenaView {
     this.updateHud();
   }
 
-  debugSet({ enemy, hp, energy, foe } = {}) {
+  debugSet({ enemy, hp, energy, foe, hand } = {}) {
+    if (Array.isArray(hand)) { this.b.hand = hand.slice(0, 4); this.renderCards(true); }
     if (enemy !== undefined) this.b.enemy.on = !!enemy;
     if (hp) { const tw = this.b.towers.find((x) => x.side === hp.side && x.key === hp.key); if (tw) tw.hp = hp.hp; }
     if (energy !== undefined) this.b.energy[0] = energy;

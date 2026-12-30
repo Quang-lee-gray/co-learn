@@ -57,13 +57,16 @@ import { attachGrading, combineResults } from '../lessons/grader.js';
 import { env as lessonEnv, runVariantAsync, computeReference, guidesFromReference, needsReference, solutionSource } from '../lessons/runLesson.js';
 import { codeInfo } from '../lessons/metrics.js';
 import { checkLabel, checkDetail } from '../lessons/messages.js';
-import { recordAttempt, awardBadges, isUnlocked, nextAfter, noteHint, entryOf, starsOf, BADGE_XP, recordRush, wearTitle } from '../lessons/progress.js';
+import { recordAttempt, awardBadges, isUnlocked, nextAfter, noteHint, entryOf, starsOf, BADGE_XP, recordRush, wearTitle, xpOf } from '../lessons/progress.js';
 import { loadProgress, saveProgress, saveProgressSync } from './progressStore.js';
 import { listProjects, loadProject as loadStoredProject, saveProject, saveProjectSync } from './projectStore.js';
 import { renderHome, starsHtml } from './home.js';
 import { load3D, webglSupported } from './view3d/loader.js';
 import { ArenaView, chaptersOf } from './arena/arenaView.js';
 import { ArenaMapView } from './arena/mapView.js';
+import { DeckView } from './arena/deckView.js';
+import { chestFor, canGetChest, rollChest, applyChest, upgradeCard, deckOf, setDeck, levelsOf, START_CARDS, CHEST_ONLY } from '../arena/rewards.js';
+import { localDay } from '../health/healthCore.js';
 import { mapState, recordStage, nextStage } from '../arena/map.js';
 import { LessonPanel } from './lessonPanel.js';
 import { showWin } from './celebrate.js';
@@ -2355,12 +2358,19 @@ function arenaMapState() {
 function ensureArena() {
   const host = $('#arena');
   if (!app.arena) {
-    host.innerHTML = '<div class="arena-map" id="arenaMap" hidden></div><div class="arena-battle" id="arenaBattle" hidden></div>';
-    app.arenaMap = new ArenaMapView($('#arenaMap'), { onPlay: (ch, st) => playStage(ch, st), onHome: () => showHome() });
+    host.innerHTML = '<div class="arena-map" id="arenaMap" hidden></div><div class="arena-deck" id="arenaDeck" hidden></div><div class="arena-battle" id="arenaBattle" hidden></div>';
+    app.arenaMap = new ArenaMapView($('#arenaMap'), { onPlay: (ch, st) => playStage(ch, st), onHome: () => showHome(), onDeck: () => showDeck() });
+    app.arenaDeck = new DeckView($('#arenaDeck'), {
+      getArena: () => arenaData(),
+      onDeck: (deck) => { saveArena(setDeck(arenaData(), deck, Date.now())); },
+      onUpgrade: (id) => { const r = upgradeCard(arenaData(), id); if (r.ok) saveArena(r.arena); return r.ok; },
+      onBack: () => showArena(),
+    });
     app.arena = new ArenaView($('#arenaBattle'), {
       onHome: () => showHome(),
       onMap: () => showArena({ chapter: app.arena.cfg && app.arena.cfg.chapter }),
       onFinish: (r) => finishStage(r),
+      battleSetup: () => ({ deck: deckOf(arenaData()), levels: levelsOf(arenaData()) }),
       load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),
       webgl: webglSupported(),
       isHealthOpen: () => !!(app.health && app.health.overlay),
@@ -2386,7 +2396,32 @@ async function showArena({ chapter } = {}) {
   await enterArenaView();
   app.arena.leave();
   $('#arenaBattle').hidden = true;
+  app.arenaDeck.hide();
   app.arenaMap.show(arenaMapState(), { focusChapter: chapter });
+}
+
+// phần game trong tiến độ (thẻ, bộ bài, rương). Tài khoản thầy cô: đủ 10 thẻ cấp 1, không lưu gì.
+function arenaData() {
+  const a = (app.progress && app.progress.arena) || {};
+  if (!app.teacher) return a;
+  if (!app.staffArena) app.staffArena = { ...a, cards: Object.fromEntries([...START_CARDS, ...CHEST_ONLY].map((id) => [id, { level: 1, shards: 0 }])) };
+  return app.staffArena;
+}
+function saveArena(arena) {
+  if (app.teacher) { app.staffArena = arena; return; }
+  app.progress.arena = { ...arena, stages: app.progress.arena.stages };
+  app.progress.xp = xpOf(app.progress);
+  app.progress.updatedAt = Date.now();
+  saveProgress(app.profile.id, app.progress);
+}
+
+async function showDeck() {
+  if (!app.profile || arenaOff()) return;
+  if (app.view !== 'arena' || !app.arena) await enterArenaView();
+  app.arena.leave();
+  $('#arenaBattle').hidden = true;
+  app.arenaMap.hide();
+  app.arenaDeck.show();
 }
 
 // vào một ải; force: bỏ qua khoá (chỉ cho kiểm thử)
@@ -2401,22 +2436,30 @@ async function playStage(chapter, stage, { force = false } = {}) {
   }
   if (app.view !== 'arena' || !app.arena) await enterArenaView();
   app.arenaMap.hide();
+  app.arenaDeck.hide();
   $('#arenaBattle').hidden = false;
   app.arena.open({ track: app.track, chapter: ch, stage });
 }
 
 // trận kết thúc (gọi một lần): thắng thì ghi sao (thầy cô chạy thử không lưu), trả về ải tiếp + chương cần học để mở đấu trường sau
+// Thắng: rương được tính và lưu ngay tại đây (màn mở rương chỉ là hiệu ứng) — bấm hai lần hay tải lại không có rương thứ hai.
 function finishStage({ chapter, stage, result, stars }) {
+  let chest = null;
   if (result === 'win' && stars > 0) {
-    recordStage(app.progress, chapter, stage, stars);
-    if (!app.teacher) saveProgress(app.profile.id, app.progress);
+    const rec = recordStage(app.progress, chapter, stage, stars);
+    const key = `${chapter}-${stage}`, day = localDay();
+    const arena = arenaData();
+    if (canGetChest(arena, key, day)) {
+      chest = rollChest(chestFor({ stage, improved: rec.improved }), arena, Math.random);
+      saveArena(applyChest(arena, chest, key, day));
+    } else if (!app.teacher) saveProgress(app.profile.id, app.progress);
   }
   const arenas = arenaMapState();
   const next = nextStage(arenas, chapter, stage);
   let needLesson = null;
   const i = arenas.findIndex((a) => a.chapter === chapter);
   if (!next && result === 'win' && stage === 10 && arenas[i + 1] && arenas[i + 1].lock === 'lesson') needLesson = arenas[i + 1].chapter;
-  return { next, needLesson };
+  return { next, needLesson, chest };
 }
 
 function attachComments(host) {
@@ -2457,6 +2500,7 @@ async function enterAccount(user, { restore = true, offline = false, password = 
   if (user.mustChangePassword && !offline) user = await openForcedPasswordChange({ user, current: password });
   if (!app.user || app.user.id !== user.id) app.teacherView.resetState();
   app.user = user;
+  app.staffArena = null;
   cacheUser(user);
   setTeacher(isStaffUser(user));
   setTrack(trackForUser(user), { remember: false });
@@ -3417,6 +3461,7 @@ async function main() {
       map: () => arenaMapState(),
       openMap: (chapter) => showArena({ chapter }),
       play: (chapter, stage = 1) => playStage(chapter, stage, { force: true }),
+      deck: () => showDeck(),
     },
     view3d: () => ({ on: is3d(), cam: app.settings.cam3d, stats: app.view3d ? app.view3d.stats() : null }),
     setView3d: (on) => setView3d(on),

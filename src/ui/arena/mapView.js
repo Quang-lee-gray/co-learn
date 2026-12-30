@@ -13,7 +13,7 @@ const TALL = Array.from({ length: STAGES }, (_, i) => ({ x: 50 + Math.sin(i * 1.
 const pathD = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
 
 export class ArenaMapView {
-  // opts: { onPlay(chapter, stage), onHome() }
+  // opts: { onPlay(chapter, stage), onHome(), onDeck() (màn Bộ bài, đợt 4) }
   constructor(root, opts) {
     this.root = root;
     this.opts = opts;
@@ -67,6 +67,7 @@ export class ArenaMapView {
       <header class="am-top">
         <button class="btn am-home" data-am="home">${icon('chevronLeft', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>
         <div class="am-title"><b>${escapeHtml(t('arena.title'))}</b><small>${escapeHtml(t('arena.mapHint'))}</small></div>
+        ${this.opts.onDeck ? `<button class="btn am-deck" data-am="deck">${icon('box', 18)}<span>${escapeHtml(t('arena.deck.title'))}</span></button>` : ''}
       </header>
       <nav class="am-arenas" aria-label="${escapeHtml(t('arena.title'))}">${tabs}</nav>
       ${a.open ? '' : `<p class="am-lockmsg">${icon('lock', 18)}<span>${escapeHtml(lockText(a))}</span></p>`}
@@ -81,6 +82,7 @@ export class ArenaMapView {
   onClick(e) {
     const home = e.target.closest('[data-am="home"]');
     if (home) { this.opts.onHome(); return; }
+    if (e.target.closest('[data-am="deck"]')) { this.opts.onDeck(); return; }
     const tab = e.target.closest('[data-am-chapter]');
     if (tab) { this.chapter = Number(tab.dataset.amChapter); this.render(); return; }
     const st = e.target.closest('.am-stage');
