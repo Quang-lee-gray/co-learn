@@ -187,6 +187,31 @@ test('giáo viên chỉ thấy và quản lý học sinh lớp mình; kiểm tra
   } finally { await w.close(); }
 });
 
+test('Vượt ải: thầy cô bật / tắt game theo lớp; sao ải không bị bản cũ ghi đè', async () => {
+  const w = await world();
+  try {
+    eq(w.r1.arenaOn, true, 'lớp mới: bật Vượt ải');
+    const ta = new Client(w.s.base);
+    await ta.login('thayan', 'thayan-123');
+    const st = new Client(w.s.base);
+    eq((await st.login('anhnm', w.s1.password)).arenaOn, true, 'học sinh lớp mới: được chơi');
+    eq((await ta.must('PATCH', `/classes/${w.r1.id}`, { arenaOn: false })).class.arenaOn, false, 'giáo viên tắt cho lớp mình');
+    eq((await st.must('GET', '/me')).user.arenaOn, false, 'học sinh thấy đã tắt');
+    eq((await ta.patch(`/classes/${w.p1.id}`, { arenaOn: false })).status, 404, 'lớp của giáo viên khác');
+    eq((await st.patch(`/classes/${w.r1.id}`, { arenaOn: true })).status, 403, 'học sinh không đổi được');
+    const log = (await w.admin.must('GET', '/audit?action=class.update')).entries;
+    ok(log.some((x) => x.details && x.details.changes && x.details.changes.arenaOn), 'nhật ký ghi arenaOn');
+    // học sinh chưa vào lớp: vẫn chơi được
+    const lone = await w.admin.must('POST', '/users', { role: 'student', displayName: 'Võ Chưa Có Lớp', level: 3 });
+    const lc = new Client(w.s.base);
+    eq((await lc.login(lone.user.username, lone.password)).arenaOn, true);
+    // sao ải: gửi bản cũ hơn có ít sao hơn thì máy chủ vẫn giữ số sao cao nhất
+    const send = (stars, at) => lc.must('POST', '/data/sync', { ops: [{ t: 'progress', level: 3, data: { ...emptyProgress(), updatedAt: at, arena: { stages: { '31-1': stars } } } }] }).then((x) => x.progress[3]);
+    eq((await send(3, 20)).arena.stages['31-1'], 3);
+    eq((await send(1, 10)).arena.stages['31-1'], 3, 'không giảm sao');
+  } finally { await w.close(); }
+});
+
 test('khóa tài khoản: không đăng nhập được, phiên đang mở bị đăng xuất; mở khóa thì dùng lại được', async () => {
   const w = await world();
   try {

@@ -33,6 +33,8 @@ export function classRow(c) {
     level: Number(c.level),
     note: c.note || '',
     unlockAll: !!c.unlock_all,
+    // Vượt ải: cột chưa có (trước migration 0007) coi như bật
+    arenaOn: c.arena_on === undefined || c.arena_on === null ? true : !!c.arena_on,
     unlocked: asList(c.unlocked_lessons),
     studentCount: Number(c.student_count) || 0,
     teachers: (Array.isArray(c.teachers) ? c.teachers : []).sort(byName),
@@ -84,8 +86,8 @@ export function register(router, ctx) {
     if (await nameTaken(db, name)) throw new HttpError(409, 'classNameTaken', { field: 'name' });
     const teacherIds = await checkTeachers(db, b.teacherIds);
     const id = await db.tx(async (q) => {
-      const { insertId } = await q.query('INSERT INTO classes (name, level, note, unlock_all, unlocked_lessons) VALUES (?, ?, ?, ?, ?)',
-        [name, level, str(b.note, NOTE_MAX).trim(), bool(b.unlockAll), JSON.stringify(has(b, 'unlocked') ? cleanUnlocked(b.unlocked) : [])]);
+      const { insertId } = await q.query('INSERT INTO classes (name, level, note, unlock_all, unlocked_lessons, arena_on) VALUES (?, ?, ?, ?, ?, ?)',
+        [name, level, str(b.note, NOTE_MAX).trim(), bool(b.unlockAll), JSON.stringify(has(b, 'unlocked') ? cleanUnlocked(b.unlocked) : []), has(b, 'arenaOn') ? bool(b.arenaOn) : true]);
       const c = await loadClass(q, insertId);
       for (const t of teacherIds) await q.query('INSERT INTO class_teachers (class_id, teacher_id) VALUES (?, ?)', [c.id, t]);
       await audit(q, actor, 'class.create', { type: 'class', id: c.id, name: c.name }, { level, teacherIds });
@@ -102,7 +104,7 @@ export function register(router, ctx) {
     if (actor.role === 'teacher') {
       const mine = await teacherClassIds(db, actor.id);
       if (!mine.includes(c.id)) throw new HttpError(404, 'classNotFound');
-      if (Object.keys(b).some((k) => k !== 'unlockAll' && k !== 'unlocked')) throw new HttpError(403, 'forbidden');
+      if (Object.keys(b).some((k) => !['unlockAll', 'unlocked', 'arenaOn'].includes(k))) throw new HttpError(403, 'forbidden');
     }
     const changes = {};
     const sets = [];
@@ -129,6 +131,10 @@ export function register(router, ctx) {
     if (has(b, 'unlockAll')) {
       const u = bool(b.unlockAll);
       if (u !== !!c.unlock_all) set('unlock_all', u, 'unlockAll', !!c.unlock_all);
+    }
+    if (has(b, 'arenaOn')) {
+      const v = bool(b.arenaOn);
+      if (v !== !!c.arena_on) set('arena_on', v, 'arenaOn', !!c.arena_on);
     }
     let unlockDiff = null;
     if (has(b, 'unlocked')) {

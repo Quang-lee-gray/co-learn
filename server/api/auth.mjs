@@ -22,10 +22,12 @@ export async function meInfo(q, u) {
   if (u.role === 'student') {
     // bài học lớp của em đã được thầy cô mở (chưa vào lớp nào: chưa có bài nào được mở)
     out.unlocked = [];
-    const c = u.class_id ? (await q.query('SELECT id, name, level, unlock_all, unlocked_lessons FROM classes WHERE id = ?', [u.class_id])).rows[0] : null;
+    out.arenaOn = true; // chưa vào lớp nào: được chơi Vượt ải
+    const c = u.class_id ? (await q.query('SELECT id, name, level, unlock_all, unlocked_lessons, arena_on FROM classes WHERE id = ?', [u.class_id])).rows[0] : null;
     if (c) {
       out.className = c.name;
       out.unlockAll = !!c.unlock_all;
+      out.arenaOn = !!c.arena_on;
       out.unlocked = Array.isArray(c.unlocked_lessons) ? c.unlocked_lessons.filter((x) => typeof x === 'string') : [];
     }
   } else {
