@@ -3839,6 +3839,8 @@ test('đổi level học sinh: vào thẳng level mới (tiến độ trống), 
     await page.waitForSelector('.home-hero');
     ok((await page.textContent('.hero-account')).includes('Level 3 – Python'), 'level mới');
     eq((await api(page, () => window.__robonhi.progress())).lessons['1-1-tien-len'], undefined, 'level mới: tiến độ riêng, đang trống');
+    // gửi hết dữ liệu của level 3 trước khi thầy cô đổi level (như lần đổi đầu): bản lưu lúc vào trang chủ không bị máy chủ từ chối
+    ok(await api(page, () => window.__robonhi.flush()));
     await ENV.admin.must('PATCH', `/users/${stu.user.id}`, { level: 1 });
     await page.reload();
     await page.waitForSelector('body.ready');
