@@ -418,7 +418,6 @@ test('tháp bắn: mỗi phát có sự kiện shot (tháp nào, bắn vào đâ
   ok(Number.isFinite(shot.x) && Number.isFinite(shot.y));
 });
 
-run('Game vượt ải: trận đấu, câu hỏi');
 
 // ===== đợt 4 (bản 2.21.0-beta.25): thẻ mới, phép, quân bay, quân chữa, cấp thẻ =====
 const START8 = ['knight', 'archer', 'pixels', 'mage', 'cart', 'shield', 'medic', 'zap'];
@@ -528,4 +527,4 @@ test('cân bằng với bộ bài 8 thẻ khởi đầu: ải 1 đúng 60% thắ
   ok(a >= 8, 'ải 1 60%: ' + a); ok(c <= 3, 'ải 1 20%: ' + c); ok(d >= 7, 'ải 10 85%: ' + d); ok(e <= 3, 'ải 10 60%: ' + e);
 });
 
-run();
+run('Game vượt ải: trận đấu, câu hỏi');

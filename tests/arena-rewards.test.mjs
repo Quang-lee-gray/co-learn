@@ -162,4 +162,4 @@ test('thẻ chưa mở không vào bộ bài được; bộ bài hợp lệ thì
   eq(deckOf(setDeck(a, want, 60)), want);
 });
 
-run();
+run('Game vượt ải: rương, thẻ, bộ bài');
