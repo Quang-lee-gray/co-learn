@@ -3,6 +3,7 @@
 //   b.units: quân hai bên · b.towers: 6 tháp · b.energy: [em, địch] 0–10 · b.events: sự kiện cho hiệu ứng (drainEvents)
 //   b.stats: { asked, correct } do ô câu hỏi cập nhật — dùng để tính sao khi hết trận
 import { UNITS, TOWERS, TOWER_POS, DECK1, FIELD } from './units.js';
+import { enemyPlan, enemyStep } from './enemy.js';
 
 export const STEP = 0.1;
 export const MAX_ENERGY = 10;
@@ -36,8 +37,10 @@ export function createBattle({ seed = 1, stage = 1, deck = DECK1, enemy = true }
     rng: (seed * 2654435761) | 0,
     uid: 0, over: false, result: null, lastMinute: false,
     stats: { asked: 0, correct: 0 },
-    enemy: { on: !!enemy, ...cardsOf(DECK1), think: 0, regen: null },
+    enemy: null,
   };
+  const plan = enemyPlan(stage);
+  b.enemy = { on: !!enemy, ...cardsOf(plan.deck), plan, think: plan.firstAt, regen: plan.regen };
   return b;
 }
 
@@ -151,14 +154,11 @@ function regen(b, dt) {
   addEnergy(b, 1, dt * er * k);
 }
 
-// hook cho máy địch (gắn từ enemy.js để tránh vòng import)
-let enemyHook = null;
-export function setEnemyHook(fn) { enemyHook = fn; }
 
 export function stepBattle(b, dt = STEP) {
   if (b.over) return;
   regen(b, dt);
-  if (b.enemy.on && enemyHook) enemyHook(b, dt);
+  if (b.enemy.on) enemyStep(b, dt, () => rand(b), (side, i, x, y) => deploy(b, side, i, x, y));
   // quân
   for (const u of b.units) {
     if (u.hp <= 0) continue;

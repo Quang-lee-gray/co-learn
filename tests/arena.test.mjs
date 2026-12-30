@@ -7,6 +7,8 @@ import {
 import {
   createBattle, stepBattle, deploy, addEnergy, endState, starsFor, drainEvents, advanceClock,
 } from '../src/arena/battle.js';
+import { enemyPlan } from '../src/arena/enemy.js';
+import { mulberry32 } from '../src/engine/generators.js';
 
 const steps = (b, sec) => { for (let i = 0; i < Math.round(sec / 0.1); i++) stepBattle(b, 0.1); };
 const quiet = (seed = 1) => createBattle({ seed, enemy: false });
@@ -174,6 +176,79 @@ test('đồng hồ: tab ẩn 60 s quay lại không chạy bù quá 3 bước', 
   eq(r.steps, 1);
   near(r.acc, 0.02, 1e-9);
   eq(advanceClock(0, -5).steps, 0);
+});
+
+// người chơi giả: cứ 8 giây trả lời một câu (đúng với xác suất rate), có tiền là thả thẻ rẻ nhất, xen kẽ hai làn
+function botPlay(stage, rate, seed) {
+  const b = createBattle({ seed, stage });
+  const r = mulberry32(seed * 7 + 3);
+  let streak = 0, lane = 0;
+  for (let i = 0; !b.over && i < 4000; i++) {
+    if (i % 80 === 40) {
+      b.stats.asked++;
+      if (r() < rate) { streak++; b.stats.correct++; addEnergy(b, 0, streak >= 3 ? 5 : streak === 2 ? 4 : 3); } else streak = 0;
+    }
+    let best = -1;
+    b.hand.forEach((k, j) => { if (best < 0 || UNITS[k].cost < UNITS[b.hand[best]].cost) best = j; });
+    if (b.energy[0] >= UNITS[b.hand[best]].cost) { deploy(b, 0, best, lane ? 14.5 : 3.5, 12); lane = 1 - lane; }
+    stepBattle(b, 0.1);
+  }
+  return endState(b);
+}
+
+test('ải 1: máy địch thả quân đầu tiên sau firstAt giây và không thả khi thiếu năng lượng', () => {
+  const plan = enemyPlan(1);
+  ok(plan.firstAt > 0);
+  const b = createBattle({ seed: 5, stage: 1 });
+  let first = null, minE = 10;
+  for (let i = 0; i < 600; i++) {
+    stepBattle(b, 0.1);
+    minE = Math.min(minE, b.energy[1]);
+    for (const e of drainEvents(b)) if (e.t === 'spawn' && e.side === 1 && first === null) first = b.time;
+  }
+  ok(first !== null, 'địch không thả quân nào trong 60 s');
+  ok(first >= plan.firstAt - 1e-6, 'thả sớm hơn firstAt: ' + first);
+  ok(minE >= 0, 'năng lượng địch âm');
+  // hết tiền: không thả
+  const c = createBattle({ seed: 5, stage: 1 });
+  c.enemy.regen = 1e-9;
+  c.energy[1] = 0;
+  let n = 0;
+  for (let i = 0; i < 300; i++) { stepBattle(c, 0.1); for (const e of drainEvents(c)) if (e.t === 'spawn' && e.side === 1) n++; }
+  eq(n, 0);
+});
+
+test('máy địch phòng thủ: quân em sang nửa sân địch thì địch thả quân gần đó (trong defendRange ô)', () => {
+  const plan = enemyPlan(1);
+  const b = createBattle({ seed: 9, stage: 1 });
+  b.hand = ['knight', 'archer', 'pixels', 'mage'];
+  deploy(b, 0, 0, 14.5, 14);
+  b.enemy.think = 999; // chưa cho địch tấn công
+  let near_ = false;
+  for (let i = 0; i < 300 && !near_; i++) {
+    const u = b.units.find((x) => x.side === 0);
+    if (u && u.y > 16.5 && b.enemy.think > 50) { b.enemy.think = 0; b.energy[1] = 10; }
+    stepBattle(b, 0.1);
+    for (const e of drainEvents(b)) {
+      if (e.t === 'spawn' && e.side === 1 && u) near_ = near_ || Math.hypot(e.x - u.x, e.y - u.y) <= plan.defendRange;
+    }
+  }
+  ok(near_, 'địch không phòng thủ');
+});
+
+test('cân bằng ải 1: người chơi đúng 60% câu thắng ≥ 8/10 hạt giống; đúng 20% thắng ≤ 3/10', () => {
+  let w60 = 0, w20 = 0;
+  for (let s = 1; s <= 10; s++) {
+    if (botPlay(1, 0.6, s).result === 'win') w60++;
+    if (botPlay(1, 0.2, s).result === 'win') w20++;
+  }
+  ok(w60 >= 8, 'đúng 60% mà chỉ thắng ' + w60 + '/10');
+  ok(w20 <= 3, 'đúng 20% mà vẫn thắng ' + w20 + '/10');
+});
+
+test('ải càng cao địch càng mạnh: enemyPlan(10) hồi nhanh và nghĩ nhanh hơn enemyPlan(1)', () => {
+  ok(enemyPlan(10).regen > enemyPlan(1).regen);
+  ok(enemyPlan(10).think < enemyPlan(1).think);
 });
 
 run('Game vượt ải: trận đấu, câu hỏi');
