@@ -1632,8 +1632,9 @@ test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VE
 // ---------- Vượt ải – Đấu trường Code (bản 2.21.0-beta.22) ----------
 const PY_HOME = { level: 3, seed: { view: 'home', id: null } };
 const arenaState = (page) => page.evaluate(() => window.__robonhi.arena.state());
-async function openArena(page) {
-  await page.click('.hero-arena');
+async function openArena(page, chapter) {
+  await page.waitForSelector('.home-hero');
+  await page.evaluate((c) => window.__robonhi.arena.play(c, 1), chapter);
   await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && s.running && s.tier && s.time > 0.2; }, null, { timeout: 20000 });
 }
 async function clickField(page, x, y) {
@@ -1743,7 +1744,8 @@ test('vượt ải: đổi cỡ cửa sổ giữa trận vẫn thả đúng ch�
 test('vượt ải: vào ra 5 lần không rò WebGL, không lỗi console', () => withApp(async (page, problems) => {
   for (let i = 0; i < 5; i++) {
     await openArena(page);
-    await page.click('.ar-top [data-ar="home"]');
+    await page.click('.ar-top [data-ar="map"]');
+    await page.click('.am-home');
     await page.waitForFunction(() => window.__robonhi.view() === 'home');
     eq(await page.evaluate(() => window.__robonhi.arena.running()), false);
   }
@@ -1760,7 +1762,8 @@ test('vượt ải: máy yếu không bóng đổ, máy không có WebGL thì b�
     eq(problems, []);
   }, undefined, { ...PY_HOME, init: () => { try { localStorage.setItem('rn.gfx', 'low'); } catch (_) { /* trang trống */ } } });
   await withApp(async (page, problems) => {
-    await page.click('.hero-arena');
+    await page.waitForSelector('.home-hero');
+    await page.evaluate(() => window.__robonhi.arena.play(31, 1));
     await page.waitForSelector('.ar-nowebgl');
     ok((await page.textContent('.ar-nowebgl')).includes('chưa chơi được'), 'không báo máy không có WebGL');
     await page.click('.ar-nowebgl [data-ar="home"]');
@@ -1829,19 +1832,106 @@ test('vượt ải: trả lời 15 câu Robotics vẫn chỉ còn 1 khung khối
   eq(problems, []);
 }, undefined, { level: 1, seed: { view: 'home', id: null } }));
 
-test('vượt ải: chọn chương trong trận đổi bộ câu hỏi', () => withApp(async (page, problems) => {
-  await openArena(page);
-  eq((await arenaQ(page)).chapter, 31);
-  await page.focus('.ar-chapter');  // như khi em bấm chuột chọn: ô chọn đang giữ bàn phím
-  await page.selectOption('.ar-chapter', '35');
-  await page.waitForFunction(() => { const q = window.__robonhi.arena.question(); return q && q.chapter === 35; });
-  ok((await page.textContent('.ar-q-view')).includes('turtle'), 'chương 35 phải là câu hỏi rùa');
-  // ô chọn chương không giữ bàn phím: bấm A–D vẫn là trả lời, bấm C không đổi chương
-  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));
-  const asked0 = (await arenaState(page)).quiz.asked;
-  await page.keyboard.press('c');
-  await page.waitForFunction((n) => window.__robonhi.arena.state().quiz.asked > n, asked0, { timeout: 3000 });
-  eq((await arenaQ(page)).chapter, 35);
+// Đợt 3 (bản 2.21.0-beta.24): bản đồ ải, mở khoá, lưu sao, ải trùm, thầy cô bật / tắt theo lớp
+const DONE = (stars = 3) => ({ stars, done: true, attempts: 1, updatedAt: 2 });
+async function pyStudentWithLesson() {
+  const acc = await newStudent({ level: 3, seed: HOME });
+  await acc.client.must('POST', '/data/sync', { ops: [{ t: 'progress', level: 3, data: { version: 1, xp: 0, lessons: { 'p1-1-xin-chao': DONE() }, badges: {}, last: HOME, flags: { tour: true }, updatedAt: 2 } }] });
+  return acc;
+}
+
+test('vượt ải: bản đồ — học sinh mới thấy đấu trường khoá vì chưa học bài; học xong bài 1 thì ải 1 mở và nhấp nháy', () => withApp(async (page, problems) => {
+  await page.click('.hero-arena');
+  await page.waitForSelector('.am-stage[data-stage="1"]');
+  ok(await page.$eval('.am-stage[data-stage="1"]', (e) => e.disabled), 'ải 1 phải khoá khi chưa học bài');
+  ok((await page.textContent('.am-lockmsg')).includes('Học xong 1 bài'), 'thiếu lý do khoá');
+  await shot(page, 'arena-map-locked');
+  await page.click('.am-home');
+  await page.waitForFunction(() => window.__robonhi.view() === 'home');
+  await page.click('.lesson-node.current');
+  await page.waitForSelector('#lessonCard .lc-title');
+  await solveCurrentLesson(page);
+  await closeWin(page);
+  await page.click('#btnHome');
+  await page.click('.hero-arena');
+  await page.waitForSelector('.am-stage[data-stage="1"]:not([disabled])');
+  ok(await page.$eval('.am-stage[data-stage="1"]', (e) => e.classList.contains('next')), 'ải 1 phải nhấp nháy');
+  ok(await page.$eval('.am-stage[data-stage="2"]', (e) => e.disabled), 'ải 2 còn khoá');
+  await shot(page, 'arena-map');
+  await page.click('.am-stage[data-stage="1"]');
+  await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && s.running; });
+  ok(await page.isHidden('#arenaMap'), 'bản đồ vẫn hiện khi vào trận');
+  eq(problems, []);
+}, undefined, { level: 1, seed: HOME }));
+
+test('vượt ải: thắng ải 1 thì lưu sao, ải 2 mở; tải lại trang vẫn còn', async () => {
+  const acc = await pyStudentWithLesson();
+  await withApp(async (page, problems) => {
+    await openArena(page, 31);
+    // tháp địch còn 1 máu; thả 3 quân (bài này kiểm tra lưu sao, không kiểm tra cân bằng trận)
+    await page.evaluate(() => { for (const key of ['castle', 'left', 'right']) window.__robonhi.arena.set({ enemy: false, hp: { side: 1, key, hp: 1 } }); });
+    for (let k = 0; k < 3; k++) {
+      await page.evaluate(() => window.__robonhi.arena.set({ energy: 10 }));
+      await page.click('.ar-card[data-card="0"]');
+      await clickField(page, 6 + k * 3, 12);
+    }
+    for (let i = 0; i < 10 && !(await arenaState(page)).over; i++) {
+      await page.evaluate(() => { window.__robonhi.arena.answerRight(); window.__robonhi.arena.advance(3); });
+    }
+    await page.waitForSelector('.ar-result.win [data-ar="nextStage"]');
+    ok(await page.$('.ar-result [data-ar="map"]'), 'thiếu nút Bản đồ');
+    ok((await page.evaluate(() => window.__robonhi.progress().arena.stages['31-1'])) >= 1, 'chưa lưu sao ải 1');
+    await page.waitForTimeout(1500); // chờ đồng bộ lên máy chủ
+    await page.reload();
+    await page.waitForSelector('.home-hero');
+    const a = (await page.evaluate(() => window.__robonhi.arena.map())).find((x) => x.chapter === 31);
+    ok(a.stages[0].stars >= 1, 'tải lại mất sao');
+    eq(a.stages[1].open, true, 'ải 2 phải mở');
+    eq(problems, []);
+  }, undefined, { account: acc });
+});
+
+test('vượt ải: ải trùm hiện băng rôn trùm', () => withApp(async (page, problems) => {
+  await page.waitForSelector('.home-hero');
+  await page.evaluate(() => window.__robonhi.arena.play(31, 5));
+  await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && s.running && s.tier; }, null, { timeout: 20000 });
+  ok((await page.textContent('.ar-banner')).includes('Ải trùm'), 'thiếu băng rôn Ải trùm');
+  await page.evaluate(() => window.__robonhi.arena.advance(46));
+  await page.waitForFunction(() => (document.querySelector('.ar-banner') || {}).textContent.includes('Bọ Khổng lồ'));
+  ok((await arenaState(page)).units.some((u) => u.kind === 'bigbug'), 'chưa có Bọ Khổng lồ trên sân');
+  await shot(page, 'arena-boss');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: thầy cô tắt game cho lớp thì nút Vượt ải ẩn', async () => {
+  const cls = (await ENV.admin.must('POST', '/classes', { name: `Lớp vượt ải ${Date.now().toString(36)}`, level: 3, unlockAll: true })).class;
+  const acc = await newStudent({ level: 3, seed: HOME, classId: cls.id });
+  await withApp(async (page, problems) => {
+    await page.waitForSelector('.hero-arena');
+    await ENV.admin.must('PATCH', `/classes/${cls.id}`, { arenaOn: false });
+    // vào một bài rồi về trang chủ: app làm mới thông tin lớp
+    await page.click('.lesson-node.current');
+    await page.waitForFunction(() => window.__robonhi.view() !== 'home');
+    await page.click('#btnHome');
+    await page.waitForSelector('.home-hero');
+    await page.waitForSelector('.hero-arena', { state: 'detached', timeout: 10000 });
+    await page.evaluate(() => window.__robonhi.arena.openMap(31));
+    await page.waitForTimeout(300);
+    ok(await page.evaluate(() => window.__robonhi.view()) !== 'arena', 'vẫn vào được Vượt ải khi lớp đã tắt');
+    eq(problems, []);
+  }, undefined, { account: acc });
+});
+
+test('vượt ải: đổi VI / EN ở bản đồ đổi nhãn', () => withApp(async (page, problems) => {
+  await page.click('.hero-arena');
+  await page.waitForSelector('.am-arena');
+  const vi = await page.textContent('.am-arena.on');
+  ok(vi.includes('Chương 1'), vi);
+  ok((await page.getAttribute('.am-stage[data-stage="2"]', 'aria-label')).includes('đã khoá'));
+  await page.click('#btnLang');
+  await page.waitForFunction(() => document.querySelector('.am-arena.on').textContent.includes('Chapter 1'));
+  ok((await page.getAttribute('.am-stage[data-stage="2"]', 'aria-label')).includes('locked'));
+  await page.click('#btnLang');
   eq(problems, []);
 }, undefined, PY_HOME));
 
@@ -3358,6 +3448,21 @@ test('giáo viên: lần đầu đăng nhập phải đặt mật khẩu mới; 
     await page.waitForFunction(() => document.querySelector('.toast-host') && document.querySelector('.toast-host').textContent.includes('Đã mở hết bài'));
     eq(problems, []);
   } finally { await context.close(); }
+});
+
+test('quản trị: thẻ lớp có ô "Cho chơi Vượt ải"', async () => {
+  const cls = (await ENV.admin.must('POST', '/classes', { name: `Lớp bật tắt ${tagOf()}`, level: 3 })).class;
+  await withApp(async (page, problems) => {
+    await page.waitForSelector('.tv-tabs');
+    await page.click('[data-tab="classes"]');
+    await page.waitForSelector(`[data-arena="${cls.id}"]`);
+    ok(await page.isChecked(`[data-arena="${cls.id}"]`), 'lớp mới: đang bật');
+    await page.uncheck(`[data-arena="${cls.id}"]`);
+    await page.waitForFunction(() => document.querySelector('.toast-host') && document.querySelector('.toast-host').textContent.includes('Đã tắt Vượt ải'));
+    const c = (await ENV.admin.must('GET', '/classes')).classes.find((x) => x.id === cls.id);
+    eq(c.arenaOn, false);
+    eq(problems, []);
+  }, undefined, { account: await newStaff({ classIds: [cls.id], seed: { view: 'teacher', id: null } }) });
 });
 
 test('khóa bài theo lớp: giáo viên mở bài trong hộp "Mở / khóa bài", học sinh thấy ngay; làm bài được điểm thi đua; bảng xếp hạng tháng', async () => {

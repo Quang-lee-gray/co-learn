@@ -63,6 +63,8 @@ import { listProjects, loadProject as loadStoredProject, saveProject, saveProjec
 import { renderHome, starsHtml } from './home.js';
 import { load3D, webglSupported } from './view3d/loader.js';
 import { ArenaView, chaptersOf } from './arena/arenaView.js';
+import { ArenaMapView } from './arena/mapView.js';
+import { mapState, recordStage, nextStage } from '../arena/map.js';
 import { LessonPanel } from './lessonPanel.js';
 import { showWin } from './celebrate.js';
 import { openLeaderboard, fetchLeaderboard, monthShort } from './leaderboard.js';
@@ -1396,6 +1398,7 @@ function setView(view) {
   $('#build').hidden = view !== 'build';
   $('#arena').hidden = view !== 'arena';
   if (app.arena && view !== 'arena') app.arena.leave();
+  if (app.arenaMap && view !== 'arena') app.arenaMap.hide();
   setTimeout(updatePageComments, 0);
   if (view !== 'workspace' && view !== 'studio' && view !== 'pylab') { const a = $('#app'); if (a) a.scrollTop = 0; }
   if (app.buildView) { if (view === 'build') app.buildView.enter(); else app.buildView.leave(); }
@@ -2228,11 +2231,12 @@ function refreshUser() {
   if (!userRefresh) {
     userRefresh = fetchMe().then((u) => {
       if (!u || !app.user || u.id !== app.user.id) return false;
-      const key = (x) => JSON.stringify([!!x.unlockAll, Array.isArray(x.unlocked) ? x.unlocked : null, x.className || '']);
+      const key = (x) => JSON.stringify([!!x.unlockAll, Array.isArray(x.unlocked) ? x.unlocked : null, x.className || '', x.arenaOn !== false]);
       if (key(u) === key(app.user)) return false;
       app.user.unlockAll = u.unlockAll;
       app.user.unlocked = u.unlocked;
       app.user.className = u.className;
+      app.user.arenaOn = u.arenaOn;
       cacheUser(app.user);
       if (app.view === 'home') renderHomeView();
       else if (inLesson()) updateLessonPanel();
@@ -2337,15 +2341,26 @@ async function showBuild() {
 }
 
 // Vượt ải – Đấu trường Code (bản 2.21.0-beta.22): trận đấu tháp 3D, giải câu hỏi nhanh để có năng lượng thả quân.
-// Đợt 2 (2.21.0-beta.23): cả 3 môn; chương = chương của bài em đang học (trang chủ truyền vào), ải 1.
-async function showArena({ chapter, stage = 1 } = {}) {
-  if (!app.profile) return;
-  await leaveWorkspace();
-  app.lesson = null;
-  setCtx({ kind: 'none' });
+// Đợt 2 (2.21.0-beta.23): cả 3 môn. Đợt 3 (2.21.0-beta.24): bản đồ ải — mỗi chương 10 ải, mở lần lượt, sao lưu trong
+// tiến độ (progress.arena.stages); thầy cô tắt game cho lớp thì học sinh lớp đó không vào được.
+const arenaOff = () => !!(app.user && app.user.role === 'student' && app.user.arenaOn === false);
+
+function arenaMapState() {
+  const done = {};
+  for (const l of lessonsList()) { const p = app.progress.lessons[l.id]; if (p && p.done) done[l.level] = (done[l.level] || 0) + 1; }
+  const stars = (app.progress.arena && app.progress.arena.stages) || {};
+  return mapState({ chapters: chaptersOf(app.track), stars, lessonsDone: done, staff: !!app.teacher });
+}
+
+function ensureArena() {
+  const host = $('#arena');
   if (!app.arena) {
-    app.arena = new ArenaView($('#arena'), {
+    host.innerHTML = '<div class="arena-map" id="arenaMap" hidden></div><div class="arena-battle" id="arenaBattle" hidden></div>';
+    app.arenaMap = new ArenaMapView($('#arenaMap'), { onPlay: (ch, st) => playStage(ch, st), onHome: () => showHome() });
+    app.arena = new ArenaView($('#arenaBattle'), {
       onHome: () => showHome(),
+      onMap: () => showArena({ chapter: app.arena.cfg && app.arena.cfg.chapter }),
+      onFinish: (r) => finishStage(r),
       load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),
       webgl: webglSupported(),
       isHealthOpen: () => !!(app.health && app.health.overlay),
@@ -2354,9 +2369,54 @@ async function showArena({ chapter, stage = 1 } = {}) {
       look: () => lookFromSettings(app.settings),
     });
   }
+}
+
+async function enterArenaView() {
+  await leaveWorkspace();
+  app.lesson = null;
+  setCtx({ kind: 'none' });
+  ensureArena();
   setView('arena');
+}
+
+// mở bản đồ ải (chọn sẵn đấu trường của bài đang học)
+async function showArena({ chapter } = {}) {
+  if (!app.profile) return;
+  if (arenaOff()) { toast(t('arena.offForClass'), 'info'); return; }
+  await enterArenaView();
+  app.arena.leave();
+  $('#arenaBattle').hidden = true;
+  app.arenaMap.show(arenaMapState(), { focusChapter: chapter });
+}
+
+// vào một ải; force: bỏ qua khoá (chỉ cho kiểm thử)
+async function playStage(chapter, stage, { force = false } = {}) {
+  if (!app.profile || arenaOff()) return;
   const chs = chaptersOf(app.track);
-  app.arena.open({ track: app.track, chapter: chs.includes(chapter) ? chapter : chs[0], stage });
+  const ch = chs.includes(chapter) ? chapter : chs[0];
+  if (!force) {
+    const a = arenaMapState().find((x) => x.chapter === ch);
+    const st = a && a.stages[stage - 1];
+    if (!st || !st.open) return;
+  }
+  if (app.view !== 'arena' || !app.arena) await enterArenaView();
+  app.arenaMap.hide();
+  $('#arenaBattle').hidden = false;
+  app.arena.open({ track: app.track, chapter: ch, stage });
+}
+
+// trận kết thúc (gọi một lần): thắng thì ghi sao (thầy cô chạy thử không lưu), trả về ải tiếp + chương cần học để mở đấu trường sau
+function finishStage({ chapter, stage, result, stars }) {
+  if (result === 'win' && stars > 0) {
+    recordStage(app.progress, chapter, stage, stars);
+    if (!app.teacher) saveProgress(app.profile.id, app.progress);
+  }
+  const arenas = arenaMapState();
+  const next = nextStage(arenas, chapter, stage);
+  let needLesson = null;
+  const i = arenas.findIndex((a) => a.chapter === chapter);
+  if (!next && result === 'win' && stage === 10 && arenas[i + 1] && arenas[i + 1].lock === 'lesson') needLesson = arenas[i + 1].chapter;
+  return { next, needLesson };
 }
 
 function attachComments(host) {
@@ -3354,6 +3414,9 @@ async function main() {
       screenOf: (x, y) => (app.arena ? app.arena.screenOf(x, y) : null),
       running: () => !!(app.arena && app.arena.running),
       question: () => (app.arena ? app.arena.debugQuestion() : null),
+      map: () => arenaMapState(),
+      openMap: (chapter) => showArena({ chapter }),
+      play: (chapter, stage = 1) => playStage(chapter, stage, { force: true }),
     },
     view3d: () => ({ on: is3d(), cam: app.settings.cam3d, stats: app.view3d ? app.view3d.stats() : null }),
     setView3d: (on) => setView3d(on),

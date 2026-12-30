@@ -46,7 +46,7 @@ export class AuditTab {
     const val = (field, x) => {
       if (field === 'level') return x ? levelLabel(x) : '—';
       if (field === 'classId') return this.className(x);
-      if (field === 'locked' || field === 'unlockAll') return t(x ? 'adm.yes' : 'adm.no');
+      if (field === 'locked' || field === 'unlockAll' || field === 'arenaOn') return t(x ? 'adm.yes' : 'adm.no');
       if (field === 'role') return t('role.' + x);
       if (field === 'classIds') return (x || []).map((id) => this.className(id)).join(', ') || '—';
       if (field === 'teacherIds') return (x || []).map((id) => this.people.get(id) || `#${id}`).join(', ') || '—';

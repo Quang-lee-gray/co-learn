@@ -36,6 +36,7 @@ export class ClassesTab {
         ${c.note ? `<p class="cls-note">${escapeHtml(c.note)}</p>` : ''}
         <p class="cls-meta cls-open">${icon(c.unlockAll ? 'check' : 'lock', 16)}<span>${escapeHtml(c.unlockAll ? t('adm.unlockCountAll') : t('adm.unlockCount', unlockCount(c)))}</span></p>
         <label class="fe-check cls-unlock"><input type="checkbox" data-unlock="${c.id}" ${c.unlockAll ? 'checked' : ''}> ${escapeHtml(t('adm.f.unlockAll'))}</label>
+        <label class="fe-check cls-arena"><input type="checkbox" data-arena="${c.id}" ${c.arenaOn !== false ? 'checked' : ''}> ${escapeHtml(t('adm.f.arenaOn'))}</label>
         <div class="cls-actions">
           <button class="btn btn-sm btn-primary" data-act="unlockLessons">${icon('lock', 16)}<span>${escapeHtml(t('adm.unlockBtn'))}</span></button>
           <button class="btn btn-sm btn-toggle" data-act="viewStudents">${icon('users', 16)}<span>${escapeHtml(t('adm.viewStudents'))}</span></button>
@@ -53,6 +54,14 @@ export class ClassesTab {
   onInput() {}
 
   onChange(e) {
+    const aid = e.target.dataset.arena;
+    if (aid) {
+      const on = e.target.checked;
+      apiPatch(`classes/${aid}`, { arenaOn: on })
+        .then((r) => { Object.assign(this.classes.find((c) => c.id === Number(aid)), r.class); toast(t(on ? 'adm.arenaOn' : 'adm.arenaOff', { name: r.class.name }), 'success'); this.view.render(); })
+        .catch((err) => { e.target.checked = !on; toast(err.code === 'offline' ? t('acct.needOnline') : apiErrorText(err), 'error'); });
+      return true;
+    }
     const id = e.target.dataset.unlock;
     if (!id) return false;
     const on = e.target.checked;

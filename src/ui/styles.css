@@ -3601,8 +3601,6 @@ html[data-lite] .rscreen { animation: none; box-shadow: 0 4px 10px rgba(15, 23, 
 .ar-q-gridwrap { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .ar-q-gridwrap .ar-q-blocks { align-self: stretch; }
 .ar-q-grid { flex: none; width: 160px; height: 160px; border-radius: 10px; border: 1px solid var(--border); }
-.ar-chapter-pick select { max-width: 230px; min-height: 36px; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: 600 13px var(--font, sans-serif); }
-@media (max-width: 900px) { .ar-chapter-pick select { max-width: 140px; } }
 .ar-q-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ar-choice { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg, #fff); color: var(--text); cursor: pointer; text-align: left; transition: transform .08s, border-color .15s; }
 .ar-choice:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); }
@@ -3666,3 +3664,53 @@ html[data-lite] .rscreen { animation: none; box-shadow: 0 4px 10px rgba(15, 23, 
 @media (prefers-reduced-motion: reduce) {
   .ar-clock.last, .ar-banner, .ar-quiz.good, .ar-quiz.bad, .ar-card.shake, .ar-result.enter .ar-result-card, .ar-result.enter .ar-star.on { animation: none; }
 }
+
+/* ===== Đấu trường Code – bản đồ ải (2.21.0-beta.24) ===== */
+.arena-map, .arena-battle { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.arena-map[hidden], .arena-battle[hidden] { display: none; }
+.am { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.am-top { display: flex; align-items: center; gap: 14px; }
+.am-title { display: flex; flex-direction: column; }
+.am-title b { font: 800 20px "Baloo 2", var(--font, sans-serif); color: var(--brand-text); line-height: 1.1; }
+.am-title small { color: var(--muted); font-size: 13px; }
+.am-arenas { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.am-arena { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 8px 14px; border-radius: 14px;
+  border: 2px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; text-align: left; font: inherit; transition: border-color .15s, transform .15s; }
+.am-arena b { font-size: 13px; font-weight: 800; }
+.am-arena-stars { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #B45309; }
+.am-arena.locked .am-arena-stars { color: var(--muted); }
+.am-arena:hover { transform: translateY(-1px); }
+.am-arena.on { border-color: var(--brand); background: var(--brand-soft); }
+.am-arena:focus-visible, .am-stage:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+.am-lockmsg { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px dashed var(--border); color: var(--muted); font-weight: 700; font-size: 14px; }
+.am-path { position: relative; flex: 1; min-height: 280px; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .35), transparent 40%), linear-gradient(160deg, #86EFAC, #4ADE80 55%, #22C55E); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .35); }
+.am-path.locked { filter: grayscale(.7) brightness(.95); }
+.am-road { position: absolute; inset: 8% 4%; width: 92%; height: 84%; overflow: visible; }
+.am-road path { fill: none; stroke: #FEF3C7; stroke-width: 22px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.am-road.tall { display: none; }
+.am-stage { position: absolute; left: calc(4% + var(--x) * .92); top: calc(8% + var(--y) * .84); transform: translate(-50%, -50%); width: 62px; height: 62px; border-radius: 50%;
+  border: 4px solid #fff; background: #059669; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer;
+  box-shadow: 0 5px 0 #065F46, 0 8px 18px rgba(6, 78, 59, .35); font: 800 22px "Baloo 2", var(--font, sans-serif); transition: transform .15s; }
+.am-stage:hover:not(:disabled) { transform: translate(-50%, -54%) scale(1.05); }
+.am-stage b { line-height: 1; }
+.am-stars { display: flex; gap: 1px; }
+.am-stars i { color: rgba(255, 255, 255, .45); display: inline-flex; }
+.am-stars i.on { color: #FDE047; }
+.am-stage.mini { width: 74px; height: 74px; background: #7C3AED; box-shadow: 0 5px 0 #4C1D95, 0 8px 18px rgba(76, 29, 149, .35); }
+.am-stage.boss { width: 88px; height: 88px; background: #B91C1C; box-shadow: 0 6px 0 #7F1D1D, 0 10px 22px rgba(127, 29, 29, .4); font-size: 26px; }
+.am-boss { position: absolute; top: -14px; background: #FDE047; color: #1F2937; border-radius: 999px; padding: 2px 6px; display: inline-flex; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); }
+.am-stage.locked { background: #94A3B8; box-shadow: 0 5px 0 #64748B; cursor: not-allowed; color: #F1F5F9; }
+.am-stage.next { animation: am-pulse 1.3s ease-in-out infinite; }
+@keyframes am-pulse { 0%, 100% { box-shadow: 0 5px 0 #065F46, 0 0 0 0 rgba(253, 224, 71, .9); } 50% { box-shadow: 0 5px 0 #065F46, 0 0 0 12px rgba(253, 224, 71, 0); } }
+@media (prefers-reduced-motion: reduce) { .am-stage.next { animation: none; outline: 3px solid #FDE047; } }
+@media (max-width: 700px) {
+  .am-road.wide { display: none; }
+  .am-road.tall { display: block; }
+  .am-path { min-height: 620px; overflow-y: auto; }
+  .am-stage { left: calc(4% + var(--vx) * .92); top: calc(8% + var(--vy) * .84); }
+}
+.ar-needlesson { display: flex; align-items: center; justify-content: center; gap: 6px; color: #B45309; font-weight: 700; font-size: 14px; }
+[data-theme="dark"] .am-path { background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .12), transparent 40%), linear-gradient(160deg, #166534, #15803D 55%, #14532D); }
+[data-theme="dark"] .am-road path { stroke: #A16207; }
+[data-theme="dark"] .am-arena-stars { color: #FCD34D; }

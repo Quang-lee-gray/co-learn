@@ -10,6 +10,7 @@ import { gfxOpts, reportSlow, onGfxChange } from '../perf.js';
 import { UNITS } from '../../arena/units.js';
 import { createBattle, stepBattle, deploy, addEnergy, endState, drainEvents, advanceClock, STEP, MAX_ENERGY } from '../../arena/battle.js';
 import { createQuiz, diffForStage } from '../../arena/quiz.js';
+import { stageKind } from '../../arena/map.js';
 
 // chương có câu hỏi của từng môn (Robotics 1–4, Scratch 21–23, Python 31–35)
 const TRACK_RANGE = { robotics: [1, 19], scratch: [21, 29], python: [31, 39] };
@@ -31,7 +32,8 @@ const CARD_ART = {
 const fmtTime = (s) => { const v = Math.max(0, Math.ceil(s)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
 export class ArenaView {
-  // opts: { onHome(), load3D() -> Promise<{ArenaView3D}>, webgl: bool, isHealthOpen(): bool,
+  // opts: { onHome(), onMap() (về bản đồ ải), onFinish({ chapter, stage, result, stars }) -> { next, needLesson } (gọi đúng một lần
+  //         khi trận kết thúc), load3D() -> Promise<{ArenaView3D}>, webgl: bool, isHealthOpen(): bool,
   //         env: { goPython(state) } (đổi khối GO sang Python cho câu hỏi Robotics), theme(), look() (màu khối) }
   constructor(root, opts) {
     this.root = root;
@@ -58,7 +60,9 @@ export class ArenaView {
     this.gaps = [];
     this.lastSlow = 0;
     this.resultShown = false;
+    this.finish = null;
     this.renderShell();
+    if (stageKind(stage) !== 'normal') this.banner(t('arena.bossStage'));
     this.running = true;
     this.offs.push(onLangChange(() => this.renderText()));
     this.offs.push(onGfxChange(() => this.rebuild3D()));
@@ -85,25 +89,15 @@ export class ArenaView {
     return createQuiz({ seed: seed + 7, diff: diffForStage(this.cfg.stage), chapter, env: this.opts.env || {}, now: this.b ? this.b.time : 0 });
   }
 
-  // ô chọn chương (tạm thời, đợt 3 thay bằng bản đồ ải): chỉ đổi bộ câu hỏi, trận vẫn tiếp tục
-  setChapter(chapter) {
-    if (!chaptersOf(this.cfg.track).includes(chapter) || chapter === this.cfg.chapter) return;
-    this.cfg.chapter = chapter;
-    this.quiz = this.makeQuiz(chapter, this.cfg.seed + chapter);
-    this.qKey = null;
-    this.renderText();
-  }
-
   renderShell() {
     this.root.innerHTML = `
       <div class="ar">
         <header class="ar-top">
-          <button class="btn ar-home" data-ar="home" aria-label="${escapeHtml(t('arena.home'))}">${icon('chevronLeft', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>
+          <button class="btn ar-home" data-ar="${this.opts.onMap ? 'map' : 'home'}">${icon('chevronLeft', 18)}<span data-ar-text="back"></span></button>
           <div class="ar-title"><b data-ar-text="title"></b><small data-ar-text="sub"></small></div>
-          <label class="ar-chapter-pick"><span class="sr-only" data-ar-text="pick"></span><select class="ar-chapter" data-ar="chapter">${chaptersOf(this.cfg.track).map((c) => `<option value="${c}"${c === this.cfg.chapter ? ' selected' : ''}></option>`).join('')}</select></label>
           <div class="ar-clock" aria-live="off">${icon('clock', 18)}<span data-ar="time">3:00</span></div>
           <div class="ar-crowns" aria-label="crowns"><span class="ar-cr me" data-ar="cr0">0</span>${icon('trophy', 18)}<span class="ar-cr foe" data-ar="cr1">0</span></div>
-          <button class="btn ar-pause" data-ar="pause" aria-label="${escapeHtml(t('arena.pause'))}">${icon('pause', 18)}</button>
+          <button class="btn ar-pause" data-ar="pause">${icon('pause', 18)}</button>
         </header>
         <div class="ar-main">
           <div class="ar-stage">
@@ -136,8 +130,6 @@ export class ArenaView {
     this.root.querySelector('.ar-cards').addEventListener('pointerdown', (e) => this.onCardDown(e));
     const cv = this.$('.ar-canvas');
     cv.addEventListener('click', (e) => this.onStageClick(e));
-    // chọn xong thì trả bàn phím về trận (A–D để trả lời; chữ cái không nhảy sang chương khác)
-    this.$('[data-ar="chapter"]').addEventListener('change', (e) => { this.setChapter(Number(e.target.value)); e.target.blur(); });
     if (this.qv) this.qv.dispose();
     this.qv = new QuestionView(this.$('[data-ar="view"]'), { theme: this.opts.theme, look: this.opts.look, inputLabel: () => t('arena.input') });
     this.renderText();
@@ -153,12 +145,9 @@ export class ArenaView {
     set('sub', `${t('arena.stage', { n: this.cfg.stage })} · ${t('arena.chapter.' + this.cfg.chapter)}`);
     set('question', t('arena.question'));
     set('next', t('arena.next'));
-    set('pick', t('arena.pickChapter'));
-    for (const o of this.root.querySelectorAll('.ar-chapter option')) o.textContent = t('arena.chapter.' + o.value);
-    const sel = this.$('.ar-chapter');
-    if (sel) sel.setAttribute('aria-label', t('arena.pickChapter'));
-    const home = this.$('[data-ar="home"] span');
-    if (home) home.textContent = t('arena.home');
+    set('back', t(this.opts.onMap ? 'arena.map' : 'arena.home'));
+    const pause = this.$('[data-ar="pause"]');
+    if (pause) pause.setAttribute('aria-label', t('arena.pause'));
     this.renderCards(true);
     this.renderQuestion(true);
     if (this.resultShown) this.showResult(true);
@@ -272,7 +261,10 @@ export class ArenaView {
     this.b.stats.correct = this.quiz.correct;
     const ev = drainEvents(this.b);
     if (this.view) this.view.sync(this.b, ev);
-    for (const e of ev) if (e.t === 'lastMinute') this.banner(t('arena.lastMinute'));
+    for (const e of ev) {
+      if (e.t === 'lastMinute') this.banner(t('arena.lastMinute'));
+      if (e.t === 'boss' && UNITS[e.unit]) this.banner(t('arena.bossAppears', { name: pick(UNITS[e.unit].name) }));
+    }
     if ((this.quiz.timedOut || 0) > this.lastTimedOut) { this.lastTimedOut = this.quiz.timedOut; this.message(t('arena.timeout')); }
   }
 
@@ -337,6 +329,11 @@ export class ArenaView {
     if (!e) return;
     this.resultShown = true;
     if (this.sel !== null) { this.sel = null; if (this.view) this.view.showZone(false); }
+    if (!refresh && !this.finish) {
+      const res = this.opts.onFinish ? this.opts.onFinish({ chapter: this.cfg.chapter, stage: this.cfg.stage, result: e.result, stars: e.result === 'win' ? e.stars : 0 }) : null;
+      this.finish = res || { next: null, needLesson: null };
+    }
+    const fin = this.finish || {};
     const title = e.result === 'win' ? t('arena.win') : e.result === 'lose' ? t('arena.lose') : t('arena.draw');
     const stars = [0, 1, 2].map((i) => `<span class="ar-star${i < e.stars ? ' on' : ''}">${icon(i < e.stars ? 'starFill' : 'star', 34)}</span>`).join('');
     const el = this.$('[data-ar="result"]');
@@ -346,9 +343,12 @@ export class ArenaView {
       <h2>${escapeHtml(title)}</h2>
       <div class="ar-stars">${stars}</div>
       <p>${escapeHtml(t('arena.accuracy', { c: this.quiz.correct, n: this.quiz.asked }))} · ${e.crowns[0]} : ${e.crowns[1]}</p>
+      ${fin.needLesson ? `<p class="ar-needlesson">${icon('lock', 16)}<span>${escapeHtml(t('arena.needLesson', { ch: t('arena.chapter.' + fin.needLesson) }))}</span></p>` : ''}
       <div class="ar-result-btns">
-        <button class="btn btn-run" data-ar="retry">${icon('reset', 18)}<span>${escapeHtml(t('arena.retry'))}</span></button>
-        <button class="btn" data-ar="home">${icon('home', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>
+        ${fin.next ? `<button class="btn btn-run" data-ar="nextStage">${icon('play', 18)}<span>${escapeHtml(t('arena.nextStage'))}</span></button>` : ''}
+        <button class="btn${fin.next ? '' : ' btn-run'}" data-ar="retry">${icon('reset', 18)}<span>${escapeHtml(t('arena.retry'))}</span></button>
+        ${this.opts.onMap ? `<button class="btn" data-ar="map">${icon('map', 18)}<span>${escapeHtml(t('arena.map'))}</span></button>`
+          : `<button class="btn" data-ar="home">${icon('home', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>`}
       </div></div>`;
   }
 
@@ -357,6 +357,8 @@ export class ArenaView {
     const a = e.target.closest('[data-ar]');
     const act = a && a.dataset.ar;
     if (act === 'home') { this.opts.onHome(); return; }
+    if (act === 'map') { this.opts.onMap(); return; }
+    if (act === 'nextStage' && this.finish && this.finish.next) { const n = this.finish.next; this.open({ track: this.cfg.track, chapter: n.chapter, stage: n.stage }); return; }
     if (act === 'pause') { this.userPaused = !this.userPaused; return; }
     if (act === 'resume') { this.userPaused = false; return; }
     if (act === 'retry') { this.open({ ...this.cfg, seed: this.cfg.seed + 101 }); return; }
