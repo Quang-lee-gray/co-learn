@@ -478,6 +478,7 @@ export class ArenaView {
       quiz: { answer: this.quiz.current.answer, locked: !!this.quiz.reveal, asked: this.quiz.asked, correct: this.quiz.correct, streak: this.quiz.streak, id: this.quiz.current.id },
       over: b.over, result: endState(b), paused: this.paused(), running: this.running,
       tier: s ? s.tier : null, shadows: s ? s.shadows : null, drawCalls: s ? s.drawCalls : null,
+      archers: s ? s.archers : null, arrows: s ? s.arrows : null,
     };
   }
 
@@ -486,10 +487,12 @@ export class ArenaView {
     this.updateHud();
   }
 
-  debugSet({ enemy, hp, energy } = {}) {
+  debugSet({ enemy, hp, energy, foe } = {}) {
     if (enemy !== undefined) this.b.enemy.on = !!enemy;
     if (hp) { const tw = this.b.towers.find((x) => x.side === hp.side && x.key === hp.key); if (tw) tw.hp = hp.hp; }
     if (energy !== undefined) this.b.energy[0] = energy;
+    // thả một quân địch (để thử tháp bắn): foe = { kind, x, y }
+    if (foe) { this.b.enemy.hand[0] = foe.kind; this.b.energy[1] = 10; deploy(this.b, 1, 0, foe.x, foe.y); }
     this.updateHud();
   }
 

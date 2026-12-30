@@ -40,76 +40,155 @@ function part(geo, color, [x, y, z] = [0, 0, 0], { rx = 0, ry = 0, rz = 0, s = n
 }
 const SKIN = 0xFCD9B8, EYE = 0x1F2937, WHITE = 0xF8FAFC, WOOD = 0xA16207, STEEL = 0xCBD5E1;
 
-// hình một quân (cao khoảng 1–2 ô), chân ở y = 0, mặt nhìn về +Z cục bộ (xoay theo hướng đi khi vẽ)
+// hình một quân (cao khoảng 1–2 ô), chân ở y = 0, mặt nhìn về +Z cục bộ (xoay theo hướng đi khi vẽ).
+// Bản 2.21.0-beta.24 vẽ lại kiểu "chibi": đầu tròn to, mắt có lòng trắng + con ngươi + đốm sáng, má hồng, tay chân tròn,
+// đồ nghề rõ. Đội địch (Bọ Lỗi) là bọ cánh cứng: mai tròn có đường giữa, 6 chân, râu đầu hồng, mắt trắng con ngươi đỏ.
+const BLUSH = 0xFDA4AF, PUPIL = 0x111827, GOLD = 0xFBBF24, BOOT = 0x334155;
 function unitGeometry(kind, side) {
   const t = TEAM[side];
-  const bug = side === 1;
-  const head = bug ? t.light : SKIN;
-  const eye = bug ? 0xEF4444 : EYE;
   const P = [];
-  const eyes = (y, z, gap = 0.12, r = 0.06) => {
-    P.push(part(new SphereGeometry(r, 8, 6), eye, [-gap, y, z]), part(new SphereGeometry(r, 8, 6), eye, [gap, y, z]));
-  };
-  const antennae = (y, s = 1) => {
-    if (!bug) return;
+  const add = (geo, color, pos, o) => P.push(part(geo, color, pos, o));
+  const sph = (r, color, pos, o) => add(new SphereGeometry(r, 14, 10), color, pos, o);
+  // mắt to: lòng trắng + con ngươi + đốm sáng (nhìn về +Z)
+  const eyes = (y, z, gap, r, pupil = PUPIL) => {
     for (const sx of [-1, 1]) {
-      P.push(part(new CylinderGeometry(0.025 * s, 0.025 * s, 0.35 * s, 5), t.dark, [sx * 0.12 * s, y + 0.16 * s, 0], { rz: -sx * 0.4 }));
-      P.push(part(new SphereGeometry(0.06 * s, 8, 6), 0xF472B6, [sx * 0.2 * s, y + 0.32 * s, 0]));
+      sph(r, WHITE, [sx * gap, y, z]);
+      sph(r * 0.58, pupil, [sx * gap, y - r * 0.08, z + r * 0.55]);
+      sph(r * 0.2, WHITE, [sx * gap + r * 0.22, y + r * 0.18, z + r * 0.92]);
     }
   };
+  const cheeks = (y, z, gap, r) => { for (const sx of [-1, 1]) sph(r, BLUSH, [sx * gap, y, z], { s: [1, 0.6, 0.5] }); };
+  // ----- bạn nhỏ đội Cố Learn -----
+  const kid = (s, outfit) => {
+    for (const sx of [-1, 1]) { add(new CylinderGeometry(0.09 * s, 0.1 * s, 0.24 * s, 8), outfit, [sx * 0.13 * s, 0.14 * s, 0]); sph(0.12 * s, BOOT, [sx * 0.13 * s, 0.05 * s, 0.03 * s], { s: [1, 0.6, 1.3] }); }
+    add(new CylinderGeometry(0.22 * s, 0.27 * s, 0.42 * s, 12), outfit, [0, 0.45 * s, 0]);
+    sph(0.27 * s, outfit, [0, 0.27 * s, 0], { s: [1, 0.5, 1] });
+    for (const sx of [-1, 1]) sph(0.09 * s, SKIN, [sx * 0.3 * s, 0.42 * s, 0.04 * s]);
+    sph(0.38 * s, SKIN, [0, 0.98 * s, 0]);
+    eyes(1.0 * s, 0.31 * s, 0.13 * s, 0.085 * s);
+    cheeks(0.9 * s, 0.33 * s, 0.22 * s, 0.06 * s);
+    return { headY: 0.98 * s, s };
+  };
+  // ----- Bọ Lỗi -----
+  const beetle = (s, shell = t.main) => {
+    for (const sx of [-1, 1]) for (const k of [-1, 0, 1]) add(new CylinderGeometry(0.03 * s, 0.03 * s, 0.38 * s, 5), t.dark, [sx * 0.3 * s, 0.13 * s, k * 0.2 * s], { rz: sx * 0.9 });
+    sph(0.42 * s, shell, [0, 0.42 * s, -0.05 * s], { s: [1, 0.85, 1.15] });
+    add(new BoxGeometry(0.03 * s, 0.5 * s, 0.9 * s), t.dark, [0, 0.62 * s, -0.08 * s]);
+    sph(0.07 * s, t.light, [0.2 * s, 0.7 * s, -0.25 * s]); sph(0.05 * s, t.light, [-0.18 * s, 0.62 * s, 0.05 * s]);
+    sph(0.3 * s, t.light, [0, 0.62 * s, 0.38 * s]);
+    eyes(0.7 * s, 0.6 * s, 0.12 * s, 0.09 * s, 0xDC2626);
+    for (const sx of [-1, 1]) {
+      add(new CylinderGeometry(0.018 * s, 0.018 * s, 0.4 * s, 5), t.dark, [sx * 0.1 * s, 0.98 * s, 0.4 * s], { rz: -sx * 0.45 });
+      sph(0.06 * s, 0xF472B6, [sx * 0.19 * s, 1.16 * s, 0.4 * s]);
+      add(new ConeGeometry(0.04 * s, 0.16 * s, 6), t.dark, [sx * 0.09 * s, 0.48 * s, 0.62 * s], { rx: Math.PI / 2 });
+    }
+    return { topY: 0.85 * s, s };
+  };
+  const bug = side === 1;
   switch (kind) {
     case 'knight':
-      P.push(part(new BoxGeometry(0.62, 0.55, 0.42), t.main, [0, 0.42, 0]));
-      P.push(part(new BoxGeometry(0.18, 0.28, 0.2), t.dark, [-0.17, 0.12, 0]), part(new BoxGeometry(0.18, 0.28, 0.2), t.dark, [0.17, 0.12, 0]));
-      P.push(part(new SphereGeometry(0.34, 14, 10), head, [0, 0.98, 0]));
-      if (!bug) P.push(part(new BoxGeometry(0.72, 0.2, 0.72), STEEL, [0, 1.2, 0]), part(new BoxGeometry(0.1, 0.24, 0.1), t.light, [0, 1.38, 0]));
-      eyes(0.98, 0.3);
-      P.push(part(new BoxGeometry(0.08, 0.7, 0.08), STEEL, [0.42, 0.6, 0.16], { rx: 0.5 }));
-      P.push(part(new BoxGeometry(0.32, 0.42, 0.07), t.light, [-0.4, 0.48, 0.12]));
-      antennae(1.2);
+      if (!bug) {
+        kid(1, t.main);
+        add(new CylinderGeometry(0.4, 0.4, 0.24, 14, 1, false, 0, Math.PI * 2), STEEL, [0, 1.2, -0.02]);
+        add(new BoxGeometry(0.08, 0.26, 0.08), t.light, [0, 1.42, -0.02]);
+        add(new BoxGeometry(0.07, 0.62, 0.05), STEEL, [0.36, 0.62, 0.16], { rx: 0.35 });
+        add(new BoxGeometry(0.22, 0.05, 0.08), GOLD, [0.36, 0.36, 0.08], { rx: 0.35 });
+        add(new CylinderGeometry(0.26, 0.26, 0.06, 14), t.light, [-0.36, 0.48, 0.1], { rz: Math.PI / 2 });
+        sph(0.07, GOLD, [-0.4, 0.48, 0.1]);
+      } else {
+        beetle(1);
+        add(new ConeGeometry(0.06, 0.55, 6), STEEL, [0.38, 0.62, 0.5], { rx: 1.1 });
+      }
       break;
     case 'archer':
-      P.push(part(new CylinderGeometry(0.22, 0.3, 0.6, 10), t.main, [0, 0.36, 0]));
-      P.push(part(new SphereGeometry(0.28, 14, 10), head, [0, 0.86, 0]));
-      if (!bug) P.push(part(new ConeGeometry(0.34, 0.42, 10), t.dark, [0, 1.12, -0.02]));
-      eyes(0.86, 0.25, 0.1, 0.05);
-      P.push(part(new TorusGeometry(0.34, 0.03, 6, 14, Math.PI), WOOD, [0.36, 0.56, 0.1], { ry: Math.PI / 2 }));
-      antennae(1.06, 0.8);
+      if (!bug) {
+        kid(0.92, t.main);
+        add(new ConeGeometry(0.4, 0.5, 12), t.dark, [0, 1.25, -0.03]);
+        add(new BoxGeometry(0.06, 0.2, 0.06), GOLD, [0.08, 1.48, -0.1], { rz: -0.5 });
+        add(new TorusGeometry(0.3, 0.025, 6, 16, Math.PI), WOOD, [0.34, 0.55, 0.12], { ry: Math.PI / 2 });
+        add(new CylinderGeometry(0.1, 0.1, 0.45, 8), WOOD, [-0.18, 0.62, -0.25], { rx: 0.3 });
+      } else {
+        beetle(0.85);
+        add(new ConeGeometry(0.07, 0.35, 6), t.dark, [0, 0.95, 0.4], { rx: 0.6 });
+      }
       break;
     case 'shield':
-      P.push(part(new BoxGeometry(1.05, 0.9, 0.85), bug ? t.dark : 0x94A3B8, [0, 0.72, 0]));
-      P.push(part(new BoxGeometry(0.3, 0.32, 1.0), 0x334155, [-0.46, 0.18, 0]), part(new BoxGeometry(0.3, 0.32, 1.0), 0x334155, [0.46, 0.18, 0]));
-      P.push(part(new BoxGeometry(1.25, 1.05, 0.12), t.main, [0, 0.8, 0.5]));
-      P.push(part(new BoxGeometry(0.5, 0.18, 0.04), WHITE, [0, 1.05, 0.57]));
-      P.push(part(new BoxGeometry(0.55, 0.35, 0.5), t.light, [0, 1.35, -0.05]));
-      eyes(1.38, 0.2, 0.13, 0.07);
-      antennae(1.5, 1.2);
+      if (!bug) {
+        // rô-bốt khiên: thân hộp bo, mắt màn hình, bánh xích
+        for (const sx of [-1, 1]) add(new BoxGeometry(0.3, 0.32, 0.95), BOOT, [sx * 0.45, 0.18, 0]);
+        add(new BoxGeometry(0.95, 0.75, 0.8), 0x94A3B8, [0, 0.72, 0]);
+        sph(0.5, 0x94A3B8, [0, 1.15, 0], { s: [1, 0.55, 0.85] });
+        add(new BoxGeometry(0.6, 0.26, 0.05), 0x0F172A, [0, 1.18, 0.4]);
+        for (const sx of [-1, 1]) sph(0.07, 0x6EE7B7, [sx * 0.14, 1.18, 0.43]);
+        add(new BoxGeometry(1.2, 1.0, 0.12), t.main, [0, 0.78, 0.52]);
+        add(new BoxGeometry(0.5, 0.14, 0.04), WHITE, [0, 0.95, 0.6]);
+        add(new BoxGeometry(0.14, 0.5, 0.04), WHITE, [0, 0.78, 0.6]);
+      } else {
+        beetle(1.35, t.dark);
+        add(new BoxGeometry(1.0, 0.7, 0.1), t.main, [0, 0.7, 0.85]);
+      }
       break;
     case 'mage':
-      P.push(part(new ConeGeometry(0.42, 0.95, 12), t.main, [0, 0.47, 0]));
-      P.push(part(new SphereGeometry(0.3, 14, 10), head, [0, 1.02, 0]));
-      if (!bug) P.push(part(new ConeGeometry(0.32, 0.6, 12), t.dark, [0, 1.48, 0]));
-      eyes(1.02, 0.27, 0.11, 0.055);
-      P.push(part(new TorusGeometry(0.22, 0.05, 8, 18), 0xFBBF24, [0, bug ? 1.45 : 1.9, 0], { rx: Math.PI / 2 }));
-      P.push(part(new CylinderGeometry(0.03, 0.03, 1.1, 5), WOOD, [0.38, 0.6, 0.05]));
-      antennae(1.25, 0.9);
+      if (!bug) {
+        kid(1, t.main);
+        add(new ConeGeometry(0.45, 0.55, 12), t.main, [0, 0.35, 0]);
+        add(new ConeGeometry(0.36, 0.7, 12), t.dark, [0, 1.48, -0.02], { rx: -0.15 });
+        add(new TorusGeometry(0.4, 0.04, 6, 18), GOLD, [0, 1.17, 0], { rx: Math.PI / 2 });
+        add(new CylinderGeometry(0.03, 0.03, 1.15, 6), WOOD, [0.4, 0.62, 0.08]);
+        sph(0.11, GOLD, [0.4, 1.24, 0.08]);
+        add(new TorusGeometry(0.16, 0.03, 6, 14), 0xFDE68A, [0.4, 1.24, 0.08]);
+      } else {
+        beetle(1);
+        sph(0.12, GOLD, [0, 1.25, 0.4]);
+      }
       break;
     case 'pixels':
-      P.push(part(new BoxGeometry(0.42, 0.42, 0.42), t.main, [0, 0.24, 0]));
-      P.push(part(new BoxGeometry(0.2, 0.2, 0.06), WHITE, [0, 0.3, 0.22]));
-      eyes(0.32, 0.25, 0.08, 0.04);
-      antennae(0.45, 0.6);
+      if (!bug) {
+        // bé pixel: khối vuông có mắt, chân ngắn
+        for (const sx of [-1, 1]) add(new BoxGeometry(0.1, 0.12, 0.12), t.dark, [sx * 0.1, 0.06, 0]);
+        add(new BoxGeometry(0.42, 0.42, 0.42), t.main, [0, 0.33, 0]);
+        add(new BoxGeometry(0.44, 0.08, 0.44), t.light, [0, 0.52, 0]);
+        eyes(0.36, 0.21, 0.09, 0.06);
+        cheeks(0.27, 0.22, 0.15, 0.035);
+      } else {
+        beetle(0.5);
+      }
       break;
     case 'cart':
-      P.push(part(new BoxGeometry(0.9, 0.42, 1.25), bug ? t.dark : WOOD, [0, 0.42, 0]));
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) P.push(part(new CylinderGeometry(0.22, 0.22, 0.12, 12), 0x1F2937, [sx * 0.5, 0.22, sz * 0.4], { rz: Math.PI / 2 }));
-      P.push(part(new ConeGeometry(0.32, 0.55, 4), t.main, [0, 0.5, 0.85], { rx: Math.PI / 2 }));
-      P.push(part(new BoxGeometry(0.5, 0.36, 0.45), t.light, [0, 0.8, -0.25]));
-      eyes(0.84, -0.02, 0.12, 0.06);
-      antennae(1.0, 0.9);
+      if (!bug) {
+        add(new BoxGeometry(0.9, 0.42, 1.2), WOOD, [0, 0.45, 0]);
+        add(new BoxGeometry(0.96, 0.08, 1.26), t.main, [0, 0.68, 0]);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          add(new CylinderGeometry(0.22, 0.22, 0.12, 14), 0x1F2937, [sx * 0.5, 0.22, sz * 0.4], { rz: Math.PI / 2 });
+          add(new CylinderGeometry(0.1, 0.1, 0.13, 10), GOLD, [sx * 0.5, 0.22, sz * 0.4], { rz: Math.PI / 2 });
+        }
+        add(new ConeGeometry(0.3, 0.5, 4), t.main, [0, 0.5, 0.82], { rx: Math.PI / 2 });
+        // bạn lái xe nhỏ ngồi sau
+        sph(0.26, SKIN, [0, 1.0, -0.2]);
+        eyes(1.02, 0.02, 0.09, 0.06);
+        add(new CylinderGeometry(0.28, 0.28, 0.12, 12), t.dark, [0, 1.2, -0.2]);
+      } else {
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new CylinderGeometry(0.2, 0.2, 0.12, 12), 0x1F2937, [sx * 0.45, 0.2, sz * 0.38], { rz: Math.PI / 2 });
+        beetle(1.05);
+      }
       break;
+    case 'bigbug': {
+      // trùm nhỏ: bọ khổng lồ có sừng
+      beetle(1.9, t.dark);
+      for (const sx of [-1, 1]) add(new ConeGeometry(0.12, 0.6, 8), 0xF5F5F4, [sx * 0.32, 1.45, 0.75], { rx: 0.4, rz: -sx * 0.5 });
+      break;
+    }
+    case 'kingbug': {
+      // trùm lớn: Vua Bọ Lỗi — mai tím đậm, áo choàng, vương miện vàng
+      add(new ConeGeometry(1.0, 1.6, 12, 1, true), 0x991B1B, [0, 0.9, -0.45], { rx: -0.25 });
+      beetle(2.3, t.dark);
+      add(new CylinderGeometry(0.42, 0.42, 0.26, 10, 1, true), GOLD, [0, 1.95, 0.85]);
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; add(new ConeGeometry(0.08, 0.26, 5), GOLD, [Math.cos(a) * 0.42, 2.2, 0.85 + Math.sin(a) * 0.42]); }
+      sph(0.08, 0xEF4444, [0, 1.95, 1.28]);
+      break;
+    }
     default:
-      P.push(part(new BoxGeometry(0.5, 0.8, 0.5), t.main, [0, 0.4, 0]));
+      add(new BoxGeometry(0.5, 0.8, 0.5), t.main, [0, 0.4, 0]);
   }
   return mergeGeometries(P, false);
 }
@@ -136,21 +215,37 @@ function towerGroup(key, side) {
     m.position.set(Math.cos(a) * r * 0.86, h + 0.2, Math.sin(a) * r * 0.86);
     g.add(m);
   }
-  const roof = new Mesh(new ConeGeometry(r * 0.78, castle ? 1.4 : 1.0, castle ? 8 : 6), dark);
-  roof.position.y = h + (castle ? 0.9 : 0.7);
-  g.add(roof);
+  // sàn đứng trên đỉnh tháp
+  const floor = new Mesh(new CylinderGeometry(r * 0.92, r * 0.92, 0.12, castle ? 8 : 6), dark);
+  floor.position.y = h + 0.02;
+  g.add(floor);
+  // mặt trước (hướng về phía địch): đội em nhìn về −Z, đội địch về +Z
+  const front = side ? 1 : -1;
+  let roof = null;
+  if (castle) {
+    roof = new Mesh(new ConeGeometry(r * 0.5, 1.1, 8), dark);
+    roof.position.set(0, h + 0.62, -front * r * 0.45);
+    g.add(roof);
+  }
+  // cung thủ phòng ngự đứng trên tháp (cùng hình quân cung thủ của đội)
+  const archer = new Mesh(unitGeometry('archer', side), new MeshLambertMaterial({ vertexColors: true }));
+  archer.scale.setScalar(castle ? 1.25 : 1.15);
+  archer.position.set(0, h + 0.08, castle ? front * r * 0.4 : 0);
+  archer.rotation.y = side ? 0 : Math.PI;
+  g.add(archer);
   const pole = new Mesh(new CylinderGeometry(0.04, 0.04, 1.0, 5), new MeshLambertMaterial({ color: 0x475569 }));
-  pole.position.y = TOWER_TOP[castle ? 'castle' : 'guard'] + 0.1;
+  pole.position.set(0, TOWER_TOP[castle ? 'castle' : 'guard'] + 0.1, castle ? -(side ? 1 : -1) * r * 0.45 : -(side ? 1 : -1) * r * 0.6);
+  if (castle) pole.position.y += 0.6;
   g.add(pole);
   const flag = new Mesh(new BoxGeometry(0.5, 0.3, 0.03), new MeshLambertMaterial({ color: t.flag }));
-  flag.position.set(0.27, pole.position.y + 0.32, 0);
+  flag.position.set(0.27, pole.position.y + 0.32, pole.position.z);
   g.add(flag);
   // "mắt" cổng: ô tối kiểu dấu <> của code
   const door = new Mesh(new BoxGeometry(0.6, 0.8, 0.05), new MeshLambertMaterial({ color: 0x334155 }));
   door.position.set(0, 0.4, (side ? -1 : 1) * r * 1.05);
   g.add(door);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  g.userData = { flag, roof };
+  g.userData = { flag, roof, archer };
   return g;
 }
 
@@ -212,6 +307,20 @@ export class ArenaView3D {
     this.scene.add(sun);
     this.buildField();
     this.towers = new Map();
+    this.arrowsFired = 0;
+    this.arrows = [];
+    const shaftMat = new MeshLambertMaterial({ color: 0x92400E });
+    const tipMat = new MeshLambertMaterial({ color: 0xE2E8F0 });
+    const shaftGeo = new CylinderGeometry(0.03, 0.03, 0.8, 5).rotateX(Math.PI / 2);
+    const tipGeo = new ConeGeometry(0.07, 0.2, 6).rotateX(Math.PI / 2).translate(0, 0, 0.48);
+    const featherGeo = new BoxGeometry(0.16, 0.02, 0.16).translate(0, 0, -0.36);
+    for (let i = 0; i < 18; i++) {
+      const a = new Group();
+      a.add(new Mesh(shaftGeo, shaftMat), new Mesh(tipGeo, tipMat), new Mesh(featherGeo, new MeshLambertMaterial({ color: i % 2 ? 0x6EE7B7 : 0xC4B5FD })));
+      a.visible = false;
+      this.scene.add(a);
+      this.arrows.push({ g: a, on: false, t0: 0, from: new Vector3(), to: new Vector3() });
+    }
     this.units = [];
     for (const side of [0, 1]) {
       this.units[side] = {};
@@ -314,8 +423,9 @@ export class ArenaView3D {
         g.userData.down = true;
         g.scale.set(1.1, 0.35, 1.1);
         g.rotation.z = 0.12;
-        g.userData.roof.visible = false;
+        if (g.userData.roof) g.userData.roof.visible = false;
         g.userData.flag.visible = false;
+        g.userData.archer.visible = false;
       }
     }
     const tnow = performance.now() / 1000;
@@ -350,11 +460,47 @@ export class ArenaView3D {
       if (e.t === 'hit' && e.target === 'tower') this.floaters.push({ x: e.x, y: e.y, h: 3, text: '-' + Math.round(e.dmg), side: e.side, born: tnow });
       else if (e.t === 'hit' && e.dmg >= 100) this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '-' + Math.round(e.dmg), side: e.side, born: tnow });
       if (e.t === 'towerDown') this.shake = 0.5;
+      if (e.t === 'shot') this.fireArrow(e, tnow);
     }
     if (this.floaters.length > 40) this.floaters.splice(0, this.floaters.length - 40);
   }
 
+  // cung thủ trên tháp quay về phía mục tiêu và bắn một mũi tên bay vòng cung (~0,28 giây)
+  fireArrow(e, tnow) {
+    const g = this.towers.get(e.side + e.key);
+    const t = this.lastBattle && this.lastBattle.towers.find((q) => q.side === e.side && q.key === e.key);
+    if (!g || !t || g.userData.down) return;
+    const archer = g.userData.archer;
+    archer.rotation.y = Math.PI - Math.atan2(e.x - t.x, e.y - t.y);
+    const a = this.arrows.find((q) => !q.on) || this.arrows.reduce((p, q) => (q.t0 < p.t0 ? q : p));
+    archer.getWorldPosition(a.from);
+    a.from.y += 0.75;
+    const w = fieldToWorld(e.x, e.y);
+    a.to.set(w.x, 0.7, w.z);
+    a.on = true;
+    a.t0 = tnow;
+    a.g.visible = true;
+    this.arrowsFired++;
+  }
+
+  stepArrows() {
+    const now = performance.now() / 1000;
+    const pos = new Vector3(), ahead = new Vector3();
+    for (const a of this.arrows) {
+      if (!a.on) continue;
+      const k = (now - a.t0) / 0.28;
+      if (k >= 1) { a.on = false; a.g.visible = false; continue; }
+      const arc = (q) => Math.sin(Math.PI * q) * 1.2;
+      pos.lerpVectors(a.from, a.to, k); pos.y += arc(k);
+      const k2 = Math.min(1, k + 0.05);
+      ahead.lerpVectors(a.from, a.to, k2); ahead.y += arc(k2);
+      a.g.position.copy(pos);
+      a.g.lookAt(ahead);
+    }
+  }
+
   render(dt = 1 / 60) {
+    this.stepArrows();
     if (this.water) this.water.material.color.setHSL(0.55, 0.85, 0.58 + Math.sin(performance.now() / 700) * 0.02);
     if (this.shake > 0) {
       this.shake = Math.max(0, this.shake - dt);
@@ -431,7 +577,9 @@ export class ArenaView3D {
     const info = this.renderer.info.render;
     let units = 0;
     for (const side of [0, 1]) for (const k of UNIT_IDS) units += this.units[side][k].count;
-    return { tier: this.gfx.tier, shadows: !!this.renderer.shadowMap.enabled, pixelRatio: this.renderer.getPixelRatio(), units, drawCalls: info.calls };
+    let archers = 0;
+    for (const g of this.towers.values()) if (g.userData.archer.visible) archers++;
+    return { tier: this.gfx.tier, shadows: !!this.renderer.shadowMap.enabled, pixelRatio: this.renderer.getPixelRatio(), units, drawCalls: info.calls, archers, arrows: this.arrowsFired };
   }
 
   dispose() {

@@ -30,9 +30,20 @@ export const UNITS = {
     id: 'cart', cost: 4, count: 1, hp: 900, dmg: 200, rate: 1.2, range: 0.8, speed: 1.8, splash: 0, targets: 'towers', radius: 0.6,
     name: { vi: 'Xe Lệnh', en: 'Command Cart' }, bug: { vi: 'Bọ Treo máy', en: 'Freeze Bug' },
   },
+  // quân trùm (bản 2.21.0-beta.24) — chỉ địch có, ra theo "đợt trùm" của ải 5 / ải 10 (enemyPlan().bossWaves), không tốn năng lượng
+  bigbug: {
+    id: 'bigbug', cost: 0, count: 1, hp: 2600, dmg: 140, rate: 1.3, range: 0.9, speed: 0.65, splash: 0, targets: 'any', radius: 0.85, enemyOnly: true,
+    name: { vi: 'Bọ Khổng lồ', en: 'Giant Bug' }, bug: { vi: 'Bọ Khổng lồ', en: 'Giant Bug' },
+  },
+  kingbug: {
+    id: 'kingbug', cost: 0, count: 1, hp: 3200, dmg: 140, rate: 1.5, range: 1.0, speed: 0.55, splash: 1.4, targets: 'any', radius: 1.0, enemyOnly: true,
+    name: { vi: 'Vua Bọ Lỗi', en: 'Bug King' }, bug: { vi: 'Vua Bọ Lỗi', en: 'Bug King' },
+  },
 };
 
 export const UNIT_IDS = Object.keys(UNITS);
+// thẻ của em: mọi quân trừ quân trùm
+export const PLAYER_UNIT_IDS = UNIT_IDS.filter((k) => !UNITS[k].enemyOnly);
 
 export const TOWERS = {
   guard: { hp: 1400, dmg: 60, rate: 0.8, range: 7, radius: 1.2 },

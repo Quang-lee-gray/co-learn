@@ -2,7 +2,7 @@
 // sao), máy địch + cân bằng ải 1, câu hỏi Python chương 1 tự sinh (đáp án lấy từ chạy thật). Chạy: node tests/arena.test.mjs
 import { test, eq, ok, near, run } from './lib/assert.mjs';
 import {
-  UNITS, TOWERS, TOWER_POS, DECK1,
+  UNITS, TOWERS, TOWER_POS, DECK1, PLAYER_UNIT_IDS,
 } from '../src/arena/units.js';
 import {
   createBattle, stepBattle, deploy, addEnergy, endState, starsFor, drainEvents, advanceClock,
@@ -342,6 +342,67 @@ test('hết giờ câu: đổi câu, không thưởng, tính vào số câu đã
   eq(quiz.streak, 0);
   eq(quiz.asked, 2);
   eq(quiz.correct, 1);
+});
+
+// ---------- đợt 3 (bản 2.21.0-beta.24): ải trùm, cung thủ trên tháp ----------
+test('ải trùm: ải 5 trùm nhỏ (Bọ Khổng lồ lúc 45 s), ải 10 trùm lớn (Bọ Khổng lồ 70 s + Vua Bọ Lỗi 140 s), ải thường không có', () => {
+  eq(enemyPlan(5).kind, 'mini');
+  eq(enemyPlan(10).kind, 'boss');
+  eq(enemyPlan(3).kind, 'normal');
+  eq(enemyPlan(5).bossWaves, [{ at: 45, unit: 'bigbug' }]);
+  eq(enemyPlan(10).bossWaves.map((w) => w.unit), ['bigbug', 'kingbug']);
+  eq(enemyPlan(3).bossWaves, []);
+  ok(enemyPlan(5).regen > enemyPlan(4).regen * 1.06, 'ải trùm phải hồi năng lượng nhanh hơn hẳn ải liền trước');
+  eq(UNITS.kingbug.name.vi, 'Vua Bọ Lỗi');
+  eq(UNITS.bigbug.name.vi, 'Bọ Khổng lồ');
+});
+
+test('ải 10: quân trùm ra đúng giờ, mỗi con đúng một lần, ở nửa sân địch', () => {
+  const b = createBattle({ seed: 3, stage: 10 });
+  for (const t of b.towers) if (t.side === 0) { t.hp = 1e9; t.maxHp = 1e9; } // trận chưa được kết thúc trước giây 140
+  const boss = [];
+  for (let i = 0; i < 1450 && !b.over; i++) {
+    stepBattle(b, 0.1);
+    for (const e of drainEvents(b)) if (e.t === 'boss') boss.push({ unit: e.unit, t: b.time, side: e.side });
+  }
+  eq(boss.map((x) => x.unit), ['bigbug', 'kingbug']);
+  ok(boss[0].t >= 70 && boss[0].t < 71, 'Bọ Khổng lồ ra lúc ' + boss[0].t);
+  ok(boss[1].t >= 140 && boss[1].t < 141, 'Vua Bọ Lỗi ra lúc ' + boss[1].t);
+  ok(boss.every((x) => x.side === 1));
+});
+
+test('quân trùm chỉ địch có: bộ bài của em không bao giờ có', () => {
+  ok(!PLAYER_UNIT_IDS.includes('bigbug') && !PLAYER_UNIT_IDS.includes('kingbug'));
+  ok(UNITS.bigbug.enemyOnly && UNITS.kingbug.enemyOnly);
+  const b = createBattle({ seed: 1, stage: 10 });
+  ok([...b.hand, b.next, ...b.queue].every((k) => PLAYER_UNIT_IDS.includes(k)));
+});
+
+test('cân bằng ải trùm: ải 10 đúng 85% thắng ≥ 7/10, đúng 60% thắng ≤ 3/10; ải 5 đúng 75% thắng ≥ 6/10', () => {
+  let w85 = 0, w60 = 0, w75 = 0;
+  for (let s = 1; s <= 10; s++) {
+    if (botPlay(10, 0.85, s).result === 'win') w85++;
+    if (botPlay(10, 0.6, s).result === 'win') w60++;
+    if (botPlay(5, 0.75, s).result === 'win') w75++;
+  }
+  ok(w85 >= 7, 'ải 10 đúng 85% chỉ thắng ' + w85 + '/10');
+  ok(w60 <= 3, 'ải 10 đúng 60% vẫn thắng ' + w60 + '/10');
+  ok(w75 >= 6, 'ải 5 đúng 75% chỉ thắng ' + w75 + '/10');
+});
+
+test('tháp bắn: mỗi phát có sự kiện shot (tháp nào, bắn vào đâu) để cung thủ trên tháp quay và bắn tên', () => {
+  const b = createBattle({ seed: 2, stage: 1, enemy: false });
+  b.energy[1] = 10;
+  b.enemy.hand = ['knight', 'knight', 'knight', 'knight'];
+  ok(deploy(b, 1, 0, 3.5, 18).ok, "không thả được quân địch"); // quân địch đi xuống làn trái
+  let shot = null;
+  for (let i = 0; i < 600 && !shot; i++) {
+    stepBattle(b, 0.1);
+    for (const e of drainEvents(b)) if (e.t === 'shot' && e.side === 0) shot = e;
+  }
+  ok(shot, 'tháp em không bắn');
+  ok(['left', 'right', 'castle'].includes(shot.key));
+  ok(Number.isFinite(shot.x) && Number.isFinite(shot.y));
 });
 
 run('Game vượt ải: trận đấu, câu hỏi');

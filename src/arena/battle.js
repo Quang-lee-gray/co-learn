@@ -67,6 +67,13 @@ export function deploy(b, side, handIndex, x, y) {
   holder.hand[handIndex] = holder.next;
   holder.next = holder.queue.length ? holder.queue.shift() : kind;
   if (holder.next !== kind) holder.queue.push(kind);
+  spawnUnits(b, side, kind, x, y);
+  b.events.push({ t: 'spawn', side, kind, x, y, n: def.count });
+  return { ok: true, kind };
+}
+
+function spawnUnits(b, side, kind, x, y) {
+  const def = UNITS[kind];
   for (let i = 0; i < def.count; i++) {
     // đàn nhiều con: xếp vòng tròn nhỏ quanh điểm thả
     const a = (i / def.count) * Math.PI * 2;
@@ -75,8 +82,17 @@ export function deploy(b, side, handIndex, x, y) {
     const uy = y + Math.sin(a) * r;
     b.units.push({ uid: ++b.uid, kind, side, x: ux, y: uy, hp: def.hp, maxHp: def.hp, state: 'wait', target: null, cd: 0, wait: DEPLOY_WAIT, facing: side ? Math.PI : 0 });
   }
-  b.events.push({ t: 'spawn', side, kind, x, y, n: def.count });
-  return { ok: true, kind };
+}
+
+// đợt trùm của ải 5 / ải 10: tới giờ thì quân trùm xuất hiện giữa nửa sân địch (không tốn năng lượng)
+function bossStep(b) {
+  const waves = b.enemy.plan.bossWaves || [];
+  while ((b.enemy.bossDone || 0) < waves.length && b.time >= waves[b.enemy.bossDone || 0].at) {
+    const w = waves[b.enemy.bossDone || 0];
+    b.enemy.bossDone = (b.enemy.bossDone || 0) + 1;
+    spawnUnits(b, 1, w.unit, FIELD.W / 2, 26);
+    b.events.push({ t: 'boss', side: 1, unit: w.unit, x: FIELD.W / 2, y: 26 });
+  }
 }
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -158,7 +174,7 @@ function regen(b, dt) {
 export function stepBattle(b, dt = STEP) {
   if (b.over) return;
   regen(b, dt);
-  if (b.enemy.on) enemyStep(b, dt, () => rand(b), (side, i, x, y) => deploy(b, side, i, x, y));
+  if (b.enemy.on) { enemyStep(b, dt, () => rand(b), (side, i, x, y) => deploy(b, side, i, x, y)); bossStep(b); }
   // quân
   for (const u of b.units) {
     if (u.hp <= 0) continue;
@@ -194,7 +210,12 @@ export function stepBattle(b, dt = STEP) {
       const d = dist(t, v);
       if (d <= bestD) { bestD = d; best = v; }
     }
-    if (best) { damageUnit(b, best, def.dmg, 'tower'); t.cd = def.rate; }
+    if (best) {
+      // cung thủ trên tháp quay về phía mục tiêu và bắn tên (chỉ để vẽ)
+      b.events.push({ t: 'shot', side: t.side, key: t.key, x: best.x, y: best.y });
+      damageUnit(b, best, def.dmg, 'tower');
+      t.cd = def.rate;
+    }
   }
   // dọn quân chết, tháp đổ
   const alive = [];

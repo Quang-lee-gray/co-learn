@@ -2,12 +2,20 @@
 // Cứ `think` giây quyết định một lần: có quân em sang nửa sân địch thì thả quân chặn gần đó, không thì tấn công một làn.
 // Ải 1 chậm đủ để em thắng khi đúng khoảng 60% câu (tests/arena.test.mjs "cân bằng ải 1").
 import { UNITS, FIELD } from './units.js';
+import { stageKind } from './map.js';
+
+// ải trùm (bản 2.21.0-beta.24): quân trùm ra theo giờ cố định; máy địch hồi năng lượng nhanh hơn
+const BOSS_WAVES = { normal: [], mini: [{ at: 45, unit: 'bigbug' }], boss: [{ at: 70, unit: 'bigbug' }, { at: 140, unit: 'kingbug' }] };
+const BOSS_REGEN = { normal: 1, mini: 1.12, boss: 1.1 };
 
 export function enemyPlan(stage = 1) {
   const n = Math.max(1, Math.min(10, Math.round(stage))) - 1;
+  const kind = stageKind(n + 1);
   const pool = n < 3 ? ['knight', 'archer', 'pixels'] : n < 6 ? ['knight', 'archer', 'pixels', 'mage'] : ['knight', 'archer', 'pixels', 'mage', 'cart', 'shield'];
   return {
-    regen: (1 / 4.5) * Math.pow(1.06, n),   // năng lượng / giây (phút cuối gấp đôi như bên em)
+    kind,
+    bossWaves: BOSS_WAVES[kind].map((w) => ({ ...w })),
+    regen: (1 / 4.5) * Math.pow(1.06, n) * BOSS_REGEN[kind],   // năng lượng / giây (phút cuối gấp đôi như bên em)
     think: Math.max(1.2, 2.5 - 0.12 * n),   // giây giữa hai lần quyết định
     firstAt: Math.max(4, 8 - 0.4 * n),      // giây đầu trận chưa thả quân
     defendRange: 3,

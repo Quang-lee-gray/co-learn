@@ -1772,6 +1772,17 @@ test('vượt ải: máy yếu không bóng đổ, máy không có WebGL thì b�
 // Đợt 2 (bản 2.21.0-beta.23): câu hỏi tự sinh cho cả 3 môn — khối VEXcode GO / Scratch chỉ xem, lưới sân robot
 const arenaQ = (page) => page.evaluate(() => window.__robonhi.arena.question());
 
+test('vượt ải: mỗi tháp có cung thủ phòng ngự; tháp bắn thì cung thủ bắn tên', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));
+  eq((await arenaState(page)).archers, 6);
+  await page.evaluate(() => window.__robonhi.arena.set({ foe: { kind: 'knight', x: 3.5, y: 18 } }));
+  await page.evaluate(() => window.__robonhi.arena.advance(14));
+  await page.waitForFunction(() => window.__robonhi.arena.state().arrows > 0, null, { timeout: 5000 });
+  await shot(page, 'arena-archers');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
 test('vượt ải Robotics: câu hỏi có khối VEXcode GO chỉ xem và lưới sân; đổi VI/EN vẽ lại khối', () => withApp(async (page, problems) => {
   await openArena(page);
   const q = await arenaQ(page);
