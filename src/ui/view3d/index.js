@@ -4,5 +4,6 @@ import { REVISION } from 'three';
 import { RobotView3D } from './robotView.js';
 import { StageView3D } from './stageView.js';
 import { BuildView3D } from './buildView3d.js';
+import { ArenaView3D } from './arenaView3d.js';
 
-window.RoboNhi3D = { RobotView3D, StageView3D, BuildView3D, revision: REVISION };
+window.RoboNhi3D = { RobotView3D, StageView3D, BuildView3D, ArenaView3D, revision: REVISION };

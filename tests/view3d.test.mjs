@@ -11,6 +11,8 @@ import {
 } from '../src/view3d/stageScene.js';
 import { inflateMask, inflateGrid, squaredDistance } from '../src/view3d/inflate.js';
 import { closeView, CLOSE_TARGET_Y } from '../src/view3d/scene.js';
+import { fieldToWorld, worldToField, arenaCamera, TOWER_TOP } from '../src/view3d/arenaScene.js';
+import { TOWER_POS } from '../src/arena/units.js';
 
 // lưới alpha của một hình cho bởi hàm inside(x, y) (toạ độ ảnh), lấy mẫu 4 × 4 điểm mỗi đỉnh như ảnh có khử răng cưa
 function maskOf(cos, inside, cells = 48) {
@@ -261,6 +263,33 @@ test('góc ngắm: ngắm robot ở sát robot, thấy mặt robot; ngắm nhân
   const d = Math.hypot(fv.pos[0] - 100, fv.pos[1] - 20, fv.pos[2] - 40);
   ok(fv.pos[2] > 40 + 100 && d > 150 && d < 600, 'phía trước nhân vật, đủ gần: ' + d);
   ok(Math.hypot(...focusCamera([0, 0, 0], 300).pos) > d, 'nhân vật to thì camera lùi xa hơn');
+});
+
+test('đấu trường 3D: (9,16) là gốc, đi xa khỏi em là −Z, đổi qua lại không lệch', () => {
+  eq(fieldToWorld(9, 16), { x: 0, z: 0 });
+  const a = fieldToWorld(9, 30), b = fieldToWorld(9, 2);
+  ok(a.z < 0 && b.z > 0);
+  for (const [x, y] of [[0, 0], [18, 32], [3.5, 6], [14.2, 21.7]]) {
+    const w = fieldToWorld(x, y), f = worldToField(w.x, w.z);
+    near(f.x, x); near(f.y, y);
+  }
+});
+
+test('đấu trường 3D: camera nhìn thấy cả 4 góc sân và 6 tháp với aspect 0,45 / 1 / 1,78 / 2,2', () => {
+  for (const aspect of [0.45, 1, 1.78, 2.2]) {
+    const v = arenaCamera(aspect);
+    const pts = [[0, 0], [18, 0], [0, 32], [18, 32]].map(([x, y]) => { const w = fieldToWorld(x, y); return [w.x, 0, w.z]; });
+    for (const side of [0, 1]) {
+      for (const t of TOWER_POS) {
+        const w = fieldToWorld(t.x, side ? 32 - t.y : t.y);
+        pts.push([w.x, TOWER_TOP[t.key === 'castle' ? 'castle' : 'guard'], w.z]);
+      }
+    }
+    for (const p of pts) {
+      const q = projectPoint(v, aspect, p);
+      ok(q.depth > 0 && Math.abs(q.x) <= 1 && Math.abs(q.y) <= 1, `aspect ${aspect}: điểm ${p} ra ngoài khung (${q.x.toFixed(2)}, ${q.y.toFixed(2)})`);
+    }
+  }
 });
 
 run('Góc nhìn 3D: dựng cảnh');
