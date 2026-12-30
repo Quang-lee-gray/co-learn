@@ -128,6 +128,7 @@ export function renderHome(root, { profile, user, progress, unlock = {}, track =
         ${next ? `<button class="btn btn-run btn-lg hero-go" data-act="lesson" data-id="${escapeHtml(next.id)}">${icon('play', 22)}<span class="go-text"><b>${escapeHtml(t(started ? 'home.continue' : 'home.start'))}</b><small>${escapeHtml(pick(next.title, lang))}</small></span></button>` : ''}
         <button class="btn btn-lg" data-act="free">${icon(scratch ? 'sparkle' : (track === 'python' ? 'python' : 'puzzle'), 20)}<span>${escapeHtml(t(scratch ? 'home.freeStage' : (track === 'python' ? 'home.freePython' : 'home.freePlay')))}</span></button>
         <button class="btn btn-lg" data-act="projects">${icon('folder', 20)}<span>${escapeHtml(t('home.projects'))}</span></button>
+        ${track === 'python' ? `<button class="btn btn-lg hero-arena" data-act="arena">${icon('trophy', 20)}<span>${escapeHtml(t('home.arena'))}</span></button>` : ''}
         ${track === 'robotics' ? `<button class="btn btn-lg hero-build" data-act="build">${icon('gear', 20)}<span>${escapeHtml(t('home.build'))}</span></button>` : ''}
         ${track === 'robotics' ? `<button class="btn btn-lg hero-rush" data-act="rush">${icon('bug', 20)}<span>${escapeHtml(t('home.rush'))}</span></button>
         <button class="btn btn-lg hero-notebook" data-act="notebook">${icon('book', 20)}<span>${escapeHtml(t('home.notebook'))}</span></button>` : ''}

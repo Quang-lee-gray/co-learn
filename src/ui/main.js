@@ -62,6 +62,7 @@ import { loadProgress, saveProgress, saveProgressSync } from './progressStore.js
 import { listProjects, loadProject as loadStoredProject, saveProject, saveProjectSync } from './projectStore.js';
 import { renderHome, starsHtml } from './home.js';
 import { load3D, webglSupported } from './view3d/loader.js';
+import { ArenaView } from './arena/arenaView.js';
 import { LessonPanel } from './lessonPanel.js';
 import { showWin } from './celebrate.js';
 import { openLeaderboard, fetchLeaderboard, monthShort } from './leaderboard.js';
@@ -1393,6 +1394,8 @@ function setView(view) {
   $('#teacher').hidden = view !== 'teacher';
   $('#english').hidden = view !== 'english';
   $('#build').hidden = view !== 'build';
+  $('#arena').hidden = view !== 'arena';
+  if (app.arena && view !== 'arena') app.arena.leave();
   setTimeout(updatePageComments, 0);
   if (view !== 'workspace' && view !== 'studio' && view !== 'pylab') { const a = $('#app'); if (a) a.scrollTop = 0; }
   if (app.buildView) { if (view === 'build') app.buildView.enter(); else app.buildView.leave(); }
@@ -2277,6 +2280,7 @@ function renderHomeView() {
     english: () => showEnglish(),
     rush: () => showRushPicker(),
     build: () => showBuild(),
+    arena: () => showArena(),
     // đeo một huy hiệu đã đạt làm danh hiệu cạnh tên
     wear: (id) => {
       if (!wearTitle(app.progress, app.track, id)) return;
@@ -2330,6 +2334,25 @@ async function showBuild() {
   }
   app.buildView.open();
   setView('build');
+}
+
+// Vượt ải – Đấu trường Code (bản 2.21.0-beta.22): trận đấu tháp 3D, giải câu hỏi nhanh để có năng lượng thả quân.
+// Đợt 1: chỉ môn Python, câu hỏi chương 1, ải 1.
+async function showArena(stage = 1) {
+  if (!app.profile) return;
+  await leaveWorkspace();
+  app.lesson = null;
+  setCtx({ kind: 'none' });
+  if (!app.arena) {
+    app.arena = new ArenaView($('#arena'), {
+      onHome: () => showHome(),
+      load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),
+      webgl: webglSupported(),
+      isHealthOpen: () => !!(app.health && app.health.overlay),
+    });
+  }
+  setView('arena');
+  app.arena.open({ track: 'python', chapter: 31, stage });
 }
 
 function attachComments(host) {
@@ -3316,6 +3339,16 @@ async function main() {
       menu: () => app.health.openMenu(),
       // ghi đè cài đặt trên máy này (chỉ dùng trong kiểm thử)
       settings: (s) => { app.health.pinned = { ...(app.health.pinned || {}), ...s }; app.health.settings = { ...app.health.settings, ...s }; app.health.clock.setSettings(app.health.settings); },
+    },
+    // Vượt ải: trạng thái trận, trả lời đúng / sai, tua nhanh, chỉnh trận, toạ độ màn hình của một ô sân
+    arena: {
+      state: () => (app.arena ? app.arena.debug() : null),
+      answerRight: () => app.arena && app.arena.answer(app.arena.quiz.current.answer),
+      answerWrong: () => app.arena && app.arena.answer((app.arena.quiz.current.answer + 1) % 4),
+      advance: (sec) => app.arena && app.arena.debugAdvance(sec),
+      set: (o) => app.arena && app.arena.debugSet(o),
+      screenOf: (x, y) => (app.arena ? app.arena.screenOf(x, y) : null),
+      running: () => !!(app.arena && app.arena.running),
     },
     view3d: () => ({ on: is3d(), cam: app.settings.cam3d, stats: app.view3d ? app.view3d.stats() : null }),
     setView3d: (on) => setView3d(on),
