@@ -3509,6 +3509,8 @@ async function main() {
       add: (type, at, att) => app.buildView.free.testHooks().add(type, at, att),
       holePos: (id, hole, side) => app.buildView.free.testHooks().holePos(id, hole, side),
       floorPos: (x, y) => app.buildView.free.testHooks().floorPos(x, y),
+      setParts: (parts) => app.buildView.free.testHooks().setParts(parts),
+      analysis: () => app.buildView.free.testHooks().analysis(),
     },
     generate: () => app.editor.generate(),
     // ở khu Level 3 (Python thuần) các hàm này làm việc với trình soạn / bộ chạy của khu đó

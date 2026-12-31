@@ -7,6 +7,7 @@ import { test, eq, ok, near, run } from './lib/assert.mjs';
 import { startServer, launch, openApp, distDir, newStudent, newStaff, relogin, signIn, ENV } from './lib/browser.mjs';
 import { startTestServer, Client } from './lib/server.mjs';
 import { writeXlsx, readXlsx } from '../src/accounts/sheet.js';
+import { driveBot } from './lib/robotFixtures.mjs';
 
 const SHOTS = process.argv[2] || null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -1754,6 +1755,65 @@ test('xưởng tự do: tối đa 5 robot; đổi robot thì bàn lắp đổi t
   await page.selectOption('.fb-robot', first);
   await page.waitForFunction(() => window.__robonhi.build.state().parts.length === 1);
   eq((await fbState(page)).robot, first);
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+// ---------- Xưởng VEX IQ tự do đợt 2 (bản 2.21.0-beta.28): Kiểm tra robot + nối dây ----------
+const fbSet = (page, parts) => api(page, (ps) => window.__robonhi.build.setParts(ps), parts);
+const portSel = (id) => `.fb-port[data-part="${id}"]`;
+
+test('xưởng tự do: bảng Kiểm tra robot – 2 động cơ trái / phải, cắm dây hết cảnh báo, ống dây 3D, tải lại còn dây', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const { parts, ids } = driveBot();
+  await fbSet(page, parts);
+  await page.waitForSelector(`.fb-side .fb-dev[data-part="${ids.motorL}"]`);
+  ok((await page.textContent('.fb-warns')).includes('chưa cắm dây'), await page.textContent('.fb-warns'));
+  ok((await page.textContent(`.fb-dev[data-part="${ids.motorL}"]`)).includes('trái'));
+  ok((await page.textContent(`.fb-dev[data-part="${ids.motorR}"]`)).includes('phải'));
+  await page.selectOption(portSel(ids.motorL), '1');
+  await page.selectOption(portSel(ids.motorR), '6');
+  await page.waitForFunction(() => { const s = window.__robonhi.build.state(); return s.stats && s.stats.wires === 2; });
+  ok(!(await page.textContent('.fb-warns')).includes('chưa cắm dây'), await page.textContent('.fb-warns'));
+  ok((await page.textContent('.fb-check-sum')).includes('40 cm/s'), await page.textContent('.fb-check-sum'));
+  ok((await page.textContent('.fb-go')).includes('Lái'));
+  await shot(page, '57-free-check');
+  await page.selectOption(portSel(ids.motorR), '1');
+  eq(await page.inputValue(portSel(ids.motorL)), '', 'cắm động cơ phải vào cổng 1 thì động cơ trái bị rút');
+  eq((await fbState(page)).stats.wires, 1);
+  await page.waitForTimeout(1300);
+  await page.reload();
+  await page.waitForSelector('body.ready');
+  const g = await api(page, () => window.__robonhi.progress().robot);
+  eq(g.robots[0].wires, { [ids.motorR]: 1 }, 'tải lại còn dây');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: xoá bánh bên phải → thiếu động cơ một bên; hoàn tác thì động cơ quay lại với dây cũ', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const { parts, ids } = driveBot();
+  await fbSet(page, parts);
+  await page.selectOption(portSel(ids.motorL), '1');
+  await page.selectOption(portSel(ids.motorR), '2');
+  const axR = parts.find((p) => p.type === 'axle4' && p.pos[0] > 0).id;
+  await fbSet(page, parts.filter((p) => p.id !== ids.wheelR && p.id !== axR));
+  ok((await page.textContent('.fb-warns')).includes('một bên'), await page.textContent('.fb-warns'));
+  ok((await page.textContent(`.fb-dev[data-part="${ids.motorR}"]`)).includes('tay kẹp'));
+  await fbSet(page, parts.filter((p) => ![ids.wheelR, axR, ids.motorR].includes(p.id)));
+  eq(await page.$(portSel(ids.motorR)), null, 'xoá động cơ thì dòng của nó mất');
+  await page.click('.fb-gl', { position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+z');
+  await page.waitForSelector(portSel(ids.motorR));
+  eq(await page.inputValue(portSel(ids.motorR)), '2', 'hoàn tác: động cơ quay lại với dây cũ');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: chưa có bộ não thì không cắm dây được', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const { parts, ids } = driveBot();
+  await fbSet(page, parts.filter((p) => p.id !== ids.brain));
+  await page.waitForSelector(portSel(ids.motorL));
+  ok((await page.textContent('.fb-side')).includes('Gắn bộ não để cắm dây'));
+  eq(await page.$$eval('.fb-port', (e) => e.every((x) => x.disabled)), true);
   eq(problems, []);
 }, undefined, { seed: HOME }));
 

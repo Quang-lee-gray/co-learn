@@ -2,7 +2,7 @@
 // bên trái / phải, tỉ số truyền, tốc độ, cảm biến, thiết bị nào dùng được cho khối VEXcode GO, và các cảnh báo.
 // Thuần: không đụng giao diện; chạy được trên máy chủ và trong kiểm thử.
 import { CATALOG } from './parts.js';
-import { isFastener, partBox, worldHoles, piercings } from './assembly.js';
+import { isFastener, partBox, worldHoles, piercings, rotApply } from './assembly.js';
 
 export const MOTOR_RPM = 120;
 
@@ -190,3 +190,18 @@ export function analyzeRobot({ parts = [], wires = {} } = {}) {
 
   return { brain, body, detached, loose, motors, sensors, drive, go, warnings };
 }
+
+// Vị trí cổng trên bộ não (toạ độ xưởng): cổng 1–6 dọc cạnh trái, 7–12 dọc cạnh phải, ngay dưới mặt trên
+export function brainPortPos(brain, port) {
+  const c = CATALOG[brain.type];
+  const [w, l, h] = c.size;
+  const k = (port - 1) % 6;
+  const local = [port <= 6 ? -w / 2 : w / 2, -l / 2 + (l / 6) * (k + 0.5), h / 2 - 0.25];
+  return add3(brain.pos, rotApply(brain.rot, local));
+}
+// Điểm nối dây trên thiết bị: giữa mặt trên của hộp bao
+export function deviceWirePos(part) {
+  const b = partBox(part);
+  return [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]];
+}
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];

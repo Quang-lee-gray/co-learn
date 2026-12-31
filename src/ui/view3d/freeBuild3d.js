@@ -7,6 +7,7 @@ import {
   Scene, PerspectiveCamera, Color, Group, Mesh, MeshStandardMaterial, MeshPhysicalMaterial, MeshLambertMaterial, MeshBasicMaterial,
   BoxGeometry, CylinderGeometry, PlaneGeometry, HemisphereLight, DirectionalLight, Vector3, Vector2, Raycaster, InstancedMesh,
   Matrix4, Matrix3, PMREMGenerator, ShadowMaterial, ACESFilmicToneMapping, PCFSoftShadowMap, BackSide, Fog,
+  TubeGeometry, QuadraticBezierCurve3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -148,7 +149,9 @@ export class FreeBuild3D {
     this.model = new Group();
     this.ghost = new Group();
     this.marks = new Group();
-    this.scene.add(this.model, this.ghost, this.marks);
+    this.cables = new Group();
+    this.scene.add(this.model, this.ghost, this.marks, this.cables);
+    this.wireList = [];
     this.ghostOk = new MeshBasicMaterial({ color: '#22C55E', transparent: true, opacity: 0.5, depthWrite: false });
     this.ghostBad = new MeshBasicMaterial({ color: '#EF4444', transparent: true, opacity: 0.5, depthWrite: false });
     this.looseMat = new MeshBasicMaterial({ color: '#F97316', side: BackSide });
@@ -304,6 +307,23 @@ export class FreeBuild3D {
     this.dirty = true;
   }
 
+  // dây (bản 2.21.0-beta.28): [{ from: [x,y,z], to: [x,y,z], color }] theo toạ độ xưởng — ống cong vồng lên giữa thiết bị và cổng
+  setWires(list = []) {
+    for (const c of [...this.cables.children]) { this.cables.remove(c); c.geometry.dispose(); c.material.dispose(); }
+    this.wireList = list;
+    for (const w of list) {
+      const a = toThree([w.from[0], w.from[1], w.from[2] + this.lift]);
+      const b = toThree([w.to[0], w.to[1], w.to[2] + this.lift]);
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      mid.y = Math.max(a.y, b.y) + 0.8 + a.distanceTo(b) * 0.2;
+      const geo = new TubeGeometry(new QuadraticBezierCurve3(a, mid, b), this.low ? 10 : 24, 0.09, this.low ? 4 : 8, false);
+      const m = new Mesh(geo, this.low ? new MeshLambertMaterial({ color: w.color }) : new MeshStandardMaterial({ color: w.color, roughness: 0.55 }));
+      m.raycast = () => {};
+      this.cables.add(m);
+    }
+    this.dirty = true;
+  }
+
   // hình mờ: part = { type, pos, rot } (null = ẩn), ok = xanh / đỏ
   setGhost(part, ok = true) {
     for (const c of [...this.ghost.children]) this.ghost.remove(c);
@@ -395,7 +415,7 @@ export class FreeBuild3D {
   }
 
   stats() {
-    return { tier: this.tier, instances: this.instances, drawCalls: this.renderer.info.render.calls, holesDrawn: this.holesDrawn, ghost: this.ghostState };
+    return { tier: this.tier, instances: this.instances, drawCalls: this.renderer.info.render.calls, holesDrawn: this.holesDrawn, ghost: this.ghostState, wires: this.wireList.length };
   }
 
   destroy() {

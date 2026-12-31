@@ -3,12 +3,18 @@
 // đã có (hình mờ xanh = gắn được, đỏ = không), bấm để gắn; chi tiết đầu tiên đặt lên bàn. R xoay · F lật · H đổi lỗ bám ·
 // Delete xoá · Ctrl+Z / Ctrl+Y hoàn tác / làm lại. Chi tiết chưa có chốt / trục xuyên qua thì có viền cam.
 // Mỗi bạn lưu tối đa 5 robot (src/robot/garage.js), mỗi robot tối đa 400 chi tiết.
+// Bản 2.21.0-beta.28: cột phải "Kiểm tra robot" (src/robot/analysis.js) — động cơ / cảm biến, chọn cổng 1–12 trên bộ não,
+// khối VEXcode GO dùng được, cảnh báo; dây hiện thành ống cong trong 3D; hoàn tác / làm lại gồm cả dây.
 import { t, getLang } from '../i18n.js';
 import { escapeHtml, confirmDialog } from '../dialogs.js';
 import { icon } from '../icons.js';
 import { CATALOG, GROUPS, PART_TYPES, PALETTE, MAX_PARTS } from '../../robot/parts.js';
-import { planAttach, planFloor, fixation, worldHoles } from '../../robot/assembly.js';
-import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, selectRobot, createHistory, MAX_ROBOTS } from '../../robot/garage.js';
+import { planAttach, planFloor, worldHoles } from '../../robot/assembly.js';
+import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, setWires, setWire, selectRobot, createHistory, MAX_ROBOTS } from '../../robot/garage.js';
+import { analyzeRobot, brainPortPos, deviceWirePos } from '../../robot/analysis.js';
+
+// màu dây theo cổng (để nhìn dây trong 3D biết cổng nào)
+const PORT_COLORS = ['#EF4444', '#F97316', '#EAB308', '#22C55E', '#06B6D4', '#3B82F6', '#8B5CF6', '#EC4899', '#78716C', '#0EA5E9', '#84CC16', '#F43F5E'];
 
 export const partName = (type) => { const c = CATALOG[type]; return c ? (c.name[getLang()] || c.name.vi) : type; };
 
@@ -67,6 +73,7 @@ export class FreeBuildView {
   get garage() { return normalizeGarage(this.opts.getGarage()); }
   get robot() { return activeRobot(this.garage); }
   get parts() { return this.robot ? this.robot.parts : []; }
+  get wires() { return this.robot ? this.robot.wires : {}; }
 
   save(g) { this.opts.saveGarage(g); }
 
@@ -81,7 +88,7 @@ export class FreeBuildView {
   syncHistory(force) {
     const r = this.robot;
     if (!r) return;
-    if (force || this.histRobot !== r.id) { this.hist.reset(r.parts); this.histRobot = r.id; }
+    if (force || this.histRobot !== r.id) { this.hist.reset({ parts: r.parts, wires: r.wires }); this.histRobot = r.id; }
   }
 
   render() {
@@ -106,11 +113,13 @@ export class FreeBuildView {
         </div>
         <div class="fb-view" data-slot="fb3d">${this.opts.webgl === false ? `<p class="fb-nogl">${escapeHtml(t('fb.noWebgl'))}</p>` : ''}</div>
         <div class="fb-status"><p class="fb-msg" role="status" aria-live="polite"></p><p class="fb-warn"></p></div>
-      </section>`;
+      </section>
+      <aside class="fb-side" aria-label="${escapeHtml(t('fb.check.title'))}"></aside>`;
     this.filter();
     this.updateTools();
     this.mount3d();
     this.updateStatus();
+    this.renderSide();
   }
 
   filter() {
@@ -147,6 +156,57 @@ export class FreeBuildView {
 
   why(reason) { return t('fb.why.' + reason, { max: MAX_PARTS }); }
 
+  // ---------- Kiểm tra robot ----------
+  renderSide() {
+    const side = this.el.querySelector('.fb-side');
+    if (!side) return;
+    const parts = this.parts, a = this.analysis || analyzeRobot({ parts, wires: this.wires });
+    const h = (k, v) => escapeHtml(t(k, v));
+    const portSelect = (id, port) => `<select class="fb-port" data-part="${id}" aria-label="${h('fb.port.label')}" ${a.brain ? '' : 'disabled'}>
+      <option value="">${h('fb.port.none')}</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${port === i + 1 ? ' selected' : ''}>${h('fb.port.n', { n: i + 1 })}</option>`).join('')}</select>`;
+    const motorInfo = (m) => (m.role === 'drive'
+      ? h('fb.dev.drive', { side: t('fb.side.' + (m.side || 'mid')), travel: m.travel, num: m.ratio.num, den: m.ratio.den, speed: m.speed })
+      : h('fb.dev.aux'));
+    const devs = [
+      ...a.motors.map((m) => ({ id: m.id, port: m.port, name: h('fb.dev.motor', { n: m.n }), info: motorInfo(m) })),
+      ...a.sensors.map((x) => ({ id: x.id, port: x.port, name: escapeHtml(partName(parts.find((p) => p.id === x.id).type)), info: '' })),
+    ];
+    const rows = devs.map((d) => `<div class="fb-dev${d.id === this.selected ? ' on' : ''}" data-part="${d.id}">
+        <button class="fb-dev-name" data-dev="${d.id}">${d.name}${d.info ? `<small>${d.info}</small>` : ''}</button>${portSelect(d.id, d.port)}</div>`).join('');
+    const go = ['drive', 'eye', 'bumper', 'ledBumper', 'claw'].map((k) => {
+      const on = k === 'drive' ? a.go.drive : !!a.go[k];
+      return `<li class="${on ? 'yes' : 'no'}">${icon(on ? 'check' : 'close', 14)}<span>${h('fb.go.' + k)}</span><em>${h(on ? 'fb.go.yes' : 'fb.go.no')}</em></li>`;
+    }).join('');
+    const warns = parts.length ? (a.warnings.length ? a.warnings.map((w) => `<li>${h('fb.w.' + w.code, { n: w.n || 0 })}</li>`).join('') : `<li class="ok">${h('fb.w.ok')}</li>`) : '';
+    side.innerHTML = `
+      <h3 class="fb-side-title">${h('fb.check.title')}</h3>
+      <div class="fb-check-sum"><p>${h('fb.check.body', { n: a.body.length })}</p>${a.drive.left.length || a.drive.right.length ? `<p>${h('fb.check.speed', { l: a.drive.speedL, r: a.drive.speedR })}</p>` : ''}</div>
+      ${a.brain ? '' : `<p class="fb-nobrain">${h('fb.noBrain')}</p>`}
+      <div class="fb-devs">${rows || `<p class="fb-empty">${h('fb.nodev')}</p>`}</div>
+      <h4>${h('fb.go.title')}</h4><ul class="fb-go">${go}</ul>
+      ${warns ? `<h4>${h('fb.w.title')}</h4><ul class="fb-warns">${warns}</ul>` : '<ul class="fb-warns"></ul>'}`;
+  }
+
+  wireList() {
+    const a = this.analysis, parts = this.parts;
+    if (!a || !a.brain) return [];
+    const brain = parts.find((p) => p.id === a.brain);
+    return Object.entries(this.wires).map(([id, port]) => {
+      const dev = parts.find((p) => p.id === id);
+      return dev ? { from: deviceWirePos(dev), to: brainPortPos(brain, port), color: PORT_COLORS[port - 1] } : null;
+    }).filter(Boolean);
+  }
+
+  setPort(id, port) {
+    const r = this.robot;
+    if (!r) return;
+    const g = setWire(this.garage, r.id, id, port, Date.now());
+    this.hist.push({ parts: activeRobot(g).parts, wires: activeRobot(g).wires });
+    this.save(g);
+    this.refresh3d();
+    this.updateTools();
+  }
+
   // ---------- 3D ----------
   mount3d() {
     const slot = this.el.querySelector('[data-slot="fb3d"]');
@@ -165,12 +225,15 @@ export class FreeBuildView {
 
   refresh3d() {
     const parts = this.parts;
-    this.loose = fixation(parts).loose;
+    this.analysis = analyzeRobot({ parts, wires: this.wires });
+    this.loose = this.analysis.loose;
     if (this.selected && !parts.some((p) => p.id === this.selected)) this.selected = null;
     if (this.view3d) {
       this.view3d.setParts(parts, { loose: this.loose, selected: this.selected });
+      this.view3d.setWires(this.wireList());
       this.view3d.setGhost(this.ghost ? this.ghost.part : null, this.ghost ? this.ghost.ok : true);
     }
+    this.renderSide();
   }
 
   plan(info) {
@@ -227,18 +290,22 @@ export class FreeBuildView {
     return p.id;
   }
 
-  commit(parts, { push = true } = {}) {
+  // wires: bỏ trống = giữ dây hiện tại (dây của chi tiết đã xoá tự mất khi chuẩn hoá)
+  commit(parts, { push = true, wires } = {}) {
     const r = this.robot;
     if (!r) return;
-    if (push) this.hist.push(parts);
-    this.save(setParts(this.garage, r.id, parts, Date.now()));
+    const now = Date.now();
+    let g = setParts(this.garage, r.id, parts, now);
+    if (wires) g = setWires(g, r.id, wires, now);
+    if (push) this.hist.push({ parts: activeRobot(g).parts, wires: activeRobot(g).wires });
+    this.save(g);
     this.refresh3d();
     this.updateTools();
     this.updateStatus();
   }
 
-  undo() { const s = this.hist.undo(); if (s) { this.msg = null; this.commit(s, { push: false }); } }
-  redo() { const s = this.hist.redo(); if (s) { this.msg = null; this.commit(s, { push: false }); } }
+  undo() { const s = this.hist.undo(); if (s) { this.msg = null; this.commit(s.parts, { push: false, wires: s.wires }); } }
+  redo() { const s = this.hist.redo(); if (s) { this.msg = null; this.commit(s.parts, { push: false, wires: s.wires }); } }
 
   removeSelected() {
     const p = this.parts.find((x) => x.id === this.selected);
@@ -300,11 +367,14 @@ export class FreeBuildView {
         this.filter();
         return;
       }
+      const dv = e.target.closest('[data-dev]');
+      if (dv) { this.selected = dv.dataset.dev; this.armed = null; this.msg = null; this.refresh3d(); this.updateTools(); this.updateStatus(); return; }
       const a = e.target.closest('[data-fb]');
       if (a && !a.disabled) this.action(a.dataset.fb);
     });
     el.addEventListener('input', (e) => { if (e.target.classList.contains('fb-search')) { this.query = e.target.value; this.filter(); } });
     el.addEventListener('change', (e) => {
+      if (e.target.classList.contains('fb-port')) { this.setPort(e.target.dataset.part, e.target.value ? Number(e.target.value) : null); return; }
       if (!e.target.classList.contains('fb-robot')) return;
       this.save(selectRobot(this.garage, e.target.value));
       this.syncHistory(true); this.selected = null; this.ghost = null; this.render();
@@ -350,6 +420,8 @@ export class FreeBuildView {
         return this.view3d.holeScreenPos(id, hole, s);
       },
       floorPos: (x = 0, y = 0) => (this.view3d ? this.view3d.floorScreenPos(x, y) : null),
+      setParts: (parts) => { this.commit(parts); return this.parts.length; },
+      analysis: () => JSON.parse(JSON.stringify(this.analysis || null)),
     };
   }
 }
