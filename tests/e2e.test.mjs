@@ -1686,6 +1686,37 @@ test('vượt ải: vào trận, trả lời đúng có năng lượng, thả qu
   eq(problems, []);
 }, undefined, PY_HOME));
 
+test('vượt ải: âm thanh – thả quân, trả lời đúng/sai, phút cuối có nhịp trống; tắt loa thì im và dừng nhịp', () => withApp(async (page, problems) => {
+  await openArena(page);
+  const sfx = () => page.evaluate(() => window.__robonhi.arena.sfx());
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false, energy: 10 }));
+  await page.click('.ar-card[data-card="0"]');
+  await clickField(page, 9, 8);
+  ok((await sfx()).log.includes('deploy'), 'thả quân không có tiếng deploy');
+  await page.evaluate(() => window.__robonhi.arena.answerRight());
+  ok((await sfx()).log.includes('correct'), 'trả lời đúng không có tiếng');
+  await page.evaluate(() => window.__robonhi.arena.answerWrong());
+  ok((await sfx()).log.includes('wrong'), 'trả lời sai không có tiếng');
+  eq((await sfx()).beat, false);
+  await page.evaluate(() => window.__robonhi.arena.advance(121));
+  const s1 = await sfx();
+  ok(s1.log.includes('lastMinute'), 'phút cuối không báo');
+  eq(s1.beat, true, 'phút cuối chưa có nhịp trống');
+  ok(await page.isVisible('.ar-sound'), 'không thấy nút loa');
+  eq(await page.getAttribute('.ar-sound', 'aria-pressed'), 'true');
+  await page.click('.ar-sound');
+  eq(await page.evaluate(() => window.__robonhi.app.settings.sound), false);
+  eq(await page.getAttribute('.ar-sound', 'aria-pressed'), 'false');
+  eq((await sfx()).beat, false, 'tắt loa mà nhịp trống chưa dừng');
+  await page.evaluate(() => window.__robonhi.arena.answerRight());
+  const s2 = await sfx();
+  ok(s2.log[s2.log.length - 1].startsWith('muted:'), 'tắt loa mà vẫn kêu: ' + s2.log.slice(-3));
+  // bật lại giữa phút cuối thì nhịp trống chạy lại
+  await page.click('.ar-sound');
+  eq((await sfx()).beat, true);
+  eq(problems, []);
+}, undefined, PY_HOME));
+
 test('vượt ải: trả lời sai bị khoá 2 giây, hiện đáp án và giải thích', () => withApp(async (page, problems) => {
   await openArena(page);
   await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));

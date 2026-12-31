@@ -16,6 +16,8 @@ export function unlockAudio() {
 
 export function setSoundEnabled(on) { enabled = !!on; }
 export function isSoundEnabled() { return enabled; }
+// ngữ cảnh âm thanh dùng chung (đấu trường tự tổng hợp tiếng trên cùng ngữ cảnh này)
+export function audioCtx() { return ctx; }
 
 function tone(freq, dur, type, vol) {
   if (!enabled || !ctx || ctx.state !== 'running') return;

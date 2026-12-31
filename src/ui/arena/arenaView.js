@@ -13,6 +13,7 @@ import { createQuiz, diffForStage } from '../../arena/quiz.js';
 import { stageKind } from '../../arena/map.js';
 import { CARD_ART } from './cardArt.js';
 import { ChestView } from './chestView.js';
+import { planSfx, createArenaSfx } from './arenaSfx.js';
 
 // chương có câu hỏi của từng môn (Robotics 1–4, Scratch 21–23, Python 31–35)
 const TRACK_RANGE = { robotics: [1, 19], scratch: [21, 29], python: [31, 39] };
@@ -27,7 +28,8 @@ export class ArenaView {
   // opts: { onHome(), onMap() (về bản đồ ải), onFinish({ chapter, stage, result, stars }) -> { next, needLesson } (gọi đúng một lần
   //         khi trận kết thúc), load3D() -> Promise<{ArenaView3D}>, webgl: bool, isHealthOpen(): bool,
   //         battleSetup() -> { deck, levels } (bộ bài + cấp thẻ của em, đọc lại mỗi trận),
-  //         env: { goPython(state) } (đổi khối GO sang Python cho câu hỏi Robotics), theme(), look() (màu khối) }
+  //         env: { goPython(state) } (đổi khối GO sang Python cho câu hỏi Robotics), theme(), look() (màu khối),
+  //         sound: { on(): bool, toggle(): bool } (nút âm thanh chung của app) }
   constructor(root, opts) {
     this.root = root;
     this.opts = opts;
@@ -37,7 +39,10 @@ export class ArenaView {
     this.sel = null;
     this.userPaused = false;
     this.offs = [];
+    this.sfx = createArenaSfx({ enabled: () => this.soundOn(), active: () => this.running && !this.paused() });
   }
+
+  soundOn() { return !!(this.opts.sound && this.opts.sound.on()); }
 
   open({ track = 'python', chapter = 31, stage = 1, seed = (Date.now() % 100000) + 1 } = {}) {
     this.leave();
@@ -57,6 +62,7 @@ export class ArenaView {
     this.lastSlow = 0;
     this.resultShown = false;
     this.finish = null;
+    this.sfxLast = {};
     this.renderShell();
     if (stageKind(stage) !== 'normal') this.banner(t('arena.bossStage'));
     this.running = true;
@@ -93,6 +99,7 @@ export class ArenaView {
           <div class="ar-title"><b data-ar-text="title"></b><small data-ar-text="sub"></small></div>
           <div class="ar-clock" aria-live="off">${icon('clock', 18)}<span data-ar="time">3:00</span></div>
           <div class="ar-crowns" aria-label="crowns"><span class="ar-cr me" data-ar="cr0">0</span>${icon('trophy', 18)}<span class="ar-cr foe" data-ar="cr1">0</span></div>
+          <button class="btn ar-sound" data-ar="sound" aria-pressed="${this.soundOn()}">${icon(this.soundOn() ? 'sound' : 'mute', 18)}</button>
           <button class="btn ar-pause" data-ar="pause">${icon('pause', 18)}</button>
         </header>
         <div class="ar-main">
@@ -144,6 +151,8 @@ export class ArenaView {
     set('back', t(this.opts.onMap ? 'arena.map' : 'arena.home'));
     const pause = this.$('[data-ar="pause"]');
     if (pause) pause.setAttribute('aria-label', t('arena.pause'));
+    const snd = this.$('[data-ar="sound"]');
+    if (snd) snd.setAttribute('aria-label', t('arena.sound'));
     this.renderCards(true);
     this.renderQuestion(true);
     if (this.resultShown) this.showResult(true);
@@ -259,11 +268,30 @@ export class ArenaView {
     this.b.stats.correct = this.quiz.correct;
     const ev = drainEvents(this.b);
     if (this.view) this.view.sync(this.b, ev);
+    this.playEvents(ev);
     for (const e of ev) {
       if (e.t === 'lastMinute') this.banner(t('arena.lastMinute'));
       if (e.t === 'boss' && UNITS[e.unit]) this.banner(t('arena.bossAppears', { name: pick(UNITS[e.unit].name) }));
     }
     if ((this.quiz.timedOut || 0) > this.lastTimedOut) { this.lastTimedOut = this.quiz.timedOut; this.message(t('arena.timeout')); }
+  }
+
+  // tiếng của các sự kiện trận (phút cuối: bật nhịp trống)
+  playEvents(ev) {
+    const p = planSfx(ev, { now: performance.now(), last: this.sfxLast });
+    this.sfxLast = p.last;
+    for (const id of p.ids) {
+      this.sfx.play(id);
+      if (id === 'lastMinute' && !this.b.over) this.sfx.startBeat();
+    }
+  }
+
+  toggleSound() {
+    const on = this.opts.sound ? this.opts.sound.toggle() : false;
+    const b = this.$('[data-ar="sound"]');
+    if (b) { b.innerHTML = icon(on ? 'sound' : 'mute', 18); b.setAttribute('aria-pressed', String(on)); }
+    if (!on) this.sfx.stopBeat();
+    else if (this.b && this.b.lastMinute && !this.b.over) this.sfx.startBeat();
   }
 
   // đo khung hình: trung vị 60 khung > 50 ms thì hạ mức đồ hoạ (tối đa một lần mỗi 10 giây)
@@ -328,6 +356,8 @@ export class ArenaView {
     this.resultShown = true;
     if (this.sel !== null) { this.sel = null; if (this.view) this.view.showZone(false); }
     if (!refresh && !this.finish) {
+      this.sfx.stopBeat();
+      this.sfx.play(e.result === 'win' ? 'win' : 'lose');
       const res = this.opts.onFinish ? this.opts.onFinish({ chapter: this.cfg.chapter, stage: this.cfg.stage, result: e.result, stars: e.result === 'win' ? e.stars : 0 }) : null;
       this.finish = res || { next: null, needLesson: null };
     }
@@ -364,6 +394,7 @@ export class ArenaView {
     if (act === 'map') { this.opts.onMap(); return; }
     if (act === 'nextStage' && this.finish && this.finish.next) { const n = this.finish.next; this.open({ track: this.cfg.track, chapter: n.chapter, stage: n.stage }); return; }
     if (act === 'pause') { this.userPaused = !this.userPaused; return; }
+    if (act === 'sound') { this.toggleSound(); return; }
     if (act === 'resume') { this.userPaused = false; return; }
     if (act === 'retry') { this.open({ ...this.cfg, seed: this.cfg.seed + 101 }); return; }
     const ch = e.target.closest('[data-choice]');
@@ -375,6 +406,7 @@ export class ArenaView {
     const r = this.quiz.answer(i, this.b.time);
     if (!r) return null;
     if (r.correct) addEnergy(this.b, 0, r.gain);
+    this.sfx.play(r.correct ? 'correct' : 'wrong');
     this.b.stats.asked = this.quiz.asked;
     this.b.stats.correct = this.quiz.correct;
     this.renderQuestion();
@@ -398,7 +430,9 @@ export class ArenaView {
     const r = deploy(this.b, 0, i, x, y);
     if (r.ok) {
       this.sel = null;
-      if (this.view) { this.view.showZone(false); this.view.sync(this.b, drainEvents(this.b)); }
+      const ev = drainEvents(this.b);
+      if (this.view) { this.view.showZone(false); this.view.sync(this.b, ev); }
+      this.playEvents(ev);
       this.renderCards(true);
     } else {
       this.message(r.reason === 'energy' ? t('arena.noEnergy') : r.reason === 'zone' ? t('arena.zone') : '');
@@ -452,6 +486,7 @@ export class ArenaView {
 
   leave() {
     this.running = false;
+    this.sfx.stopBeat();
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     for (const off of this.offs) { try { off(); } catch (_) { /* bỏ qua */ } }
@@ -488,6 +523,8 @@ export class ArenaView {
       archers: s ? s.archers : null, arrows: s ? s.arrows : null,
     };
   }
+
+  debugSfx() { return { log: this.sfx.log.slice(), beat: this.sfx.beating }; }
 
   debugAdvance(sec) {
     for (let i = 0; i < Math.round(sec / STEP) && !this.b.over; i++) this.step();

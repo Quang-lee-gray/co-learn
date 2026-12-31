@@ -2377,6 +2377,10 @@ function ensureArena() {
       env: { goPython: (state) => pythonFromState(state) },
       theme: () => app.settings.theme,
       look: () => lookFromSettings(app.settings),
+      sound: {
+        on: () => app.settings.sound,
+        toggle: () => { app.settings.sound = !app.settings.sound; setSoundEnabled(app.settings.sound); updateSoundUI(); saveSettings(); return app.settings.sound; },
+      },
     });
   }
 }
@@ -3462,6 +3466,7 @@ async function main() {
       openMap: (chapter) => showArena({ chapter }),
       play: (chapter, stage = 1) => playStage(chapter, stage, { force: true }),
       deck: () => showDeck(),
+      sfx: () => (app.arena ? app.arena.debugSfx() : null),
     },
     view3d: () => ({ on: is3d(), cam: app.settings.cam3d, stats: app.view3d ? app.view3d.stats() : null }),
     setView3d: (on) => setView3d(on),
