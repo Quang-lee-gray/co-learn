@@ -301,7 +301,7 @@ export function makeGoQuestion(chapter, rand, diff = 1, env = {}) {
     const q = tpl.make(rand, d, env);
     if (!q) continue;
     if (!q.id.startsWith(tpl.id + ':')) q.id = tpl.id + ':' + q.id;
-    q.time = 15 + 6 * (d - 1);
+    q.time = 18 + 6 * (d - 1);
     return q;
   }
   // dự phòng: câu đi thẳng đơn giản (luôn chạy được)

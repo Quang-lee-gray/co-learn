@@ -6,9 +6,9 @@ import { makeQuestion } from './questions/index.js';
 
 export const WRONG_LOCK = 2;
 
-// ải 1–3 → độ khó 1, ải 4–7 → 2, ải 8–10 → 3
+// ải 1–4 → độ khó 1, ải 5–8 → 2, ải 9–10 → 3 (bản 2.21.0-beta.28: câu dễ kéo dài hơn)
 export function diffForStage(stage) {
-  return stage <= 3 ? 1 : stage <= 7 ? 2 : 3;
+  return stage <= 4 ? 1 : stage <= 8 ? 2 : 3;
 }
 
 const gainFor = (streak) => (streak >= 3 ? 5 : streak === 2 ? 4 : 3);

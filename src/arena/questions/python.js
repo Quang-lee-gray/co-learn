@@ -311,7 +311,7 @@ export function makePyQuestion(chapter, rand, diff = 1) {
     const { choices, answer } = buildChoices(truth, m.wrong, rand);
     const view = { type: 'code', code: m.code };
     if (m.input) view.input = m.input;
-    const q = { id: `${tpl.id}:${m.code}|${(m.input || []).join(',')}`, kind: 'py-output', prompt: m.prompt || PRINTS, view, code: m.code, choices, answer, explain: m.explain, time: 12 + 6 * (d - 1) };
+    const q = { id: `${tpl.id}:${m.code}|${(m.input || []).join(',')}`, kind: 'py-output', prompt: m.prompt || PRINTS, view, code: m.code, choices, answer, explain: m.explain, time: 15 + 6 * (d - 1) };
     if (m.truth) q.check = m.truth;
     return q;
   }

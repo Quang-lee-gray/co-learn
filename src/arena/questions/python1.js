@@ -140,7 +140,7 @@ export function makePy1Question(rand, diff = 1) {
     const choices = wrong.slice(0, 3);
     const answer = Math.floor(rand() * 4);
     choices.splice(answer, 0, right);
-    return { id: `${tpl.id}:${m.code}`, kind: 'py-output', prompt: PROMPT, code: m.code, choices, answer, explain: m.explain, time: 12 + 6 * (d - 1) };
+    return { id: `${tpl.id}:${m.code}`, kind: 'py-output', prompt: PROMPT, code: m.code, choices, answer, explain: m.explain, time: 15 + 6 * (d - 1) };
   }
   throw new Error('không sinh được câu hỏi Python');
 }

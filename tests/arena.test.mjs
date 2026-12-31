@@ -252,14 +252,16 @@ test('máy địch phòng thủ: quân em sang nửa sân địch thì địch t
   ok(near_, 'địch không phòng thủ');
 });
 
-test('cân bằng ải 1: người chơi đúng 60% câu thắng ≥ 8/10 hạt giống; đúng 20% thắng ≤ 3/10', () => {
-  let w60 = 0, w20 = 0;
+test('cân bằng ải 1 (dễ hơn): người chơi đúng 50% câu thắng ≥ 8/10 hạt giống; đúng 20% thắng ≤ 4/10', () => {
+  let w50 = 0, w35 = 0, w20 = 0;
   for (let s = 1; s <= 10; s++) {
-    if (botPlay(1, 0.6, s).result === 'win') w60++;
+    if (botPlay(1, 0.5, s).result === 'win') w50++;
+    if (botPlay(1, 0.35, s).result === 'win') w35++;
     if (botPlay(1, 0.2, s).result === 'win') w20++;
   }
-  ok(w60 >= 8, 'đúng 60% mà chỉ thắng ' + w60 + '/10');
-  ok(w20 <= 3, 'đúng 20% mà vẫn thắng ' + w20 + '/10');
+  ok(w50 >= 8, 'đúng 50% mà chỉ thắng ' + w50 + '/10');
+  ok(w35 >= 5, 'đúng 35% mà chỉ thắng ' + w35 + '/10');
+  ok(w20 <= 4, 'đúng 20% mà vẫn thắng ' + w20 + '/10');
 });
 
 test('ải càng cao địch càng mạnh: enemyPlan(10) hồi nhanh và nghĩ nhanh hơn enemyPlan(1)', () => {
@@ -306,7 +308,9 @@ test('thời gian câu 10–30 s, tăng theo độ khó', () => {
   const t = [1, 2, 3].map((d) => makePy1Question(mulberry32(7), d).time);
   ok(t.every((x) => x >= 10 && x <= 30), JSON.stringify(t));
   ok(t[0] < t[1] && t[1] < t[2], JSON.stringify(t));
-  eq([1, 2, 3, 4, 7, 8, 10].map(diffForStage), [1, 1, 1, 2, 2, 3, 3]);
+  // bản 2.21.0-beta.28 (game dễ hơn): ải 1–4 dễ, 5–8 vừa, 9–10 khó; câu có thêm 3 giây
+  eq([1, 2, 3, 4, 5, 8, 9, 10].map(diffForStage), [1, 1, 1, 1, 2, 2, 3, 3]);
+  ok(t[0] >= 15, 'câu dễ có ít nhất 15 giây: ' + t[0]);
 });
 
 test('trong một trận không lặp câu y hệt (60 câu liên tiếp, id khác nhau)', () => {
@@ -391,16 +395,16 @@ test('quân trùm chỉ địch có: bộ bài của em không bao giờ có', (
   ok([...b.hand, b.next, ...b.queue].every((k) => PLAYER_UNIT_IDS.includes(k)));
 });
 
-test('cân bằng ải trùm: ải 10 đúng 85% thắng ≥ 7/10, đúng 60% thắng ≤ 3/10; ải 5 đúng 75% thắng ≥ 6/10', () => {
+test('cân bằng ải trùm (dễ hơn): ải 10 đúng 75% thắng ≥ 7/10, đúng 50% thắng ≤ 3/10; ải 5 đúng 65% thắng ≥ 6/10', () => {
   let w85 = 0, w60 = 0, w75 = 0;
   for (let s = 1; s <= 10; s++) {
-    if (botPlay(10, 0.85, s).result === 'win') w85++;
-    if (botPlay(10, 0.6, s).result === 'win') w60++;
-    if (botPlay(5, 0.75, s).result === 'win') w75++;
+    if (botPlay(10, 0.75, s).result === 'win') w85++;
+    if (botPlay(10, 0.5, s).result === 'win') w60++;
+    if (botPlay(5, 0.65, s).result === 'win') w75++;
   }
-  ok(w85 >= 7, 'ải 10 đúng 85% chỉ thắng ' + w85 + '/10');
-  ok(w60 <= 3, 'ải 10 đúng 60% vẫn thắng ' + w60 + '/10');
-  ok(w75 >= 6, 'ải 5 đúng 75% chỉ thắng ' + w75 + '/10');
+  ok(w85 >= 7, 'ải 10 đúng 75% chỉ thắng ' + w85 + '/10');
+  ok(w60 <= 3, 'ải 10 đúng 50% vẫn thắng ' + w60 + '/10');
+  ok(w75 >= 6, 'ải 5 đúng 65% chỉ thắng ' + w75 + '/10');
 });
 
 test('tháp bắn: mỗi phát có sự kiện shot (tháp nào, bắn vào đâu) để cung thủ trên tháp quay và bắn tên', () => {
@@ -516,15 +520,15 @@ test('cấp thẻ: cấp 3 có máu và sát thương ×1,2; quân địch khôn
   near(UNITS.knight.hp - v.hp, 260 * 1.1, 1e-6);
 });
 
-test('cân bằng với bộ bài 8 thẻ khởi đầu: ải 1 đúng 60% thắng ≥ 8/10, đúng 20% thắng ≤ 3/10; ải 10 đúng 85% thắng ≥ 7/10, đúng 60% ≤ 3/10', () => {
+test('cân bằng với bộ bài 8 thẻ khởi đầu (dễ hơn): ải 1 đúng 50% thắng ≥ 8/10, đúng 20% thắng ≤ 4/10; ải 10 đúng 75% thắng ≥ 7/10, đúng 50% ≤ 4/10', () => {
   let a = 0, c = 0, d = 0, e = 0;
   for (let s = 1; s <= 10; s++) {
-    if (botPlay(1, 0.6, s, START8).result === 'win') a++;
+    if (botPlay(1, 0.5, s, START8).result === 'win') a++;
     if (botPlay(1, 0.2, s, START8).result === 'win') c++;
-    if (botPlay(10, 0.85, s, START8).result === 'win') d++;
-    if (botPlay(10, 0.6, s, START8).result === 'win') e++;
+    if (botPlay(10, 0.75, s, START8).result === 'win') d++;
+    if (botPlay(10, 0.5, s, START8).result === 'win') e++;
   }
-  ok(a >= 8, 'ải 1 60%: ' + a); ok(c <= 3, 'ải 1 20%: ' + c); ok(d >= 7, 'ải 10 85%: ' + d); ok(e <= 3, 'ải 10 60%: ' + e);
+  ok(a >= 8, 'ải 1 50%: ' + a); ok(c <= 4, 'ải 1 20%: ' + c); ok(d >= 7, 'ải 10 75%: ' + d); ok(e <= 4, 'ải 10 50%: ' + e);
 });
 
 run('Game vượt ải: trận đấu, câu hỏi');

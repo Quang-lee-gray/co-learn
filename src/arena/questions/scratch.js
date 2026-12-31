@@ -219,7 +219,7 @@ export function makeScratchQuestion(chapter, rand, diff = 1) {
       kind, prompt: ask(m.read.startsWith('var:') ? 'var' : m.read, { s: m.s, v: m.v }, m.pre),
       view: { type: 'scratch', scripts, sprite: m.s },
       sim: { project: m.project, keys: m.keys || [], read: m.read, sprite: m.s },
-      choices, answer, explain: m.explain, time: 15 + 6 * (d - 1),
+      choices, answer, explain: m.explain, time: 18 + 6 * (d - 1),
     };
   }
   throw new Error('không sinh được câu hỏi Scratch chương ' + chapter);
