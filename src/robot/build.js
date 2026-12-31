@@ -65,6 +65,7 @@ export function emptyBuild() { return { step: 0, wheel: null, wires: {}, done: f
 
 export function normalizeBuild(b) {
   const out = emptyBuild();
+  if (b && typeof b === 'object' && b.v === 2) b = b.guide; // kho robot v2 (xưởng tự do): phần lắp theo hướng dẫn
   if (!b || typeof b !== 'object') return out;
   out.step = Math.max(0, Math.min(GUIDE.length, Math.floor(Number(b.step) || 0)));
   const wheelStep = GUIDE.findIndex((s) => s.part === 'wheel');

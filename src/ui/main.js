@@ -24,7 +24,8 @@ import { mountComments, closeLive } from './commentsView.js';
 import { startClock } from './clock.js';
 import { startFx, refreshLogoDeco } from './fx/fxController.js';
 import { applyGfx, startPerfProbe, gfxTier, gfxSetting, setGfxSetting, gfxReason, deviceProfile } from './perf.js';
-import { simEffects, wheelTravel, GUIDE as BUILD_GUIDE } from '../robot/build.js';
+import { simEffects, wheelTravel, normalizeBuild, GUIDE as BUILD_GUIDE } from '../robot/build.js';
+import { normalizeGarage } from '../robot/garage.js';
 import { PyEditor } from './pyeditor.js';
 import { openHelp } from './help/help.js';
 import { ConsolePanel } from './consolePanel.js';
@@ -1051,7 +1052,7 @@ function showExportIQ() {
     buttons: [{ text: t('help.close'), value: false }, { text: t('iq.download'), value: 'download', icon: 'download', act: 'download' }, { text: t('iq.copy'), value: 'copy', primary: true, icon: 'copy', act: 'copy' }],
     onOpen: (root) => {
       const render = () => {
-        current = generateIQ(app.editor.workspace, iqPorts(), lang, { wheelTravel: app.progress && app.progress.robot && app.progress.robot.done ? wheelTravel(app.progress.robot) : 200 });
+        current = generateIQ(app.editor.workspace, iqPorts(), lang, { wheelTravel: app.progress && normalizeBuild(app.progress.robot).done ? wheelTravel(app.progress.robot) : 200 });
         const used = new Set(current.devices);
         const map = { left: 'drivetrain', right: 'drivetrain', optical: 'optical_1', distance: 'distance_1', touchled: 'touchled_1', bumper: 'bumper_1', claw: 'claw_motor' };
         root.querySelector('[data-slot="ports"]').innerHTML = IQ_PORT_KEYS.map((k) => portSel(k, used.has(map[k]))).join('');
@@ -2340,7 +2341,7 @@ async function showBuild() {
   if (!app.buildView) {
     app.buildView = new BuildView($('#build'), {
       getBuild: () => app.progress.robot,
-      onSave: (b) => { app.progress.robot = b; app.progress.updatedAt = Date.now(); saveProgress(app.profile.id, app.progress); },
+      onSave: (b) => { app.progress.robot = { ...normalizeGarage(app.progress.robot), guide: normalizeBuild(b) }; app.progress.updatedAt = Date.now(); saveProgress(app.profile.id, app.progress); },
       onHome: () => showHome(),
       onTry: () => openFreePlay(),
       load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),

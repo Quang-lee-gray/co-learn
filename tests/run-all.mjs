@@ -26,6 +26,7 @@ const steps = [
   ['Học tiếng Anh: từ vựng theo buổi', ['tests/english.test.mjs']],
   ['Xưởng lắp ráp robot', ['tests/build.test.mjs']],
   ['Xưởng VEX IQ: linh kiện + lắp ghép', ['tests/assembly.test.mjs']],
+  ['Xưởng VEX IQ: kho robot', ['tests/garage.test.mjs']],
   ['Game vượt ải: trận đấu, câu hỏi', ['tests/arena.test.mjs']],
   ['Game vượt ải: câu hỏi cả 3 môn', ['tests/arena-questions.test.mjs']],
   ['Game vượt ải: bản đồ ải', ['tests/arena-map.test.mjs']],

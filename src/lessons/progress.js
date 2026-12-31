@@ -5,7 +5,7 @@
 // arena (bản 2.21.0-beta.24): Vượt ải – sao từng ải { stages: { "<chương>-<ải>": 1..3 } } (src/arena/map.js).
 // arena đợt 4 (bản 2.21.0-beta.25): thẻ, bộ bài, bộ đếm rương, XP rương (src/arena/rewards.js) — XP rương cộng vào xpOf.
 import { normalizeVocabEntry, mergeVocabEntry } from '../english/vocabCore.js';
-import { normalizeBuild, mergeBuild } from '../robot/build.js';
+import { normalizeGarage, mergeGarage } from '../robot/garage.js';
 import { emptyArena, normalizeArena, mergeArena } from '../arena/rewards.js';
 
 export const XP_PER_STAR = 10;
@@ -59,7 +59,7 @@ export function normalizeProgress(p) {
     for (const [type, e] of Object.entries(p.cards)) { const n = normalizeCard(e); if (n && CARD_KEY.test(type)) out.cards[type] = n; }
   }
   // xưởng lắp ráp robot (bản 2.21.0-beta.15)
-  if (p.robot && typeof p.robot === 'object') out.robot = normalizeBuild(p.robot);
+  if (p.robot && typeof p.robot === 'object') out.robot = normalizeGarage(p.robot); // bản 2.21.0-beta.27: kho robot v2
   // danh hiệu đang đeo (bản 2.21.0-beta.16): id một huy hiệu em đã đạt
   if (typeof p.title === 'string' && /^[a-z0-9-]{1,60}$/.test(p.title) && out.badges[p.title]) out.title = p.title;
   // mỗi level (chương trình) nhớ danh hiệu riêng — tài khoản thầy cô xem được cả 3 level
@@ -136,7 +136,7 @@ export function mergeProgress(a, b) {
     };
   }
   // robot lắp ráp: bản sửa sau cùng
-  if (x.robot || y.robot) out.robot = !x.robot ? y.robot : !y.robot ? x.robot : mergeBuild(x.robot, y.robot);
+  if (x.robot || y.robot) out.robot = !x.robot ? y.robot : !y.robot ? x.robot : mergeGarage(x.robot, y.robot);
   // thẻ sổ tay: bản ôn sau cùng
   for (const id of new Set([...Object.keys(x.cards), ...Object.keys(y.cards)])) {
     const p = x.cards[id], q = y.cards[id];

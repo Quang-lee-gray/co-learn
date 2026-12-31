@@ -85,13 +85,13 @@ test('robot lắp xong: vị trí cổng / thiết bị để vẽ dây, cổng 
 test('robot đã lắp trong tiến độ: dữ liệu lạ bị làm sạch, gộp hai máy lấy bản sửa sau cùng', () => {
   const b = buildAll();
   const p = normalizeProgress({ robot: { ...b, step: 999, wheel: 'xyz', wires: { motorL: 77 } } });
-  eq([p.robot.step, p.robot.wheel, p.robot.wires.motorL], [GUIDE.length, 'wheelM', 1], 'bước tối đa, cỡ bánh mặc định, dây theo hướng dẫn');
+  eq([p.robot.v, p.robot.guide.step, p.robot.guide.wheel, p.robot.guide.wires.motorL], [2, GUIDE.length, 'wheelM', 1], 'kho v2; bước tối đa, cỡ bánh mặc định, dây theo hướng dẫn');
   eq(normalizeBuild(null), emptyBuild());
   eq(normalizeBuild({ step: 2, wheel: 'wheelL' }).wheel, null, 'chưa tới bước bánh xe');
   const older = emptyProgress(); older.robot = normalizeBuild({ ...b, updatedAt: 5 });
   const newer = emptyProgress(); newer.robot = normalizeBuild({ step: 1, updatedAt: 9 });
-  eq(mergeProgress(older, newer).robot.step, 1);
-  eq(mergeProgress(older, emptyProgress()).robot.done, true);
+  eq(mergeProgress(older, newer).robot.guide.step, 1);
+  eq(mergeProgress(older, emptyProgress()).robot.guide.done, true);
   eq(mergeProgress(emptyProgress(), emptyProgress()).robot, null);
 });
 

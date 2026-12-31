@@ -232,6 +232,22 @@ test('Vượt ải: thẻ, bộ bài, XP rương lưu qua máy chủ và gộp �
   } finally { await w.close(); }
 });
 
+test('Xưởng VEX IQ: robot tự lắp lưu qua máy chủ và gộp theo từng robot', async () => {
+  const w = await world();
+  try {
+    const kid = await w.admin.must('POST', '/users', { role: 'student', displayName: 'Lý Lắp Ráp', level: 1 });
+    const c = new Client(w.s.base);
+    await c.login(kid.user.username, kid.password);
+    const beam = (id) => ({ id, type: 'beam1x8', pos: [0, 0, 0.25], rot: 0, color: 'gray' });
+    const send = (robot, at) => c.must('POST', '/data/sync', { ops: [{ t: 'progress', level: 1, data: { ...emptyProgress(), updatedAt: at, robot } }] }).then((x) => x.progress[1]);
+    await send({ v: 2, robots: [{ id: 'r1', name: 'Máy A', parts: [beam('a')], updatedAt: 10 }], active: 'r1' }, 10);
+    const p = await send({ v: 2, robots: [{ id: 'r2', name: 'Máy B', parts: [beam('a'), { ...beam('b'), pos: [2, 0, 0.25] }], updatedAt: 30 }], active: 'r2' }, 30);
+    eq(p.robot.robots.map((r) => r.id).sort(), ['r1', 'r2'], 'máy B không xoá robot của máy A');
+    const st = (await c.must('GET', '/data/state')).progress.robot;
+    eq([st.v, st.robots.length, st.robots.find((r) => r.id === 'r2').parts.length], [2, 2, 2], 'tải lại vẫn còn');
+  } finally { await w.close(); }
+});
+
 test('khóa tài khoản: không đăng nhập được, phiên đang mở bị đăng xuất; mở khóa thì dùng lại được', async () => {
   const w = await world();
   try {
