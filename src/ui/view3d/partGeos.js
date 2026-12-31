@@ -1,11 +1,13 @@
 // Hình 3D của từng linh kiện xưởng VEX IQ (bản 2.21.0-beta.30: tách từ freeBuild3d.js để robot trên sân dùng chung).
 // Toạ độ xưởng (x phải, y sau, z lên; đơn vị = bước lỗ) → Three.js (x, z, y).
-import { Matrix4, Vector3, BoxGeometry, CylinderGeometry } from 'three';
+import { Matrix4, Vector3, BoxGeometry, CylinderGeometry, SphereGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATALOG } from '../../robot/parts.js';
 import { ROTS } from '../../robot/assembly.js';
 
 export const HOLE_DARK = '#262B31';
+const PALETTE_HUB = '#C3C9D0';
 export const toThree = (v) => new Vector3(v[0], v[2], v[1]);
 
 // ma trận Three.js cho một chi tiết: P·R·P (P đổi chỗ y ↔ z) + dịch chuyển
@@ -64,9 +66,36 @@ export function makeGeos(low) {
       fixed(head, '#F5F5F4');
     } else if (c.fastener) body(new BoxGeometry(0.24, h, 0.24), 'metal');
     else if (type.startsWith('standoff')) body(new CylinderGeometry(0.3, 0.3, h, 6));
-    else if (type === 'collar') body(new CylinderGeometry(0.5, 0.5, h, seg(20)));
+    else if (type === 'collar' || type === 'washer' || type === 'rubberCollar') body(new CylinderGeometry(0.5, 0.5, h, seg(20)), type === 'rubberCollar' ? 'rubber' : 'plastic');
+    else if (type === 'coupler') body(new CylinderGeometry(0.3, 0.3, h, seg(14)));
+    else if (type === 'turntable') {
+      const a = new CylinderGeometry(w / 2, w / 2, h * 0.5, seg(40)); a.translate(0, -h / 4, 0); body(a);
+      const b = new CylinderGeometry(w / 2 * 0.86, w / 2 * 0.86, h * 0.5, seg(40)); b.translate(0, h / 4, 0); fixed(b, '#64748B');
+    } else if (type === 'caster') {
+      const top = rbox(w, h * 0.5, l, 0.1); top.translate(0, h / 4, 0); body(top);
+      const ball = new SphereGeometry(w * 0.42, seg(18), seg(12)); ball.translate(0, -h / 4, 0); fixed(ball, '#AEB6C0', 'metal');
+    } else if (c.group === 'sprocket') {
+      body(gearGeo(w / 2 + 0.06, h, c.func.sprocket.teeth));
+      fixed(new CylinderGeometry(Math.min(0.5, w / 2 * 0.5), Math.min(0.5, w / 2 * 0.5), h + 0.02, seg(18)), '#94A3B8');
+    }
     else if (c.group === 'gear') { body(gearGeo(w / 2 + 0.08, h, c.func.gear.teeth)); fixed(new CylinderGeometry(w / 2 * 0.55, w / 2 * 0.55, h + 0.02, seg(24)), '#E2E8F0'); }
-    else if (c.group === 'wheel') {
+    else if (c.group === 'wheel' && c.func.wheel.omni) {
+      // bánh đa hướng: vành xám + con lăn đen quanh vành (mức nhẹ: vòng cao su liền)
+      fixed(new CylinderGeometry(w / 2 * 0.82, w / 2 * 0.82, h * 0.8, seg(32)), PALETTE_HUB);
+      fixed(new CylinderGeometry(w / 2 * 0.25, w / 2 * 0.25, h + 0.08, seg(16)), '#16A34A');
+      if (low) fixed(new CylinderGeometry(w / 2, w / 2, h * 0.6, seg(32)), '#22262C', 'rubber');
+      else {
+        const n = Math.round(w * 3), rolls = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2, r = w / 2 - 0.22;
+          const roll = new CylinderGeometry(0.22, 0.22, 0.6, 10);
+          roll.rotateX(Math.PI / 2); roll.rotateY(-a);
+          roll.translate(r * Math.cos(a), (i % 2 ? 0.2 : -0.2) * h, r * Math.sin(a));
+          rolls.push(roll);
+        }
+        fixed(mergeGeometries(rolls), '#22262C', 'rubber'); // một lớp = một lệnh vẽ
+      }
+    } else if (c.group === 'wheel') {
       body(new CylinderGeometry(w / 2, w / 2, h, seg(36)), 'rubber');
       fixed(new CylinderGeometry(w / 2 * 0.62, w / 2 * 0.62, h + 0.04, seg(28)), '#E5E7EB');
       fixed(new CylinderGeometry(w / 2 * 0.25, w / 2 * 0.25, h + 0.08, seg(16)), '#16A34A');

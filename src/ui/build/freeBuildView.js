@@ -33,14 +33,24 @@ function libIcon(type) {
   else if (c.fastener && c.fastener.kind === 'pin') body = `<rect x="10" y="${12 - c.fastener.len * 3.5}" width="4" height="${c.fastener.len * 7}" rx="2" fill="${col}" stroke="${ink}" stroke-width=".6"/><rect x="8.6" y="11.2" width="6.8" height="1.6" rx=".8" fill="#F5F5F4" stroke="${ink}" stroke-width=".4"/>`;
   else if (type.startsWith('standoff')) body = `<rect x="9.5" y="${12 - c.size[2] * 2.2}" width="5" height="${c.size[2] * 4.4}" rx="1" fill="${col}" stroke="${ink}" stroke-width=".6"/>`;
   else if (c.fastener) body = `<rect x="11" y="${12 - c.fastener.len * 1.6}" width="2" height="${c.fastener.len * 3.2}" fill="${col}" stroke="${ink}" stroke-width=".5"/>`;
+  else if (type === 'collar' || type === 'washer' || type === 'rubberCollar') body = `<circle cx="12" cy="12" r="6" fill="${col}" stroke="${ink}" stroke-width=".7"/><circle cx="12" cy="12" r="1.8" fill="#E5E7EB"/>`;
+  else if (type === 'coupler') body = `<rect x="9.5" y="5" width="5" height="14" rx="2" fill="${col}" stroke="${ink}" stroke-width=".6"/><rect x="11" y="7" width="2" height="10" fill="#E5E7EB"/>`;
+  else if (type === 'turntable') body = `<circle cx="12" cy="12" r="8" fill="${col}" stroke="${ink}" stroke-width=".7"/><circle cx="12" cy="12" r="6.4" fill="#64748B"/><rect x="10.6" y="10.6" width="2.8" height="2.8" fill="#E5E7EB"/>`;
+  else if (type === 'caster') body = `<rect x="7" y="5" width="10" height="7" rx="1.5" fill="${col}" stroke="${ink}" stroke-width=".6"/><circle cx="12" cy="15" r="4" fill="#AEB6C0" stroke="${ink}" stroke-width=".6"/>`;
+  else if (c.group === 'connector') body = `<rect x="7" y="${type === 'tee' ? 3 : 7}" width="10" height="${type === 'tee' ? 18 : 10}" rx="1.5" fill="${col}" stroke="${ink}" stroke-width=".6"/><circle cx="12" cy="12" r="1.4" fill="${ink}"/>`;
+  else if (c.group === 'sprocket') {
+    const n = Math.min(c.func.sprocket.teeth, 20), R = 4 + c.size[0] * 1.2, r = R - 1.2;
+    const pts = Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r : R; return `${(12 + rr * Math.cos(a)).toFixed(2)},${(12 + rr * Math.sin(a)).toFixed(2)}`; }).join(' ');
+    body = `<polygon points="${pts}" fill="${col}" stroke="${ink}" stroke-width=".5"/><circle cx="12" cy="12" r="2" fill="#94A3B8"/>`;
+  }
   else if (type === 'collar') body = `<circle cx="12" cy="12" r="6" fill="${col}" stroke="${ink}" stroke-width=".7"/><rect x="10.5" y="10.5" width="3" height="3" fill="#E5E7EB"/>`;
   else if (c.group === 'gear') {
     const n = Math.min(c.func.gear.teeth, 24), R = 4 + c.size[0] * 1.4, r = R - 1.6;
     const pts = Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r : R; return `${(12 + rr * Math.cos(a)).toFixed(2)},${(12 + rr * Math.sin(a)).toFixed(2)}`; }).join(' ');
     body = `<polygon points="${pts}" fill="${col}" stroke="${ink}" stroke-width=".6"/><rect x="10.6" y="10.6" width="2.8" height="2.8" fill="${ink}"/>`;
-  } else if (c.group === 'wheel') { const R = 5 + c.size[0] * 0.6; body = `<circle cx="12" cy="12" r="${R}" fill="#22262C"/><circle cx="12" cy="12" r="${R * 0.6}" fill="#E5E7EB"/><circle cx="12" cy="12" r="${R * 0.25}" fill="#16A34A"/>`; }
+  } else if (c.group === 'wheel') { const R = Math.min(10, 4 + c.size[0] * 0.75), omni = c.func.wheel.omni; body = `<circle cx="12" cy="12" r="${R}" fill="#22262C"${omni ? ' stroke="#E5E7EB" stroke-dasharray="2 1.4" stroke-width="1.4"' : ''}/><circle cx="12" cy="12" r="${R * 0.6}" fill="#E5E7EB"/><circle cx="12" cy="12" r="${R * 0.25}" fill="#16A34A"/>`; }
   else {
-    const mark = { motor: '<circle cx="12" cy="12" r="3" fill="#16A34A"/>', brain: '<rect x="7" y="7" width="10" height="5" rx="1" fill="#111827"/>', battery: '<rect x="10" y="5" width="4" height="2" fill="#22262C"/>', optical: '<circle cx="12" cy="12" r="2.5" fill="#E5E7EB"/>', distance: '<circle cx="9.5" cy="12" r="2" fill="#E5E7EB"/><circle cx="14.5" cy="12" r="2" fill="#E5E7EB"/>', bumper: '<rect x="6" y="6" width="12" height="3" rx="1" fill="#DC2626"/>', touchled: '<circle cx="12" cy="12" r="4" fill="#FDE68A" stroke="#F59E0B"/>' }[type] || '';
+    const mark = { motor: '<circle cx="12" cy="12" r="3" fill="#16A34A"/>', brain: '<rect x="7" y="7" width="10" height="5" rx="1" fill="#111827"/>', battery: '<rect x="10" y="5" width="4" height="2" fill="#22262C"/>', optical: '<circle cx="12" cy="12" r="2.5" fill="#E5E7EB"/>', distance: '<circle cx="9.5" cy="12" r="2" fill="#E5E7EB"/><circle cx="14.5" cy="12" r="2" fill="#E5E7EB"/>', bumper: '<rect x="6" y="6" width="12" height="3" rx="1" fill="#DC2626"/>', touchled: '<circle cx="12" cy="12" r="4" fill="#FDE68A" stroke="#F59E0B"/>', gyro: '<circle cx="12" cy="12" r="4" fill="none" stroke="#E5E7EB" stroke-width="1.4"/><path d="M12 8v8M8 12h8" stroke="#E5E7EB"/>' }[type] || '';
     body = `<rect x="5" y="5" width="14" height="14" rx="2.5" fill="${type === 'bumper' ? '#3E4652' : col}" stroke="${ink}" stroke-width=".7"/>${mark}`;
   }
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;

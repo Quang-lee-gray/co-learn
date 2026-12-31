@@ -6,9 +6,9 @@ import { ROTS, rotApply, partBox, worldHoles, planAttach, planFloor, collides, f
 const at = (type, pos, rot = 0, id) => ({ id, type, pos, rot, color: CATALOG[type].color });
 const withId = (r, id) => ({ id, ...r.part, color: CATALOG[r.part.type].color });
 
-test('danh mục: 44 loại, đủ 8 nhóm, lỗ nằm trong hộp bao, chốt / trục có độ dài', () => {
-  eq(PART_TYPES.length, 44, 'số loại');
-  eq(new Set(PART_TYPES).size, 44, 'không trùng');
+test('danh mục: 97 loại, đủ 10 nhóm, lỗ nằm trong hộp bao, chốt / trục có độ dài', () => {
+  eq(PART_TYPES.length, 97, 'số loại');
+  eq(new Set(PART_TYPES).size, 97, 'không trùng');
   for (const g of GROUPS) ok(PART_TYPES.some((t) => CATALOG[t].group === g), 'nhóm ' + g + ' có linh kiện');
   for (const t of PART_TYPES) {
     const c = CATALOG[t];

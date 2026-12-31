@@ -1781,6 +1781,31 @@ test('xưởng tự do: tối đa 5 robot; đổi robot thì bàn lắp đổi t
 const fbSet = (page, parts) => api(page, (ps) => window.__robonhi.build.setParts(ps), parts);
 const portSel = (id) => `.fb-port[data-part="${id}"]`;
 
+test('xưởng tự do: linh kiện mới (đa hướng, nhông, bàn xoay, khối nối, bi lăn, con quay) gắn được và hiện trong 3D; thư viện có nhóm Nhông & xích', () => withApp(async (page, problems) => {
+  await openFree(page);
+  await page.click('.fb-group[data-group="sprocket"]');
+  const shown = await page.$$eval('.fb-lib-item', (els) => els.filter((e) => e.offsetParent && !e.hidden).map((e) => e.dataset.part));
+  eq(shown.sort().join(','), 'sprocket16,sprocket24,sprocket32,sprocket40,sprocket8', 'nhóm Nhông & xích');
+  const n = await api(page, () => {
+    const b = window.__robonhi.build;
+    b.setParts([]);
+    b.add('beam2x20', null);
+    const base = b.state().parts[0].id;
+    const types = ['omniM', 'sprocket40', 'turntable', 'gear72', 'corner', 'caster', 'gyro', 'tee', 'coupler', 'washer'];
+    let hole = 0, placed = 0;
+    for (const t of types) {
+      let done = false;
+      for (let h = hole; h < 40 && !done; h++) for (let anchor = 0; anchor < 9 && !done; anchor++) for (const side of [1, -1]) for (let spin = 0; spin < 4 && !done; spin++)
+        if (b.add(t, { partId: base, hole: h, side }, { anchor, spin })) { done = true; hole = h + 1; placed++; }
+    }
+    return placed;
+  });
+  eq(n, 10, 'gắn đủ 10 linh kiện mới');
+  await page.waitForFunction(() => { const s = window.__robonhi.build.state(); return s.parts.length === 11 && s.stats && s.stats.instances >= 11; }, null, { timeout: 8000 });
+  await shot(page, '60-new-parts');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
 test('xưởng tự do: bảng Kiểm tra robot – 2 động cơ trái / phải, cắm dây hết cảnh báo, ống dây 3D, tải lại còn dây', () => withApp(async (page, problems) => {
   await openFree(page);
   const { parts, ids } = driveBot();

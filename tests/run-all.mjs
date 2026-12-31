@@ -30,6 +30,7 @@ const steps = [
   ['Xưởng VEX IQ: phân tích cấu tạo', ['tests/analysis.test.mjs']],
   ['Xưởng VEX IQ: hồ sơ chạy thử', ['tests/profile.test.mjs']],
   ['Xưởng VEX IQ: mẫu robot', ['tests/templates.test.mjs']],
+  ['Xưởng VEX IQ: đủ loại linh kiện', ['tests/parts.test.mjs']],
   ['Xưởng VEX IQ: sân chạy theo cấu tạo', ['tests/world-build.test.mjs']],
   ['Game vượt ải: trận đấu, câu hỏi', ['tests/arena.test.mjs']],
   ['Game vượt ải: câu hỏi cả 3 môn', ['tests/arena-questions.test.mjs']],
