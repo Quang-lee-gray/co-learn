@@ -1,6 +1,6 @@
 {
   "name": "robonhi",
-  "version": "2.21.0-beta.29",
+  "version": "2.21.0-beta.30",
   "private": true,
   "description": "Ứng dụng web học lập trình robot ảo bằng khối lệnh và Python — có máy chủ tài khoản (MySQL) cho trung tâm",
   "type": "module",
