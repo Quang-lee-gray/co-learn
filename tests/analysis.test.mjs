@@ -1,9 +1,9 @@
 // Xưởng VEX IQ tự do – phân tích cấu tạo robot em lắp: thân, truyền động, bên trái / phải, tốc độ, cảnh báo.
 import { test, eq, ok, run } from './lib/assert.mjs';
-import { driveBot, makeBuilder } from './lib/robotFixtures.mjs';
+import { driveBot, trackBot, makeBuilder } from './lib/robotFixtures.mjs';
 import { analyzeRobot, MOTOR_RPM } from '../src/robot/analysis.js';
 import { CATALOG } from '../src/robot/parts.js';
-import { isFastener, planAttach, worldHoles } from '../src/robot/assembly.js';
+import { isFastener, planAttach, worldHoles, canChain } from '../src/robot/assembly.js';
 
 const codes = (a) => a.warnings.map((w) => w.code).sort();
 const warn = (a, code) => a.warnings.find((w) => w.code === code);
@@ -122,6 +122,37 @@ test('cảm biến màu + Touch LED cắm dây → eye / ledBumper; chưa cắm 
   const b = analyzeRobot({ parts: ps, wires: { [ids.motorL]: 1, [ids.motorR]: 2, [eye]: 3 } });
   eq(warn(b, 'sensorNoWire')?.ids, [led]);
   eq(b.go.ledBumper, null);
+});
+
+test('xích: nhông 8 → nhông 24 (cùng mặt phẳng): tỉ số 1 : 3, cùng chiều, 13,3 cm/s; nhông lệch mặt phẳng → chainGap', () => {
+  const { parts, ids, chains } = driveBot({ chain: true });
+  const pa = parts.find((p) => p.id === ids.spr8), pb = parts.find((p) => p.id === ids.spr24);
+  ok(canChain(pa, pb), 'hai nhông nối xích được');
+  const a = analyzeRobot({ parts, wires: wired(ids, ['motorL', 'motorR']), chains });
+  const R = motor(a, ids.motorR);
+  eq(R.ratio, { num: 1, den: 3 });
+  eq(R.wheels, [ids.wheelR]);
+  eq(R.speed, 13.3);
+  ok(!codes(a).includes('chainGap'), codes(a).join());
+  const noChain = analyzeRobot({ parts, wires: wired(ids, ['motorL', 'motorR']), chains: [] });
+  eq(motor(noChain, ids.motorR).role, 'aux', 'không có xích thì động cơ không kéo bánh');
+  const moved = parts.map((p) => (p.id === ids.spr24 ? { ...p, pos: [p.pos[0] + 1, p.pos[1], p.pos[2]] } : p));
+  ok(!canChain(pa, moved.find((p) => p.id === ids.spr24)), 'lệch mặt phẳng thì không nối được');
+  const g = analyzeRobot({ parts: moved, wires: wired(ids, ['motorL', 'motorR']), chains });
+  eq(warn(g, 'chainGap').ids.sort(), [ids.spr8, ids.spr24].sort());
+});
+
+test('bánh xích: hai bên mỗi bên một vòng bánh xích trên nhông 24, không bánh xe → chạy được, hai bên cùng tốc độ', () => {
+  const { parts, ids, chains } = trackBot();
+  const a = analyzeRobot({ parts, wires: wired(ids, ['motorL', 'motorR']), chains });
+  const L = motor(a, ids.motorL), R = motor(a, ids.motorR);
+  eq([L.role, R.role], ['drive', 'drive']);
+  eq([L.side, R.side], ['left', 'right']);
+  eq(L.travel, 152.4, 'mỗi vòng nhông 24 răng × 6,35 mm');
+  eq(L.speed, 30.5);
+  eq(a.drive.speedL, a.drive.speedR);
+  eq(a.warnings, []);
+  eq(a.go.drive, true);
 });
 
 test('robot 400 chi tiết phân tích dưới 200 ms', () => {

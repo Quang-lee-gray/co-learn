@@ -1080,7 +1080,7 @@ function renderRobotPick() {
 // cổng + quãng đường mỗi vòng bánh của robot em lắp (để xuất VEX IQ đúng như robot thật)
 function builtIQ() {
   if (!playProfile()) return null;
-  const r = playRobotOf(), a = analyzeRobot({ parts: r.parts, wires: r.wires });
+  const r = playRobotOf(), a = analyzeRobot({ parts: r.parts, wires: r.wires, chains: r.chains });
   const port = (id) => (id && r.wires[id]) || null;
   const firstWired = (ids) => ids.find((id) => port(id)) || null;
   const left = firstWired(a.drive.left), right = firstWired(a.drive.right);

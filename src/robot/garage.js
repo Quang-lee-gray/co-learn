@@ -1,5 +1,5 @@
 // Kho robot của xưởng VEX IQ tự do (lưu trong progress.robot của Level 1), bản 2:
-// { v: 2, robots: [{ id, name, parts: [{ id, type, pos: [x,y,z], rot, color }], wires: {}, updatedAt }], active, guide, deleted }
+// { v: 2, robots: [{ id, name, parts: [{ id, type, pos: [x,y,z], rot, color }], wires: {}, chains: [{ a, b, kind }], updatedAt }], active, guide, deleted }
 // - guide: tiến độ "Lắp theo hướng dẫn" (bản cũ không có v → chuyển hết vào đây, không mất bước nào)
 // - guide2: tiến độ hướng dẫn lắp mới theo mẫu (bản 2.21.0-beta.30): { template, step, updatedAt }
 // - deleted: { id: thời điểm xoá } để máy khác gửi bản cũ lên không làm robot đã xoá sống lại
@@ -55,6 +55,22 @@ function normalizeWires(w, parts) {
   return out;
 }
 
+// Xích / bánh xích: cặp nhông có trong robot (a < b), mỗi cặp một lần, tối đa 40
+const MAX_CHAINS = 40;
+function normalizeChains(list, parts) {
+  const spr = new Set(parts.filter((p) => CATALOG[p.type].func?.sprocket).map((p) => p.id));
+  const out = [], seen = new Set();
+  for (const c of Array.isArray(list) ? list : []) {
+    if (out.length >= MAX_CHAINS) break;
+    if (!c || typeof c !== 'object' || !spr.has(c.a) || !spr.has(c.b) || c.a === c.b) continue;
+    const [a, b] = c.a < c.b ? [c.a, c.b] : [c.b, c.a];
+    if (seen.has(a + '|' + b)) continue;
+    seen.add(a + '|' + b);
+    out.push({ a, b, kind: c.kind === 'tread' ? 'tread' : 'chain' });
+  }
+  return out;
+}
+
 const cleanName = (s) => (typeof s === 'string' ? s.trim().slice(0, NAME_MAX) : '');
 
 export function normalizeGarage(x) {
@@ -75,7 +91,7 @@ export function normalizeGarage(x) {
     if (g.deleted[r.id] !== undefined && g.deleted[r.id] >= updatedAt) continue;
     seen.add(r.id);
     const parts = normalizeParts(r.parts);
-    g.robots.push({ id: r.id, name: cleanName(r.name) || `Robot ${g.robots.length + 1}`, parts, wires: normalizeWires(r.wires, parts), updatedAt });
+    g.robots.push({ id: r.id, name: cleanName(r.name) || `Robot ${g.robots.length + 1}`, parts, wires: normalizeWires(r.wires, parts), chains: normalizeChains(r.chains, parts), updatedAt });
   }
   g.active = g.robots.some((r) => r.id === x.active) ? x.active : g.robots[0]?.id ?? null;
   return g;
@@ -123,7 +139,7 @@ export function newRobot(garage, name, now = Date.now()) {
   let n = g.robots.length + 1;
   while (g.robots.some((r) => r.name === `Robot ${n}`)) n++;
   const id = newId(g, now);
-  g.robots.push({ id, name: cleanName(name) || `Robot ${n}`, parts: [], wires: {}, updatedAt: now });
+  g.robots.push({ id, name: cleanName(name) || `Robot ${n}`, parts: [], wires: {}, chains: [], updatedAt: now });
   g.active = id;
   return g;
 }
@@ -147,6 +163,7 @@ const editRobot = (garage, id, fn, now) => {
 export const renameRobot = (garage, id, name, now = Date.now()) => editRobot(garage, id, (r) => { r.name = cleanName(name) || r.name; }, now);
 export const setParts = (garage, id, parts, now = Date.now()) => editRobot(garage, id, (r) => { r.parts = normalizeParts(parts); }, now);
 export const setWires = (garage, id, wires, now = Date.now()) => editRobot(garage, id, (r) => { r.wires = { ...(wires || {}) }; }, now);
+export const setChains = (garage, id, chains, now = Date.now()) => editRobot(garage, id, (r) => { r.chains = Array.isArray(chains) ? chains.map((c) => ({ ...c })) : []; }, now);
 // Cắm một thiết bị vào cổng (null = rút dây); cổng đang có thiết bị khác thì thiết bị đó bị rút
 export const setWire = (garage, id, partId, port, now = Date.now()) => editRobot(garage, id, (r) => {
   const w = {};
@@ -189,5 +206,6 @@ export function robotFromTemplate(garage, template, name, now = Date.now()) {
   const t = buildTemplate(template);
   let g = newRobot(g0, name, now);
   g = setParts(g, g.active, t.parts, now);
+  g = setChains(g, g.active, t.chains || [], now);
   return setWires(g, g.active, t.wires, now);
 }

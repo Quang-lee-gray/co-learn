@@ -2,7 +2,7 @@
 // bên trái / phải, tỉ số truyền, tốc độ, cảm biến, thiết bị nào dùng được cho khối VEXcode GO, và các cảnh báo.
 // Thuần: không đụng giao diện; chạy được trên máy chủ và trong kiểm thử.
 import { CATALOG } from './parts.js';
-import { isFastener, partBox, worldHoles, piercings, rotApply } from './assembly.js';
+import { isFastener, partBox, worldHoles, piercings, rotApply, canChain } from './assembly.js';
 
 export const MOTOR_RPM = 120;
 
@@ -22,7 +22,9 @@ function unionFind(keys) {
 
 const funcOf = (p) => CATALOG[p.type].func || {};
 
-export function analyzeRobot({ parts = [], wires = {} } = {}) {
+export const LINK_MM = 6.35; // bước xích / bánh xích (0,5 lỗ)
+
+export function analyzeRobot({ parts = [], wires = {}, chains = [] } = {}) {
   const byId = new Map(parts.map((p) => [p.id, p]));
   const solids = parts.filter((p) => !isFastener(p));
   const fasts = parts.filter(isFastener);
@@ -97,15 +99,36 @@ export function analyzeRobot({ parts = [], wires = {} } = {}) {
     addMesh(rh, rg, h.teeth, g.teeth);
   }
 
-  // 5. Động cơ: lan từ trục ra qua bánh răng, gom bánh xe và tỉ số
-  const solidMinZ = solids.length ? Math.min(...solids.map((p) => boxes.get(p.id).min[2])) : 0;
+  // 4b. Xích / bánh xích: nối hai cụm quay cùng chiều, tỉ số theo số răng; hai nhông không còn thẳng hàng → chainGap
+  const chainGap = [];
+  const treads = [];
+  for (const c of Array.isArray(chains) ? chains : []) {
+    const pa = byId.get(c.a), pb = byId.get(c.b);
+    if (!pa || !pb || !funcOf(pa).sprocket || !funcOf(pb).sprocket) continue;
+    if (!canChain(pa, pb)) { chainGap.push(pa.id, pb.id); continue; }
+    const ta = funcOf(pa).sprocket.teeth, tb = funcOf(pb).sprocket.teeth;
+    const ra = spin.find(pa.id), rb = spin.find(pb.id);
+    if (ra !== rb) { addMesh(ra, rb, ta, tb); addMesh(rb, ra, tb, ta); }
+    if (c.kind === 'tread') {
+      const bottom = Math.min(boxes.get(pa.id).min[2], boxes.get(pb.id).min[2]) - 0.25;
+      treads.push({ id: pa.id, parts: [pa, pb], x: (pa.pos[0] + pb.pos[0]) / 2, bottom });
+    }
+  }
+
+  // 5. Động cơ: lan từ trục ra qua bánh răng / xích, gom bánh xe / bánh xích và tỉ số
+  const solidMinZ = Math.min(solids.length ? Math.min(...solids.map((p) => boxes.get(p.id).min[2])) : 0, ...treads.map((t) => t.bottom));
   const bodyBox = body.length ? body.reduce((acc, id) => {
     const b = boxes.get(id);
     return { min: Math.min(acc.min, b.min[0]), max: Math.max(acc.max, b.max[0]) };
   }, { min: Infinity, max: -Infinity }) : { min: 0, max: 0 };
   const bodyCx = (bodyBox.min + bodyBox.max) / 2;
   const wheels = solids.filter((p) => funcOf(p).wheel);
-  const grounded = (w) => boxes.get(w.id).min[2] - solidMinZ < 0.05;
+  // "con lăn" chạm đất: bánh xe (quãng đường mỗi vòng = travel) hoặc vòng bánh xích (mỗi vòng nhông = số răng × 6,35 mm)
+  const rollers = [
+    ...wheels.map((w) => ({ id: w.id, x: w.pos[0], bottom: boxes.get(w.id).min[2], via: [{ part: w, travel: funcOf(w).wheel.travel, diameter: funcOf(w).wheel.diameter }] })),
+    ...treads.map((t) => ({ id: t.id, x: t.x, bottom: t.bottom, via: t.parts.map((q) => ({ part: q, travel: Math.round(funcOf(q).sprocket.teeth * LINK_MM * 10) / 10, diameter: CATALOG[q.type].size[0] })) })),
+  ];
+  const grounded = (w) => w.bottom - solidMinZ < 0.05;
   const noGround = [];
 
   const motors = solids.filter((p) => funcOf(p).motor).map((m, k) => {
@@ -122,23 +145,25 @@ export function analyzeRobot({ parts = [], wires = {} } = {}) {
         queue.push(e.to);
       }
     }
-    const driven = wheels.filter((w) => ratioOf.has(spin.find(w.id)));
+    const reach = (r) => r.via.find((v) => ratioOf.has(spin.find(v.part.id))) || null;
+    const driven = rollers.filter((r) => reach(r));
     const onGround = driven.filter(grounded);
     if (driven.length && !onGround.length) noGround.push(m.id);
     const main = onGround[0] || driven[0] || null;
-    const ratio = main ? ratioOf.get(spin.find(main.id)) : { num: 1, den: 1 };
-    const wf = main ? funcOf(main).wheel : null;
+    const mv = main ? reach(main) : null;
+    const ratio = mv ? ratioOf.get(spin.find(mv.part.id)) : { num: 1, den: 1 };
+    const wf = mv ? { travel: mv.travel, diameter: mv.diameter } : null;
     const role = onGround.length ? 'drive' : 'aux';
     let side = null;
     if (role === 'drive') {
-      const cx = onGround.reduce((s, w) => s + w.pos[0], 0) / onGround.length;
+      const cx = onGround.reduce((s, w) => s + w.x, 0) / onGround.length;
       if (cx - bodyCx <= -0.25) side = 'left';
       else if (cx - bodyCx >= 0.25) side = 'right';
     }
     const speed = wf ? round1((MOTOR_RPM / 60) * (ratio.num / ratio.den) * (wf.travel / 10)) : 0;
     return {
       id: m.id, n: k + 1, port: wires[m.id] || null, role, side,
-      wheels: driven.map((w) => w.id), diameter: wf ? wf.diameter : null, travel: wf ? wf.travel : null, ratio, speed,
+      wheels: driven.map((r) => reach(r).part.id), diameter: wf ? wf.diameter : null, travel: wf ? wf.travel : null, ratio, speed,
     };
   });
 
@@ -187,6 +212,7 @@ export function analyzeRobot({ parts = [], wires = {} } = {}) {
   else if (Math.abs(drive.speedL - drive.speedR) > 0.1 * Math.max(drive.speedL, drive.speedR)) warnings.push({ code: 'speedMismatch' });
   push('noGround', noGround);
   push('wheelNoShaft', wheelNoShaft);
+  push('chainGap', [...new Set(chainGap)]);
 
   return { brain, body, detached, loose, motors, sensors, drive, go, warnings };
 }

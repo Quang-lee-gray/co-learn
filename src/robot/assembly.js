@@ -155,3 +155,19 @@ export function fixation(parts) {
   }
   return { loose, links };
 }
+
+// Xích / bánh xích (bản 2.21.0-beta.31): hai nhông nối được khi trục song song, cùng mặt phẳng (lệch dọc trục < 0,3)
+// và tâm cách nhau ít nhất bằng tổng bán kính (không chồng lên nhau).
+export function canChain(pa, pb) {
+  if (!pa || !pb || pa.id === pb.id) return false;
+  const ca = CATALOG[pa.type], cb = CATALOG[pb.type];
+  if (!ca?.func?.sprocket || !cb?.func?.sprocket) return false;
+  const ha = worldHoles(pa)[0], hb = worldHoles(pb)[0];
+  const d = [pb.pos[0] - pa.pos[0], pb.pos[1] - pa.pos[1], pb.pos[2] - pa.pos[2]];
+  const par = Math.abs(Math.abs(ha.axis[0] * hb.axis[0] + ha.axis[1] * hb.axis[1] + ha.axis[2] * hb.axis[2]) - 1) < 1e-9;
+  if (!par) return false;
+  const axial = d[0] * ha.axis[0] + d[1] * ha.axis[1] + d[2] * ha.axis[2];
+  if (Math.abs(axial) >= 0.3) return false;
+  const radial = Math.sqrt(Math.max(0, d[0] * d[0] + d[1] * d[1] + d[2] * d[2] - axial * axial));
+  return radial >= (ca.size[0] + cb.size[0]) / 2 - 1e-6;
+}

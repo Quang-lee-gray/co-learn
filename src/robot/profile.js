@@ -12,8 +12,8 @@ export const UNIT_CM = 1.27;   // một bước lỗ
 
 const round3 = (v) => Math.round(v * 1000) / 1000;
 
-export function buildProfile({ parts = [], wires = {} } = {}) {
-  const a = analyzeRobot({ parts, wires });
+export function buildProfile({ parts = [], wires = {}, chains = [] } = {}) {
+  const a = analyzeRobot({ parts, wires, chains });
   const byId = new Map(parts.map((p) => [p.id, p]));
   const side = (list) => {
     const ms = list.map((id) => a.motors.find((m) => m.id === id)).filter((m) => m && m.port);
@@ -44,7 +44,7 @@ export function buildProfile({ parts = [], wires = {} } = {}) {
       x: round3(((b.min[0] + b.max[0]) / 2 - cx) * UNIT_CM), y: round3((cy - (b.min[1] + b.max[1]) / 2) * UNIT_CM),
       w: round3((b.max[0] - b.min[0]) * UNIT_CM), l: round3((b.max[1] - b.min[1]) * UNIT_CM),
       z: round3((b.min[2] - z0) * UNIT_CM), h: round3((b.max[2] - b.min[2]) * UNIT_CM),
-      color: PALETTE[p.color] || PALETTE[c.color], round: !!(c.func && (c.func.wheel || c.func.gear)),
+      color: PALETTE[p.color] || PALETTE[c.color], round: !!(c.func && (c.func.wheel || c.func.gear || c.func.sprocket)),
     };
   }).sort((s, t) => s.z + s.h - (t.z + t.h));
 
@@ -56,5 +56,5 @@ export function profileOf(garage, robotId) {
   if (!garage) return null;
   const r = normalizeGarage(garage).robots.find((x) => x.id === robotId);
   if (!r || !r.parts.length) return null;
-  return buildProfile({ parts: r.parts, wires: r.wires });
+  return buildProfile({ parts: r.parts, wires: r.wires, chains: r.chains });
 }

@@ -2,8 +2,9 @@
 import { test, eq, ok, run } from './lib/assert.mjs';
 import {
   emptyGarage, normalizeGarage, mergeGarage, MAX_ROBOTS, newRobot, deleteRobot, renameRobot, activeRobot, setParts, createHistory,
-  setWires, setWire, setGuide2, robotFromTemplate,
+  setWires, setWire, setGuide2, robotFromTemplate, setChains,
 } from '../src/robot/garage.js';
+import { driveBot } from './lib/robotFixtures.mjs';
 import { buildTemplate } from '../src/robot/templates.js';
 import { GUIDE, emptyBuild, tryStep, normalizeBuild, simEffects, wheelTravel, iqPortsOf } from '../src/robot/build.js';
 import { MAX_PARTS } from '../src/robot/parts.js';
@@ -157,4 +158,21 @@ test('robot từ mẫu: robot mới mang tên mẫu, đủ chi tiết và dây; 
   eq(g.robots.length, MAX_ROBOTS);
 });
 
-await run('Xưởng VEX IQ: kho robot');
+await test('xích: robot cũ không có xích → []; chỉ giữ cặp nhông có trong robot; xoá nhông thì xích mất; gộp theo bản sửa sau', () => {
+  const { parts, ids, chains } = driveBot({ chain: true });
+  let g = setParts(newRobot(emptyGarage(), 'A', 1), activeRobot(newRobot(emptyGarage(), 'A', 1)).id, parts, 2);
+  const id = activeRobot(g).id;
+  eq(activeRobot(g).chains, [], 'robot cũ / mới chưa có xích');
+  const old = JSON.parse(JSON.stringify(g)); delete old.robots[0].chains;
+  eq(activeRobot(normalizeGarage(old)).chains, []);
+  g = setChains(g, id, [...chains, { a: ids.spr8, b: ids.spr8, kind: 'chain' }, { a: ids.spr8, b: 'zzz', kind: 'tread' }, { a: ids.spr24, b: ids.spr8, kind: 'chain' }, { a: ids.motorL, b: ids.spr8 }], 3);
+  eq(activeRobot(g).chains, [{ a: [ids.spr8, ids.spr24].sort()[0], b: [ids.spr8, ids.spr24].sort()[1], kind: 'chain' }], 'bỏ cặp hỏng / trùng, sắp a < b');
+  const g2 = setParts(g, id, parts.filter((p) => p.id !== ids.spr24), 4);
+  eq(activeRobot(g2).chains, [], 'xoá nhông thì xích mất');
+  const m = mergeGarage(g2, g);
+  eq(activeRobot(m).chains, [], 'gộp: bản sửa sau thắng');
+  const g3 = setChains(g, id, [{ ...chains[0], kind: 'tread' }], 5);
+  eq(activeRobot(mergeGarage(g, g3)).chains[0].kind, 'tread');
+});
+
+run('Xưởng VEX IQ: kho robot');
