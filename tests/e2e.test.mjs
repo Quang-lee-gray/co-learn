@@ -2081,6 +2081,14 @@ test('vượt ải: thắng – quay chậm, pháo giấy, sao đập xuống t�
       await page.click('.ar-card[data-card="0"]');
       await clickField(page, 4 + k * 5, 12);
     }
+    // ghi lại từng lần số sao đã đập xuống thay đổi (không bỏ lỡ do hỏi chậm)
+    await page.evaluate(() => {
+      window.__starLog = [];
+      new MutationObserver(() => {
+        const n = document.querySelectorAll('.ar-result .ar-star.on.landed').length, L = window.__starLog;
+        if (n && (!L.length || L[L.length - 1].n !== n)) L.push({ n, t: performance.now() });
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    });
     for (let i = 0; i < 10 && !(await arenaState(page)).over; i++) await page.evaluate(() => { window.__robonhi.arena.answerRight(); window.__robonhi.arena.advance(3); });
     const s0 = await arenaState(page);
     eq(s0.result.result, 'win');
@@ -2088,15 +2096,10 @@ test('vượt ải: thắng – quay chậm, pháo giấy, sao đập xuống t�
     ok(await page.isHidden('.ar-result'), 'kết quả hiện ngay, chưa quay chậm');
     await page.waitForSelector('.ar-result.win', { timeout: 4000 });
     ok((await arenaState(page)).confetti > 0, 'không có pháo giấy');
-    const landed = [];
-    for (let i = 0; i < 20; i++) {
-      const n = await page.$$eval('.ar-result .ar-star.on.landed', (e) => e.length);
-      if (!landed.length || landed[landed.length - 1] !== n) landed.push(n);
-      if (n === 3) break;
-      await page.waitForTimeout(90);
-    }
-    eq(landed[landed.length - 1], 3, 'không đủ 3 sao đập xuống');
-    ok(landed.length >= 3, 'sao phải đập xuống từng cái: ' + landed);
+    await page.waitForFunction(() => document.querySelectorAll('.ar-result .ar-star.on.landed').length === 3, null, { timeout: 3000 });
+    const landed = await page.evaluate(() => window.__starLog);
+    eq(landed.map((x) => x.n), [1, 2, 3], 'sao phải đập xuống từng cái');
+    ok(landed[1].t - landed[0].t >= 250 && landed[2].t - landed[1].t >= 250, 'sao rơi quá sát nhau: ' + JSON.stringify(landed));
     const sfx = await page.evaluate(() => window.__robonhi.arena.sfx().log);
     ok(['star1', 'star2', 'star3'].every((x) => sfx.includes(x)), 'thiếu tiếng sao: ' + sfx.slice(-8));
     await page.waitForSelector('.ar-xp', { timeout: 3000 });
