@@ -1645,7 +1645,14 @@ test('xưởng: Mẫu sẵn tạo robot mới đủ chi tiết, sẵn sàng ch�
   ok((await page.textContent('.fb-side')).includes('Robot sẵn sàng'), await page.textContent('.fb-side'));
   ok((await page.textContent('.fb-go')).includes('Tay kẹp'));
   eq(await page.inputValue('.fb-template'), '', 'ô Mẫu sẵn trở về dòng đầu');
-  for (const tp of ['std', 'drive', 'std']) await page.selectOption('.fb-template', tp);
+  // Xe bánh xích: 2 vòng bánh xích, sẵn sàng chạy, bánh xích hiện trong 3D
+  await page.selectOption('.fb-template', 'track');
+  await page.waitForFunction(() => { const s = window.__robonhi.build.state(); return s.stats && s.stats.treads === 2; }, null, { timeout: 8000 });
+  const gt = await api(page, () => window.__robonhi.progress().robot);
+  eq(gt.robots.find((r) => r.id === gt.active).chains.length, 2);
+  ok((await page.textContent('.fb-side')).includes('Robot sẵn sàng'), await page.textContent('.fb-side'));
+  await shot(page, '63-track-template');
+  for (const tp of ['std', 'drive']) await page.selectOption('.fb-template', tp);
   await page.waitForFunction(() => window.__robonhi.progress().robot.robots.length === 5);
   ok(await page.isDisabled('.fb-template'), 'đủ 5 robot');
   eq(problems, []);

@@ -98,6 +98,9 @@ export class GuideView {
     if (this.framedFor !== this.g2.template) { this.view3d.framed = false; this.framedFor = this.g2.template; }
     this.view3d.setParts(c.parts, { liftFrom: c.tpl.parts });
     this.view3d.setWires([]);
+    // xích / bánh xích hiện khi cả hai nhông đã gắn
+    const by = new Map(c.parts.map((q) => [q.id, q]));
+    this.view3d.setChains((c.tpl.chains || []).map((ch) => ({ pa: by.get(ch.a), pb: by.get(ch.b), kind: ch.kind })).filter((ch) => ch.pa && ch.pb));
     this.view3d.setGhost(c.ghost.length ? c.ghost : null, true);
   }
 

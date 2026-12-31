@@ -6,20 +6,23 @@ import { analyzeRobot } from '../src/robot/analysis.js';
 import { buildProfile } from '../src/robot/profile.js';
 import { CATALOG } from '../src/robot/parts.js';
 
-test('3 mẫu có tên tiếng Việt / tiếng Anh', () => {
-  eq(TEMPLATE_IDS, ['std', 'drive', 'lift']);
+test('4 mẫu có tên tiếng Việt / tiếng Anh', () => {
+  eq(TEMPLATE_IDS, ['std', 'drive', 'lift', 'track']);
+  eq(templateName('track', 'vi'), 'Xe bánh xích');
+  eq(templateName('track', 'en'), 'Tracked robot');
   eq(templateName('std', 'vi'), 'Robot chuẩn');
   eq(templateName('drive', 'en'), 'Drive base');
   ok(templateName('lift', 'vi').includes('tay nâng'));
 });
 
-for (const id of ['std', 'drive', 'lift']) {
-  test(`mẫu ${id}: có bộ não, không chi tiết rời / chưa chốt, hai bên 40 cm/s, không cảnh báo`, () => {
+for (const id of ['std', 'drive', 'lift', 'track']) {
+  test(`mẫu ${id}: có bộ não, không chi tiết rời / chưa chốt, hai bên cùng tốc độ (bánh xe 40 cm/s), không cảnh báo`, () => {
     const t = buildTemplate(id);
     const a = analyzeRobot(t);
     ok(a.brain, 'có bộ não');
     eq([a.loose, a.detached], [[], []]);
-    eq([a.drive.speedL, a.drive.speedR], [40, 40]);
+    const v = id === 'track' ? 30.5 : 40;
+    eq([a.drive.speedL, a.drive.speedR], [v, v]);
     eq(a.warnings, []);
   });
 
@@ -53,6 +56,15 @@ test('Xe có tay nâng: động cơ thứ ba làm tay (khối Tay kẹp dùng đ
   eq(a.motors.length, 3);
   ok(a.go.claw);
   eq(t.wires[a.go.claw], 4);
+});
+
+test('Xe bánh xích: 2 vòng bánh xích trên nhông 24, không bánh xe, khối Lái dùng được, các bước có xích ở bước cuối', () => {
+  const t = buildTemplate('track');
+  eq(t.chains.length, 2);
+  ok(t.chains.every((c) => c.kind === 'tread'));
+  eq(t.parts.filter((p) => CATALOG[p.type].func?.wheel).length, 0);
+  ok(analyzeRobot(t).go.drive);
+  eq(buildTemplate('std').chains, []);
 });
 
 test('mỗi lần gọi trả về bản mới (sửa không ảnh hưởng lần sau)', () => {

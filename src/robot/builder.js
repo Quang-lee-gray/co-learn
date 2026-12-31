@@ -48,13 +48,13 @@ export function addIdler(b, plate, sprId, axleId, plateHoles) {
       const corner = b.attach('corner', beam, 0, { anchor: 0, side: up(beam, 0) });
       const cp = b.parts.find((q) => q.id === corner).pos;
       if (Math.abs(cp[2] - spr.pos[2]) > 0.01) throw new Error('lệch độ cao');
-      b.attach('pin2', corner, 0, { side: up(corner, 0) });
+      const pin = b.attach('pin2', corner, 0, { side: up(corner, 0) });
       const s2 = b.put({ type: spr.type, pos: [spr.pos[0], cp[1], spr.pos[2]], rot: spr.rot });
       const need = Math.abs(spr.pos[0] - cp[0]) + 1;
       const L = AXLES.find((l) => l >= need);
       if (!L) throw new Error('trục ngắn');
       const a2 = b.put({ type: 'axle' + L, pos: [(spr.pos[0] + cp[0]) / 2, cp[1], spr.pos[2]], rot: ax.rot });
-      return { spr: s2, axle: a2, beam, corner };
+      return { spr: s2, axle: a2, beam, corner, pin };
     } catch (e) {
       b.parts.length = save;
     }
