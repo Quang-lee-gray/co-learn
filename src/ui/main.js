@@ -1064,7 +1064,7 @@ function applyPlayRobot() {
   const p = playProfile();
   if (app.runner && app.runner.world) app.runner.world.setBuild(p);
   if (app.stage) { app.stage.setBuildShape(p ? p.shape : null); app.stage.dirty = true; }
-  if (app.view3d) app.view3d.setBuildShape(p ? p.shape : null);
+  if (app.view3d) { const rb = p ? playRobotOf() : null; app.view3d.setRobotParts(rb ? rb.parts : null); }
   renderRobotPick();
   return p;
 }

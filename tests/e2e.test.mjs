@@ -1900,6 +1900,39 @@ test('xưởng tự do: robot thiếu cảm biến màu chạy khối Eye thì b
   eq(problems, []);
 }, undefined, { seed: HOME }));
 
+test('robot chuẩn kiểu VEX IQ: bài học vẽ robot chuẩn từ mẫu ở 2D và 3D; robot em lắp thì 3D đổi theo; mở lại bài học thì về robot chuẩn', () => withApp(async (page, problems) => {
+  await api(page, () => window.__robonhi.openLesson('1-1-tien-len'));
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  const st = await api(page, () => ({ std: (window.__robonhi.app.stage.stdShape || []).length, build: window.__robonhi.app.stage.buildShape }));
+  ok(st.std >= 9, 'sân 2D có hình robot chuẩn từ mẫu: ' + st.std);
+  eq(st.build, null);
+  // sân 2D đã vẽ (không đen): điểm ảnh ở giữa robot có màu
+  await page.waitForFunction(() => { const st = window.__robonhi.app.stage; const c = st.canvas; if (!c || !c.width) return false;
+    const r = window.__robonhi.world().robot; const [x, y] = st.toScreen(r.x, r.y);
+    const d = c.getContext('2d').getImageData(Math.round(x * (c.width / c.clientWidth)), Math.round(y * (c.height / c.clientHeight)), 1, 1).data;
+    return d[3] > 0 && d[0] + d[1] + d[2] > 60; }, null, { timeout: 8000 });
+  await shot(page, '59-std-iq-2d');
+  await page.click('#btn3d');
+  await page.waitForFunction(() => window.__robonhi.view3d().on, null, { timeout: 20000 });
+  await page.waitForFunction(() => { const s = window.__robonhi.view3d().stats; return s && s.model === 'std'; });
+  const s3 = (await api(page, () => window.__robonhi.view3d())).stats;
+  ok(s3.parts >= 15 && s3.wheels.length === 2, JSON.stringify([s3.parts, s3.wheels.length]));
+  await shot(page, '59-std-iq-3d');
+  // robot em lắp trên sân Dự án: 3D dựng theo chi tiết của robot em
+  await api(page, () => window.__robonhi.showHome());
+  await openFree(page);
+  const { parts, ids } = driveBot();
+  await fbSet(page, parts);
+  await page.selectOption(portSel(ids.motorL), '1');
+  await page.selectOption(portSel(ids.motorR), '6');
+  await page.click('[data-fb="try"]');
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  await page.waitForFunction((n) => { const s = window.__robonhi.view3d().stats; return s && s.model === 'custom' && s.parts === n; }, parts.length, { timeout: 10000 });
+  await api(page, () => window.__robonhi.openLesson('1-1-tien-len'));
+  await page.waitForFunction(() => { const s = window.__robonhi.view3d().stats; return s && s.model === 'std'; }, null, { timeout: 10000 });
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
 test('xưởng tự do: máy yếu không vẽ lỗ nhưng bấm vào lỗ vẫn gắn được', () => withApp(async (page, problems) => {
   await openFree(page);
   await page.click('.fb-lib-item[data-part="beam1x8"]');

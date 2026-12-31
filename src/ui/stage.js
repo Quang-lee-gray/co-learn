@@ -5,6 +5,8 @@ import { ROBOT } from '../engine/world.js';
 import { brightnessOf } from '../engine/colors.js';
 import { labelText } from '../engine/field.js';
 import { ghostAt } from '../runtime/blackbox.js';
+import { buildTemplate } from '../robot/templates.js';
+import { buildProfile } from '../robot/profile.js';
 
 const DEG = Math.PI / 180;
 
@@ -716,8 +718,13 @@ export class Stage {
     this.dirty = true;
   }
 
-  drawBuilt(ctx, world, r) {
-    const sh = this.buildShape;
+  // robot chuẩn kiểu VEX IQ (bản 2.21.0-beta.30): hình chiếu của mẫu "Robot chuẩn" trong Xưởng
+  get stdShape() {
+    if (!Stage.stdShapeCache) Stage.stdShapeCache = buildProfile(buildTemplate('std')).shape;
+    return Stage.stdShapeCache;
+  }
+
+  drawBuilt(ctx, world, r, sh = this.buildShape) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of sh) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, -p.y - p.l / 2); y1 = Math.max(y1, -p.y + p.l / 2); }
     ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
@@ -727,6 +734,11 @@ export class Stage {
     for (const p of sh) {
       const x = p.x - p.w / 2, y = -p.y - p.l / 2, m = Math.min(p.w, p.l);
       const col = p.type === 'touchled' && r.led ? r.led : p.color;
+      if (p.type === 'touchled' && r.led) {
+        const gl = ctx.createRadialGradient(p.x, -p.y, 0.4, p.x, -p.y, 5.5);
+        gl.addColorStop(0, r.led); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(p.x, -p.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.fillStyle = col;
       roundRect(ctx, x, y, p.w, p.l, p.round ? m * 0.45 : Math.min(0.5, m * 0.3));
       ctx.fill();
@@ -743,6 +755,7 @@ export class Stage {
     // mũi tên nhỏ chỉ phía trước robot
     ctx.fillStyle = 'rgba(5, 150, 105, 0.85)';
     ctx.beginPath(); ctx.moveTo(0, y0 - 2.4); ctx.lineTo(-1.4, y0 - 0.8); ctx.lineTo(1.4, y0 - 0.8); ctx.closePath(); ctx.fill();
+    return y0;
   }
 
   drawRobot(ctx, world, s, now) {
@@ -753,6 +766,16 @@ export class Stage {
     ctx.rotate(r.heading * DEG);
     ctx.scale(s, s);
     if (this.buildShape) { this.drawBuilt(ctx, world, r); ctx.restore(); return; }
+    {
+      // robot chuẩn = mẫu "Robot chuẩn" của Xưởng VEX IQ; nam châm điện (đỏ) ở mũi khi sân có đĩa / khối để hút
+      const y0 = this.drawBuilt(ctx, world, r, this.stdShape);
+      if (world.objects.length || r.holding !== null) {
+        ctx.fillStyle = '#868E96'; ctx.fillRect(-0.5, y0 - 1.4, 1.0, 1.4);
+        ctx.fillStyle = '#C92A2A'; ctx.beginPath(); ctx.arc(0, y0 - 2.6, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     // bóng đổ
     ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
     ctx.beginPath();

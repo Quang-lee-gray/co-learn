@@ -16,6 +16,10 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { fieldSolids, objectPose, robotPose, cameraView, fieldSpan, CAMERA_MODES, CLOSE_TARGET_Y } from '../../view3d/scene.js';
 import { makeRenderer, canvasTexture, CameraRig, drawBubble, prepareOverlay, measureCanvas, gfx3d } from './common.js';
+import { makeGeos, partMatrix } from './partGeos.js';
+import { CATALOG, PALETTE } from '../../robot/parts.js';
+import { partBox } from '../../robot/assembly.js';
+import { buildTemplate } from '../../robot/templates.js';
 
 const MARGIN = 16;              // mặt bàn quanh sân (cm) — chỗ ghi số trên trục
 const MAX_TEX = 2048;
@@ -210,6 +214,96 @@ function buildRobot(brand, renderer, cad = true) {
   return { group: g, parts };
 }
 
+// ---------------------------------------------------------------- robot dựng từ linh kiện xưởng VEX IQ (bản 2.21.0-beta.30)
+// Robot chuẩn = mẫu "Robot chuẩn" của xưởng; robot em lắp = chi tiết của robot đó. 1 bước lỗ = 1,27 cm; tâm = giữa thân,
+// đáy = điểm thấp nhất chạm sàn; phía trước robot là −y của xưởng = −Z ở đây. Bánh xe quay quanh trục x qua tâm bánh.
+const UNIT = 1.27;
+function buildPartsRobot(list, renderer, cad, { std = false } = {}) {
+  const g = new Group();
+  const parts = { wheels: [], kind: std ? 'std' : 'custom', count: list.length };
+  const env = cad ? envFor(renderer) : null;
+  const geos = makeGeos(!cad);
+  const mats = new Map();
+  const mat = (color, kind = 'plastic') => {
+    const key = kind + color;
+    if (mats.has(key)) return mats.get(key);
+    let m;
+    if (!cad) m = new MeshLambertMaterial({ color });
+    else if (kind === 'metal') m = new MeshStandardMaterial({ color, metalness: 0.85, roughness: 0.32, envMap: env });
+    else if (kind === 'rubber') m = new MeshStandardMaterial({ color, roughness: 0.92, envMap: env, envMapIntensity: 0.4 });
+    else if (kind === 'hole') m = new MeshStandardMaterial({ color, roughness: 0.85, envMap: env, envMapIntensity: 0.2 });
+    else if (kind === 'glass') m = new MeshPhysicalMaterial({ color, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, envMap: env });
+    else m = new MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.28, envMap: env, envMapIntensity: 0.95 });
+    mats.set(key, m);
+    return m;
+  };
+  parts.ledMat = cad ? new MeshStandardMaterial({ color: '#EEF1F4', roughness: 0.25, envMap: env }) : new MeshLambertMaterial({ color: '#EEF1F4' });
+  parts.bumperMat = parts.ledMat;
+  // tâm thân + đáy
+  const solids = list.filter((p) => !CATALOG[p.type].fastener);
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of (solids.length ? solids : list)) { const b = partBox(p); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], b.min[i]); hi[i] = Math.max(hi[i], b.max[i]); } }
+  const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2;
+  const inner = new Group();
+  inner.scale.setScalar(UNIT);
+  inner.position.set(-cx * UNIT, -lo[2] * UNIT, -cy * UNIT);
+  g.add(inner);
+  for (const p of list) {
+    const pg = new Group();
+    pg.matrixAutoUpdate = false;
+    const M = partMatrix(p, 0);
+    const c = CATALOG[p.type];
+    for (const layer of geos(p.type)) {
+      if (layer.hole && !cad) continue;
+      let m = mat(layer.color || PALETTE[p.color] || PALETTE[c.color], layer.kind);
+      if (p.type === 'touchled' && layer.color === '#FDE68A') m = parts.ledMat;
+      pg.add(new Mesh(layer.geo, m));
+    }
+    if (c.group === 'wheel') {
+      // trục quay: bánh nằm giữa một nhóm đặt tại tâm bánh, xoay quanh trục x
+      const pivot = new Group();
+      pivot.position.set(p.pos[0], p.pos[2], p.pos[1]);
+      M.setPosition(0, 0, 0);
+      pg.matrix.copy(M);
+      pivot.add(pg);
+      inner.add(pivot);
+      parts.wheels.push({ wheel: pivot, side: Math.sign(p.pos[0] - cx) || 1, angle: 0, r: (c.size[0] / 2) * UNIT, half: Math.abs(p.pos[0] - cx) * UNIT });
+    } else {
+      pg.matrix.copy(M);
+      inner.add(pg);
+    }
+    if (p.type === 'brain' && !parts.screenCv) {
+      // màn hình bộ não (chữ của lệnh in + hình) trên mặt trên, nửa trước
+      parts.screenCv = document.createElement('canvas'); parts.screenCv.width = 320; parts.screenCv.height = 216; parts.screenVer = -1;
+      parts.screenTex = canvasTexture(parts.screenCv, renderer);
+      const b = partBox(p), w = b.max[0] - b.min[0], l = b.max[1] - b.min[1];
+      const scr = new Mesh(new PlaneGeometry(w * 0.68, l * 0.36), new MeshBasicMaterial({ map: parts.screenTex, toneMapped: false }));
+      scr.rotation.x = -Math.PI / 2;
+      scr.position.set((b.min[0] + b.max[0]) / 2, b.max[2] + 0.03, (b.min[1] + b.max[1]) / 2 - l * 0.15);
+      inner.add(scr);
+    }
+  }
+  // nam châm điện phía trước (robot chuẩn, khi sân có đĩa / khối để hút)
+  parts.gripper = new Group();
+  if (std) {
+    const front = -(cy - lo[1]) * UNIT;
+    const mag = new Mesh(new CylinderGeometry(1.4, 1.4, 1.1, 22), cad ? new MeshStandardMaterial({ color: '#C92A2A', roughness: 0.4, envMap: env }) : lambert('#C92A2A'));
+    mag.position.set(0, 1.6, front - 2.0);
+    const arm = new Mesh(new BoxGeometry(0.9, 0.7, 2.0), cad ? new MeshStandardMaterial({ color: '#AEB6C0', metalness: 0.8, roughness: 0.3, envMap: env }) : lambert('#AEB6C0'));
+    arm.position.set(0, 1.8, front - 0.9);
+    parts.gripper.add(mag, arm);
+  }
+  parts.gripper.visible = false;
+  g.add(parts.gripper);
+  parts.prongs = [];
+  parts.pen = new Group(); parts.pen.visible = false;
+  parts.penTipMat = lambert('#1F2430'); parts.penBodyMat = lambert('#F1F5F9');
+  parts.blob = blobShadow(Math.max(hi[0] - lo[0], hi[1] - lo[1]) * UNIT * 0.62, 0.22);
+  g.add(parts.blob);
+  if (cad) g.traverse((o) => { if (o.isMesh && o !== parts.blob) o.castShadow = true; });
+  return { group: g, parts };
+}
+
 // bánh xe quay theo quãng đường xe đi; rẽ thì bánh ngoài quay nhiều hơn bánh trong (xoay tại chỗ: 2 bánh quay ngược nhau)
 function spinWheels(model, pose) {
   const { parts } = model;
@@ -224,7 +318,7 @@ function spinWheels(model, pose) {
   while (dyaw > Math.PI) dyaw -= Math.PI * 2;
   while (dyaw < -Math.PI) dyaw += Math.PI * 2;
   for (const w of parts.wheels) {
-    w.angle -= (d + w.side * dyaw * HALF_TRACK) / WHEEL_R;
+    w.angle -= (d + w.side * dyaw * (w.half || HALF_TRACK)) / (w.r || WHEEL_R);
     w.wheel.rotation.x = w.angle;
   }
 }
@@ -338,7 +432,7 @@ export class RobotView3D {
     this.objects = new Group();
     this.effects = [];
     this.scene.add(this.solids, this.objects);
-    this.robot = buildRobot(opts.brandColor || '#059669', this.renderer, this.cad);
+    this.robot = buildPartsRobot(buildTemplate('std').parts, this.renderer, this.cad, { std: true });
     if (this.shadowCatcher) this.robot.parts.blob.visible = false;
     this.scene.add(this.robot.group);
     this.world = null;
@@ -666,8 +760,7 @@ export class RobotView3D {
     this.dirty = trailPending;
     this.ensureSolids();
     this.syncObjects();
-    updateRobot(this.robot, robotPose(r), !this.custom && !!(w.objects.length || r.holding !== null), w.screen);
-    if (this.custom) for (const [m, base] of this.customLed) { const c = r.led || base; if (m.userData.c !== c) { m.userData.c = c; m.color.set(c); m.emissive.set(r.led || '#000000'); m.emissiveIntensity = r.led ? 0.8 : 0; } }
+    updateRobot(this.robot, robotPose(r), this.robot.parts.kind === 'std' && !!(w.objects.length || r.holding !== null), w.screen);
     if (this.sun.castShadow) {
       // đèn chính đi theo robot (cùng hướng chiếu) để khung bóng đổ nhỏ mà nét
       const gp = this.robot.group.position;
@@ -694,7 +787,7 @@ export class RobotView3D {
   stats() {
     const g = this.robot.group;
     return {
-      custom: this.custom ? this.custom.children.length : 0,
+      model: this.robot.parts.kind, parts: this.robot.parts.count,
       mode: this.mode, renders: this.renders,
       robot: { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2), yaw: +g.rotation.y.toFixed(4), visible: g.visible },
       camera: this.camera.position.toArray().map((v) => +v.toFixed(1)),
@@ -707,43 +800,21 @@ export class RobotView3D {
     };
   }
 
-  // robot em lắp trong Xưởng (bản 2.21.0-beta.29): khối hộp / trụ theo hình chiếu (cm) — null = robot chuẩn.
-  // Trong khung robot: x phải, y lên, phía trước là −z.
-  setBuildShape(shape) {
-    const list = shape && shape.length ? shape : null;
-    const key = list ? JSON.stringify(list.map((p) => [p.id, p.x, p.y, p.z, p.w, p.l, p.h, p.color])) : '';
-    if (key === (this.customKey || '')) return;
-    this.customKey = key;
-    const g = this.robot.group;
-    if (this.custom) {
-      g.remove(this.custom);
-      this.custom.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
-      this.custom = null;
-    }
-    if (!this.stdKids) this.stdKids = g.children.slice();
-    for (const c of this.stdKids) c.visible = !list && !(c === this.robot.parts.blob && this.shadowCatcher);
-    this.customLed = [];
-    if (list) {
-      const cg = new Group();
-      for (const p of list) {
-        const mat = new MeshStandardMaterial({ color: p.color, roughness: 0.5, metalness: 0.05 });
-        let geo;
-        const dims = [p.w, p.h, p.l];
-        if (p.round) {
-          const thin = dims.indexOf(Math.min(...dims));
-          const rad = Math.max(...dims.filter((_, i) => i !== thin)) / 2;
-          geo = new CylinderGeometry(rad, rad, dims[thin], this.cad ? 28 : 14);
-          if (thin === 0) geo.rotateZ(Math.PI / 2); else if (thin === 2) geo.rotateX(Math.PI / 2);
-        } else geo = this.cad ? new RoundedBoxGeometry(p.w, p.h, p.l, 2, Math.min(0.25, Math.min(...dims) * 0.2)) : new BoxGeometry(p.w, p.h, p.l);
-        const m = new Mesh(geo, mat);
-        m.position.set(p.x, p.z + p.h / 2, -p.y);
-        if (this.cad) m.castShadow = true;
-        if (p.type === 'touchled') this.customLed.push([mat, p.color]);
-        cg.add(m);
-      }
-      this.custom = cg;
-      g.add(cg);
-    }
+  // robot trên sân (bản 2.21.0-beta.30): danh sách chi tiết robot em lắp, null = robot chuẩn (mẫu "Robot chuẩn" của xưởng)
+  setRobotParts(list) {
+    const key = list && list.length ? JSON.stringify(list.map((p) => [p.id, p.type, p.pos, p.rot, p.color])) : 'std';
+    if (key === (this.robotKey || 'std')) return;
+    this.robotKey = key;
+    const old = this.robot;
+    this.scene.remove(old.group);
+    old.group.traverse((o) => { if (o.isMesh) { if (o.material && o.material !== old.parts.ledMat && o.material.dispose) o.material.dispose(); } });
+    if (old.parts.screenTex) old.parts.screenTex.dispose();
+    this.robot = key === 'std' ? buildPartsRobot(buildTemplate('std').parts, this.renderer, this.cad, { std: true }) : buildPartsRobot(list, this.renderer, this.cad);
+    if (this.shadowCatcher) this.robot.parts.blob.visible = false;
+    this.robot.group.position.copy(old.group.position);
+    this.robot.group.rotation.copy(old.group.rotation);
+    this.scene.add(this.robot.group);
+    this.lastSig = null;
     this.dirty = true;
   }
 
