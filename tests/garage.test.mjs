@@ -2,12 +2,15 @@
 import { test, eq, ok, run } from './lib/assert.mjs';
 import {
   emptyGarage, normalizeGarage, mergeGarage, MAX_ROBOTS, newRobot, deleteRobot, renameRobot, activeRobot, setParts, createHistory,
+  setWires, setWire,
 } from '../src/robot/garage.js';
 import { GUIDE, emptyBuild, tryStep, normalizeBuild, simEffects, wheelTravel, iqPortsOf } from '../src/robot/build.js';
 import { MAX_PARTS } from '../src/robot/parts.js';
 import { emptyProgress, normalizeProgress, mergeProgress } from '../src/lessons/progress.js';
 
 const beam = (id, x = 0) => ({ id, type: 'beam1x8', pos: [x, 0, 0.25], rot: 0, color: 'gray' });
+const dev = (id, type, x) => ({ id, type, pos: [x, 10, 1], rot: 0, color: 'dark' });
+const wiredBot = (wires, updatedAt = 10) => normalizeGarage({ v: 2, robots: [{ id: 'r1', name: 'R', parts: [beam('b'), dev('m1', 'motor', 0), dev('m2', 'motor', 4), dev('s1', 'optical', 8)], wires, updatedAt }], active: 'r1' });
 
 function guidedDone(wheel = 'wheelL') {
   let b = emptyBuild();
@@ -100,6 +103,34 @@ test('lịch sử: hoàn tác / làm lại; thao tác mới xoá nhánh làm l�
   let n = 0;
   while (big.undo()) n++;
   eq(n, 59, 'giữ 60 trạng thái');
+});
+
+test('dây: chỉ thiết bị có trong robot, mỗi cổng một thiết bị; cắm cổng đã dùng thì thiết bị cũ bị rút', () => {
+  const g = wiredBot({ m1: 1, b: 2, ghost: 3, s1: 13 });
+  eq(activeRobot(g).wires, { m1: 1 }, 'bỏ dây của dầm, chi tiết không có, cổng ngoài 1–12');
+  let h = setWire(g, 'r1', 'm2', 1, 20);
+  eq(activeRobot(h).wires, { m2: 1 }, 'cắm m2 vào cổng 1 thì m1 bị rút');
+  eq(activeRobot(h).updatedAt, 20);
+  h = setWire(h, 'r1', 's1', 5, 21);
+  h = setWire(h, 'r1', 'm2', null, 22);
+  eq(activeRobot(h).wires, { s1: 5 }, 'null = rút dây');
+  h = setWire(h, 'r1', 'b', 4, 23);
+  eq(activeRobot(h).wires, { s1: 5 }, 'dầm không cắm dây được');
+  h = setWires(h, 'r1', { m1: 2, m2: 3, s1: 4 }, 24);
+  eq(activeRobot(h).wires, { m1: 2, m2: 3, s1: 4 });
+});
+
+test('xoá động cơ thì dây của nó mất; gộp hai máy cắm trùng cổng còn một thiết bị', () => {
+  let g = wiredBot({ m1: 1, m2: 2 });
+  g = setParts(g, 'r1', activeRobot(g).parts.filter((p) => p.id !== 'm1'), 30);
+  eq(activeRobot(g).wires, { m2: 2 });
+  eq(activeRobot(wiredBot({ m2: 7, m1: 7 })).wires, { m1: 7 }, 'trùng cổng giữ thiết bị có id nhỏ hơn');
+  const A = wiredBot({ m1: 1 }, 10), B = wiredBot({ m2: 1, s1: 2 }, 20);
+  const m = mergeGarage(A, B);
+  eq(activeRobot(m).wires, { m2: 1, s1: 2 });
+  eq(mergeGarage(B, A), m);
+  const ports = Object.values(activeRobot(m).wires);
+  eq(new Set(ports).size, ports.length, 'mỗi cổng một thiết bị');
 });
 
 await run('Xưởng VEX IQ: kho robot');

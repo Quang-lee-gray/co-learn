@@ -33,9 +33,15 @@ export function normalizeParts(list) {
   return out;
 }
 
-function normalizeWires(w) {
-  const out = {};
-  if (w && typeof w === 'object') for (const [k, v] of Object.entries(w)) if (ID_RE.test(k) && Number.isInteger(v) && v >= 1 && v <= 12) out[k] = v;
+// Dây: chỉ thiết bị (động cơ / cảm biến) có trong robot, cổng 1–12; trùng cổng thì giữ thiết bị có id nhỏ hơn
+const isDevice = (type) => { const f = CATALOG[type]?.func; return !!(f && (f.motor || f.sensor)); };
+function normalizeWires(w, parts) {
+  const devices = new Set(parts.filter((p) => isDevice(p.type)).map((p) => p.id));
+  const ents = w && typeof w === 'object'
+    ? Object.entries(w).filter(([k, v]) => devices.has(k) && Number.isInteger(v) && v >= 1 && v <= 12).sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    : [];
+  const out = {}, used = new Set();
+  for (const [k, v] of ents) if (!used.has(v)) { used.add(v); out[k] = v; }
   return out;
 }
 
@@ -57,7 +63,8 @@ export function normalizeGarage(x) {
     const updatedAt = Number(r.updatedAt) || 0;
     if (g.deleted[r.id] !== undefined && g.deleted[r.id] >= updatedAt) continue;
     seen.add(r.id);
-    g.robots.push({ id: r.id, name: cleanName(r.name) || `Robot ${g.robots.length + 1}`, parts: normalizeParts(r.parts), wires: normalizeWires(r.wires), updatedAt });
+    const parts = normalizeParts(r.parts);
+    g.robots.push({ id: r.id, name: cleanName(r.name) || `Robot ${g.robots.length + 1}`, parts, wires: normalizeWires(r.wires, parts), updatedAt });
   }
   g.active = g.robots.some((r) => r.id === x.active) ? x.active : g.robots[0]?.id ?? null;
   return g;
@@ -123,6 +130,14 @@ const editRobot = (garage, id, fn, now) => {
 };
 export const renameRobot = (garage, id, name, now = Date.now()) => editRobot(garage, id, (r) => { r.name = cleanName(name) || r.name; }, now);
 export const setParts = (garage, id, parts, now = Date.now()) => editRobot(garage, id, (r) => { r.parts = normalizeParts(parts); }, now);
+export const setWires = (garage, id, wires, now = Date.now()) => editRobot(garage, id, (r) => { r.wires = { ...(wires || {}) }; }, now);
+// Cắm một thiết bị vào cổng (null = rút dây); cổng đang có thiết bị khác thì thiết bị đó bị rút
+export const setWire = (garage, id, partId, port, now = Date.now()) => editRobot(garage, id, (r) => {
+  const w = {};
+  for (const [k, v] of Object.entries(r.wires)) if (k !== partId && v !== port) w[k] = v;
+  if (port !== null && port !== undefined) w[partId] = port;
+  r.wires = w;
+}, now);
 export const selectRobot = (garage, id) => { const g = normalizeGarage(garage); if (g.robots.some((r) => r.id === id)) g.active = id; return g; };
 
 // Lịch sử hoàn tác / làm lại (giữ tối đa `limit` trạng thái)
