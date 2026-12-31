@@ -2006,6 +2006,30 @@ test('robot chuẩn kiểu VEX IQ: bài học vẽ robot chuẩn từ mẫu ở 
   eq(problems, []);
 }, undefined, { seed: HOME }));
 
+test('máy yếu: bàn lắp 300 chi tiết ít lệnh vẽ; robot trên sân gộp hình theo vật liệu', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const types = ['beam1x4', 'plate4x4', 'gear36', 'wheelM', 'motor', 'sprocket24'];
+  const parts = Array.from({ length: 300 }, (_, i) => ({ id: 'q' + i.toString(36), type: types[i % types.length], pos: [(i % 10) * 7 - 31.5, Math.floor(i / 10) % 6 * 8 - 20, Math.floor(i / 60) * 6 + 1], rot: 0, color: 'gray' }));
+  await fbSet(page, parts);
+  await page.waitForFunction(() => { const s = window.__robonhi.build.state(); return s.parts.length === 300 && s.stats.drawCalls > 0; }, null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+  const st = await fbState(page);
+  console.log(`      [máy yếu] bàn lắp 300 chi tiết: ${st.stats.drawCalls} lệnh vẽ`);
+  eq(st.stats.tier, 'low');
+  ok(st.stats.drawCalls <= 80, 'lệnh vẽ bàn lắp: ' + st.stats.drawCalls);
+  await api(page, () => window.__robonhi.openLesson('1-1-tien-len'));
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  await page.click('#btn3d');
+  await page.waitForFunction(() => { const v = window.__robonhi.view3d(); return v.on && v.stats && v.stats.model === 'std'; }, null, { timeout: 20000 });
+  const rs = (await api(page, () => window.__robonhi.view3d())).stats;
+  console.log(`      [máy yếu] robot chuẩn trên sân: ${rs.robotMeshes} khối vẽ`);
+  ok(rs.robotMeshes <= 14, 'khối vẽ của robot trên sân: ' + rs.robotMeshes);
+  await api(page, () => window.__robonhi.setCam3d('robot'));
+  await page.waitForTimeout(400);
+  await shot(page, '64-low-robot');
+  eq(problems, []);
+}, undefined, { seed: HOME, init: () => { try { localStorage.setItem('rn.gfx', 'low'); } catch (_) { /* trang trống */ } } }));
+
 test('xưởng tự do: máy yếu không vẽ lỗ nhưng bấm vào lỗ vẫn gắn được', () => withApp(async (page, problems) => {
   await openFree(page);
   await page.click('.fb-lib-item[data-part="beam1x8"]');

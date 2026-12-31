@@ -17,6 +17,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { fieldSolids, objectPose, robotPose, cameraView, fieldSpan, CAMERA_MODES, CLOSE_TARGET_Y } from '../../view3d/scene.js';
 import { makeRenderer, canvasTexture, CameraRig, drawBubble, prepareOverlay, measureCanvas, gfx3d } from './common.js';
 import { makeGeos, partMatrix, chainObject } from './partGeos.js';
+import { BufferAttribute } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canChain } from '../../robot/assembly.js';
 import { CATALOG, PALETTE } from '../../robot/parts.js';
 import { partBox } from '../../robot/assembly.js';
@@ -283,6 +285,37 @@ function buildPartsRobot(list, renderer, cad, { std = false, chains = [] } = {})
       scr.position.set((b.min[0] + b.max[0]) / 2, b.max[2] + 0.03, (b.min[1] + b.max[1]) / 2 - l * 0.15);
       inner.add(scr);
     }
+  }
+  // máy yếu: gộp hình thành ít khối — thân (mọi chi tiết đứng yên) = 1 khối tô màu theo đỉnh, mỗi bánh xe = 1 khối;
+  // nắp Touch LED giữ vật liệu riêng để đổi màu theo lệnh
+  if (!cad) {
+    const vmat = new MeshLambertMaterial({ vertexColors: true });
+    const bake = (meshes, matrix) => meshes.map((m) => {
+      const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      for (const k of Object.keys(geo.attributes)) if (!['position', 'normal'].includes(k)) geo.deleteAttribute(k);
+      if (matrix) geo.applyMatrix4(matrix);
+      const c = m.material.color, n = geo.attributes.position.count, col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      geo.setAttribute('color', new BufferAttribute(col, 3));
+      return geo;
+    });
+    const join = (geos) => { const g2 = mergeGeometries(geos); for (const x of geos) x.dispose(); return g2; };
+    const body = [], led = [];
+    for (const pg of [...inner.children]) {
+      if (pg.isGroup && pg.matrixAutoUpdate === false && pg.children.every((c) => c.isMesh)) {
+        for (const m of pg.children) (m.material === parts.ledMat ? led : body).push(...bake([m], pg.matrix).map((geo) => ({ geo, led: m.material === parts.ledMat })));
+        inner.remove(pg);
+      } else if (pg.isGroup && pg.matrixAutoUpdate !== false && pg.children.length === 1 && pg.children[0].isGroup) {
+        // trục bánh xe: gộp các lớp của bánh thành một khối, vẫn quay theo nhóm trục
+        const wg = pg.children[0];
+        const merged = join(bake(wg.children, wg.matrix));
+        pg.remove(wg);
+        if (merged) pg.add(new Mesh(merged, vmat));
+      }
+    }
+    const mb = join(body.map((x) => x.geo));
+    if (mb) inner.add(new Mesh(mb, vmat));
+    for (const x of led) { x.geo.deleteAttribute('color'); inner.add(new Mesh(x.geo, parts.ledMat)); }
   }
   // xích / bánh xích
   const byId = new Map(list.map((p) => [p.id, p]));
@@ -794,6 +827,7 @@ export class RobotView3D {
     const g = this.robot.group;
     return {
       model: this.robot.parts.kind, parts: this.robot.parts.count, chains: this.robot.parts.chains || 0,
+      robotMeshes: (() => { let n = 0; g.traverseVisible((o) => { if (o.isMesh) n++; }); return n; })(),
       mode: this.mode, renders: this.renders,
       robot: { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2), yaw: +g.rotation.y.toFixed(4), visible: g.visible },
       camera: this.camera.position.toArray().map((v) => +v.toFixed(1)),
