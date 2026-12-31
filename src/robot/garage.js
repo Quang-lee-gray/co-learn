@@ -1,17 +1,27 @@
 // Kho robot của xưởng VEX IQ tự do (lưu trong progress.robot của Level 1), bản 2:
 // { v: 2, robots: [{ id, name, parts: [{ id, type, pos: [x,y,z], rot, color }], wires: {}, updatedAt }], active, guide, deleted }
 // - guide: tiến độ "Lắp theo hướng dẫn" (bản cũ không có v → chuyển hết vào đây, không mất bước nào)
+// - guide2: tiến độ hướng dẫn lắp mới theo mẫu (bản 2.21.0-beta.30): { template, step, updatedAt }
 // - deleted: { id: thời điểm xoá } để máy khác gửi bản cũ lên không làm robot đã xoá sống lại
 import { CATALOG, PALETTE, MAX_PARTS } from './parts.js';
 import { snap } from './assembly.js';
 import { emptyBuild, normalizeBuild, mergeBuild } from './build.js';
+import { TEMPLATE_IDS, buildTemplate } from './templates.js';
 
 export const MAX_ROBOTS = 5;
 const MAX_TOMBSTONES = 20;
 const ID_RE = /^[A-Za-z0-9_-]{1,12}$/;
 const NAME_MAX = 30;
 
-export function emptyGarage() { return { v: 2, robots: [], active: null, guide: emptyBuild(), deleted: {} }; }
+export function emptyGarage() { return { v: 2, robots: [], active: null, guide: emptyBuild(), guide2: emptyGuide2(), deleted: {} }; }
+const emptyGuide2 = () => ({ template: 'std', step: 0, updatedAt: 0 });
+function normalizeGuide2(x) {
+  if (!x || typeof x !== 'object') return emptyGuide2();
+  const template = TEMPLATE_IDS.includes(x.template) ? x.template : 'std';
+  const n = buildTemplate(template).steps.length;
+  const step = Math.max(0, Math.min(n, Math.floor(Number(x.step) || 0)));
+  return { template, step, updatedAt: Number(x.updatedAt) || 0 };
+}
 
 function normalizePart(p) {
   if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !ID_RE.test(p.id)) return null;
@@ -52,6 +62,7 @@ export function normalizeGarage(x) {
   if (x.v !== 2) return { ...emptyGarage(), guide: normalizeBuild(x) };
   const g = emptyGarage();
   g.guide = normalizeBuild(x.guide);
+  g.guide2 = normalizeGuide2(x.guide2);
   if (x.deleted && typeof x.deleted === 'object') {
     const ents = Object.entries(x.deleted).filter(([k, v]) => ID_RE.test(k) && Number.isFinite(v)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, MAX_TOMBSTONES);
     for (const [k, v] of ents) g.deleted[k] = v;
@@ -88,7 +99,12 @@ export function mergeGarage(a, b) {
     .sort((p, q) => q.updatedAt - p.updatedAt || (p.id < q.id ? -1 : 1));
   const gx = x.guide, gy = y.guide;
   const guide = gx.updatedAt === gy.updatedAt ? (JSON.stringify(gx) >= JSON.stringify(gy) ? gx : gy) : mergeBuild(gx, gy);
-  return normalizeGarage({ v: 2, robots, active: cand[0]?.id ?? robots[0]?.id ?? null, guide, deleted });
+  // hướng dẫn mới: cùng mẫu thì lấy bước lớn hơn; khác mẫu thì bản sửa sau (bằng nhau: theo nội dung)
+  const hx = x.guide2, hy = y.guide2;
+  const guide2 = hx.template === hy.template
+    ? { template: hx.template, step: Math.max(hx.step, hy.step), updatedAt: Math.max(hx.updatedAt, hy.updatedAt) }
+    : (hx.updatedAt !== hy.updatedAt ? (hx.updatedAt > hy.updatedAt ? hx : hy) : (JSON.stringify(hx) > JSON.stringify(hy) ? hx : hy));
+  return normalizeGarage({ v: 2, robots, active: cand[0]?.id ?? robots[0]?.id ?? null, guide, guide2, deleted });
 }
 
 export function activeRobot(g) {
@@ -157,4 +173,21 @@ export function createHistory(limit = 60) {
     get canUndo() { return i > 0; },
     get canRedo() { return i < states.length - 1; },
   };
+}
+
+// Hướng dẫn lắp mới (bản 2.21.0-beta.30): đổi mẫu / bước
+export function setGuide2(garage, template, step, now = Date.now()) {
+  const g = normalizeGarage(garage);
+  g.guide2 = normalizeGuide2({ template, step, updatedAt: now });
+  return g;
+}
+
+// Robot mới từ mẫu sẵn (đủ 5 robot thì giữ nguyên)
+export function robotFromTemplate(garage, template, name, now = Date.now()) {
+  const g0 = normalizeGarage(garage);
+  if (g0.robots.length >= MAX_ROBOTS) return g0;
+  const t = buildTemplate(template);
+  let g = newRobot(g0, name, now);
+  g = setParts(g, g.active, t.parts, now);
+  return setWires(g, g.active, t.wires, now);
 }

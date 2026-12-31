@@ -9,6 +9,8 @@ import {
   PARTS, PART_ORDER, GUIDE, DEVICES, PORTS, isWheel, emptyBuild, normalizeBuild, tryStep, placedItems, ghostItems, deviceItem, portPos,
 } from '../robot/build.js';
 import { FreeBuildView } from './build/freeBuildView.js';
+import { GuideView } from './build/guideView.js';
+import { selectRobot } from '../robot/garage.js';
 
 export const WIRE_COLORS = { motorL: '#2F9E44', motorR: '#1971C2', optical: '#7048E8', touchled: '#F08C00', bumper: '#E03131', claw: '#495057' };
 const HOLE_PARTS = new Set(['beam15', 'beam11', 'plate11x15', 'plate6x8']);
@@ -57,6 +59,12 @@ export class BuildView {
     this.el = el;
     this.opts = opts;
     this.free = new FreeBuildView({ getGarage: opts.getGarage, saveGarage: opts.saveGarage, load3D: () => opts.load3D(), webgl: opts.webgl, onTry: (id) => opts.onTryFree && opts.onTryFree(id) });
+    // bản 2.21.0-beta.30: thẻ "Lắp theo hướng dẫn" = hướng dẫn mới theo mẫu sẵn trên bàn lắp 3D
+    this.guide = new GuideView({
+      getGarage: opts.getGarage, saveGarage: opts.saveGarage, load3D: () => opts.load3D(), webgl: opts.webgl,
+      onTry: (id) => opts.onTryFree && opts.onTryFree(id),
+      onEdit: (id) => { opts.saveGarage(selectRobot(opts.getGarage(), id)); this.bmode = 'free'; if (opts.setMode) opts.setMode('free'); this.freeFresh = true; this.render(); },
+    });
     this.bmode = opts.getMode && opts.getMode() === 'guide' ? 'guide' : opts.webgl === false ? 'guide' : 'free';
     if (opts.getMode && opts.getMode() === 'free') this.bmode = 'free';
     this.armed = null;          // linh kiện đang chọn (bước gắn)
@@ -103,8 +111,28 @@ export class BuildView {
     return { placed: placedItems(b), ghosts: ghostItems(b, this.armed), wires, wheel: b.wheel };
   }
 
+  renderGuide() {
+    this.free.leave();
+    this.el.innerHTML = `
+      <header class="bd-head">
+        <button class="btn btn-ghost" data-act="home">${icon('chevronLeft', 18)}<span>${escapeHtml(t('build.back'))}</span></button>
+        <h1>${icon('gear', 22)}<span>${escapeHtml(t('build.title'))}</span></h1>
+        ${this.modesHtml()}
+      </header>
+      <div class="bd-free-slot"></div>`;
+    this.el.querySelector('.bd-free-slot').appendChild(this.guide.el);
+    this.guide.open();
+    if (!this.bound) this.bind();
+  }
+
   render() {
-    if (this.bmode === 'free') { if (this.view3d) this.view3d.setActive(false); return this.renderFree(); }
+    if (this.bmode === 'free') { if (this.view3d) this.view3d.setActive(false); this.guide.leave(); return this.renderFree(); }
+    if (this.view3d) this.view3d.setActive(false);
+    return this.renderGuide();
+  }
+
+  // hướng dẫn 21 bước cũ (bản 2.21.0-beta.15) — không còn hiện từ bản 2.21.0-beta.30
+  renderOldGuide() {
     this.free.leave();
     const b = this.build;
     const step = GUIDE[b.step];
@@ -299,6 +327,6 @@ export class BuildView {
     }).catch(() => { this.loading3d = false; this.mode = '2d'; this.opts.webgl = false; this.render(); });
   }
 
-  leave() { if (this.view3d) this.view3d.setActive(false); this.free.leave(); }
-  enter() { if (this.bmode === 'free') this.free.enter(); else if (this.view3d && this.mode === '3d') this.view3d.setActive(true); }
+  leave() { if (this.view3d) this.view3d.setActive(false); this.free.leave(); this.guide.leave(); }
+  enter() { if (this.bmode === 'free') this.free.enter(); else this.guide.enter(); }
 }

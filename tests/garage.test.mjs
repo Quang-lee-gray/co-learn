@@ -2,8 +2,9 @@
 import { test, eq, ok, run } from './lib/assert.mjs';
 import {
   emptyGarage, normalizeGarage, mergeGarage, MAX_ROBOTS, newRobot, deleteRobot, renameRobot, activeRobot, setParts, createHistory,
-  setWires, setWire,
+  setWires, setWire, setGuide2, robotFromTemplate,
 } from '../src/robot/garage.js';
+import { buildTemplate } from '../src/robot/templates.js';
 import { GUIDE, emptyBuild, tryStep, normalizeBuild, simEffects, wheelTravel, iqPortsOf } from '../src/robot/build.js';
 import { MAX_PARTS } from '../src/robot/parts.js';
 import { emptyProgress, normalizeProgress, mergeProgress } from '../src/lessons/progress.js';
@@ -131,6 +132,29 @@ test('xoá động cơ thì dây của nó mất; gộp hai máy cắm trùng c�
   eq(mergeGarage(B, A), m);
   const ports = Object.values(activeRobot(m).wires);
   eq(new Set(ports).size, ports.length, 'mỗi cổng một thiết bị');
+});
+
+test('hướng dẫn mới (guide2): mặc định Robot chuẩn bước 0, kẹp bước, mẫu lạ về std; gộp hai máy cùng mẫu lấy bước lớn hơn', () => {
+  eq(normalizeGarage(emptyGarage()).guide2, { template: 'std', step: 0, updatedAt: 0 });
+  const n = buildTemplate('lift').steps.length;
+  eq(setGuide2(emptyGarage(), 'lift', 999, 5).guide2, { template: 'lift', step: n, updatedAt: 5 });
+  eq(setGuide2(emptyGarage(), 'xyz', 2, 5).guide2.template, 'std');
+  eq(setGuide2(emptyGarage(), 'std', -3, 5).guide2.step, 0);
+  const A = setGuide2(emptyGarage(), 'std', 4, 10), B = setGuide2(emptyGarage(), 'std', 2, 20);
+  eq(mergeGarage(A, B).guide2.step, 4, 'cùng mẫu: bước lớn hơn');
+  const C = setGuide2(emptyGarage(), 'drive', 1, 30);
+  eq(mergeGarage(A, C).guide2.template, 'drive', 'khác mẫu: bản sửa sau');
+  eq(mergeGarage(C, A), mergeGarage(A, C));
+});
+
+test('robot từ mẫu: robot mới mang tên mẫu, đủ chi tiết và dây; đủ 5 robot thì không tạo thêm', () => {
+  const t = buildTemplate('std');
+  let g = robotFromTemplate(emptyGarage(), 'std', 'Robot chuẩn', 7);
+  const r = activeRobot(g);
+  const sorted = (w) => Object.entries(w).sort((x, y) => (x[0] < y[0] ? -1 : 1));
+  eq([r.name, r.parts.length, sorted(r.wires), r.updatedAt], ['Robot chuẩn', t.parts.length, sorted(t.wires), 7]);
+  for (let i = 0; i < 6; i++) g = robotFromTemplate(g, 'drive', 'Khung xe', 8 + i);
+  eq(g.robots.length, MAX_ROBOTS);
 });
 
 await run('Xưởng VEX IQ: kho robot');

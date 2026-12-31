@@ -10,7 +10,8 @@ import { escapeHtml, confirmDialog } from '../dialogs.js';
 import { icon } from '../icons.js';
 import { CATALOG, GROUPS, PART_TYPES, PALETTE, MAX_PARTS } from '../../robot/parts.js';
 import { planAttach, planFloor, worldHoles } from '../../robot/assembly.js';
-import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, setWires, setWire, selectRobot, createHistory, MAX_ROBOTS } from '../../robot/garage.js';
+import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, setWires, setWire, selectRobot, createHistory, robotFromTemplate, MAX_ROBOTS } from '../../robot/garage.js';
+import { TEMPLATE_IDS, templateName } from '../../robot/templates.js';
 import { analyzeRobot, brainPortPos, deviceWirePos } from '../../robot/analysis.js';
 
 // màu dây theo cổng (để nhìn dây trong 3D biết cổng nào)
@@ -107,6 +108,7 @@ export class FreeBuildView {
         <div class="fb-bar">
           <select class="fb-robot" aria-label="${escapeHtml(t('fb.robot'))}">${robots}</select>
           <button class="btn btn-ghost fb-btn" data-fb="newRobot" ${g.robots.length >= MAX_ROBOTS ? 'disabled' : ''} title="${escapeHtml(g.robots.length >= MAX_ROBOTS ? t('fb.maxRobots', { n: MAX_ROBOTS }) : t('fb.newRobot'))}">${icon('plus', 16)}<span>${escapeHtml(t('fb.newRobot'))}</span></button>
+          <select class="fb-template" aria-label="${escapeHtml(t('fb.template'))}" ${g.robots.length >= MAX_ROBOTS ? 'disabled' : ''} title="${escapeHtml(g.robots.length >= MAX_ROBOTS ? t('fb.maxRobots', { n: MAX_ROBOTS }) : t('fb.templateHint'))}"><option value="">${escapeHtml(t('fb.template'))}</option>${TEMPLATE_IDS.map((id) => `<option value="${id}">${escapeHtml(templateName(id, getLang()))}</option>`).join('')}</select>
           <button class="btn btn-ghost fb-btn" data-fb="delRobot" ${r ? '' : 'disabled'}>${icon('trash', 16)}<span>${escapeHtml(t('fb.delRobot'))}</span></button>
           <button class="btn btn-primary fb-btn fb-try" data-fb="try" ${this.parts.length ? '' : 'disabled'} title="${escapeHtml(t('fb.tryHint'))}">${icon('play', 16)}<span>${escapeHtml(t('fb.try'))}</span></button>
           <span class="fb-tools">${tool('rotate', 'rotateCw', 'rotate')}${tool('flip', 'flipV', 'flip')}${tool('anchor', 'target', 'anchor')}${tool('delete', 'trash', 'delete')}${tool('undo', 'undo', 'undo')}${tool('redo', 'redo', 'redo')}</span>
@@ -377,6 +379,18 @@ export class FreeBuildView {
     el.addEventListener('input', (e) => { if (e.target.classList.contains('fb-search')) { this.query = e.target.value; this.filter(); } });
     el.addEventListener('change', (e) => {
       if (e.target.classList.contains('fb-port')) { this.setPort(e.target.dataset.part, e.target.value ? Number(e.target.value) : null); return; }
+      if (e.target.classList.contains('fb-template')) {
+        const id = e.target.value;
+        e.target.value = '';
+        if (!id) return;
+        if (this.garage.robots.length >= MAX_ROBOTS) { this.msg = t('fb.maxRobots', { n: MAX_ROBOTS }); this.updateStatus(); return; }
+        this.save(robotFromTemplate(this.garage, id, templateName(id, getLang()), Date.now()));
+        this.syncHistory(true); this.selected = null; this.armed = null; this.ghost = null;
+        if (this.view3d) this.view3d.framed = false;
+        this.msg = t('fb.fromTemplate', { name: templateName(id, getLang()) });
+        this.render();
+        return;
+      }
       if (!e.target.classList.contains('fb-robot')) return;
       this.save(selectRobot(this.garage, e.target.value));
       this.syncHistory(true); this.selected = null; this.ghost = null; this.render();

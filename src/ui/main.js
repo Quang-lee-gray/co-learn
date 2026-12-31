@@ -3571,6 +3571,7 @@ async function main() {
     // xưởng tự do (bản 2.21.0-beta.27)
     build: {
       state: () => (app.buildView ? app.buildView.free.testHooks().state() : null),
+      guide: () => (app.buildView ? app.buildView.guide.state() : null),
       garage: () => (app.buildView ? app.buildView.free.testHooks().garage() : null),
       add: (type, at, att) => app.buildView.free.testHooks().add(type, at, att),
       holePos: (id, hole, side) => app.buildView.free.testHooks().holePos(id, hole, side),

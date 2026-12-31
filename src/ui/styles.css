@@ -3896,3 +3896,17 @@ html[data-lite] .rscreen { animation: none; box-shadow: 0 4px 10px rgba(15, 23, 
 .robot-pick { flex: 0 1 160px; }
 .robot-pick[hidden] { display: none !important; }
 .fb-try { margin-left: 4px; }
+/* Lắp theo hướng dẫn mới + mẫu sẵn (bản 2.21.0-beta.30) */
+.fb-template { height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 600; padding: 0 6px; max-width: 150px; }
+.gv { grid-template-columns: minmax(220px, 280px) 1fr; }
+.gv-side { display: flex; flex-direction: column; gap: 10px; }
+.gv-pick { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 13px; color: var(--muted); }
+.gv-pick select { height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 700; padding: 0 8px; }
+.gv-steps { margin: 0; padding: 0 0 0 22px; overflow: auto; flex: 1; min-height: 0; font-size: 13.5px; line-height: 1.45; }
+.gv-steps li { padding: 3px 4px; border-radius: 6px; color: var(--muted); }
+.gv-steps li.done { color: var(--text); text-decoration: line-through; text-decoration-color: rgba(5, 150, 105, .6); }
+.gv-steps li.cur { color: var(--text); font-weight: 700; background: rgba(5, 150, 105, .12); }
+.gv-progress { font-weight: 700; color: var(--text); margin-right: auto; }
+.gv-done { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--border); background: rgba(5, 150, 105, .08); }
+.gv-done b { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-text, #047857); margin-right: auto; }
+@media (max-width: 900px) { .gv { grid-template-columns: 1fr; grid-template-rows: auto 360px auto; } .gv-steps { max-height: 160px; } }

@@ -1576,59 +1576,78 @@ test('Debug Rush + sổ tay khối lệnh (2.21.0-beta.10): code bị nguyền c
   eq(problems, []);
 }, undefined, { seed: HOME }));
 
-test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VEX IQ, lắp theo hướng dẫn bằng hình mờ ở 3D và bản vẽ 2D, báo khi lắp sai, nối dây vào cổng; robot lắp xong dùng ở sân tự do và nút VEX IQ', () => withApp(async (page, problems) => {
-  await page.waitForSelector('.home-hero');
-  await page.click('.hero-build');
-  await page.waitForSelector('#build:not([hidden]) .bd-modes');
-  await page.click('.bd-modes [data-bmode="guide"]');
-  await page.waitForSelector('#build:not([hidden]) .bd-tabs');
-  ok((await page.textContent('.bd-step')).includes('Thanh dầm 1×15'), await page.textContent('.bd-step'));
-  // 3D: bấm vào hình mờ đầu tiên sau khi chọn đúng linh kiện
-  await page.waitForSelector('.bd-view-3d canvas.bd-3d-gl', { timeout: 20000 });
-  await page.waitForTimeout(400);
-  await page.click('.bd-tray-item[data-part="beam15"]');
-  const gp = await page.evaluate(() => window.__robonhi.buildGhostPos());
-  ok(gp, 'có hình mờ 3D');
-  await page.mouse.click(gp.x, gp.y);
-  await page.waitForFunction(() => ((window.__robonhi.progress().robot || {}).guide || {}).step === 1);
-  await shot(page, '53-build-3d');
-  // bản vẽ 2D: chọn sai linh kiện -> báo lỗi, chưa sang bước
-  await page.click('.bd-tabs [data-mode="2d"]');
-  await page.click('.bd-tray-item[data-part="pin"]');
-  await page.click('.bd-view-2d .bd-item.ghost');
-  ok((await page.textContent('.bd-msg')).includes('Bước này cần Thanh dầm 1×11'), await page.textContent('.bd-msg'));
-  eq(await api(page, () => window.__robonhi.progress().robot.guide.step), 1);
-  // lắp hết các bước còn lại (bánh lớn) trên bản vẽ 2D, nối dây ở bảng nối dây
-  const steps = await page.evaluate(() => window.__robonhi.buildGuide());
-  for (const st of steps.slice(1)) {
-    if (st.kind === 'place') {
-      await page.click(`.bd-tray-item[data-part="${st.part === 'wheel' ? 'wheelL' : st.part}"]`);
-      await page.click('.bd-view-2d .bd-item.ghost');
-    } else {
-      await page.click(`.bd-dev[data-device="${st.device}"]`);
-      await page.click(`.bd-pbtn[data-port="${st.port}"]`);
-    }
-  }
-  await page.waitForSelector('.bd-step.done');
-  eq(await page.$$eval('.bd-view-2d .bd-wire', (e) => e.length), 6, '6 dây nối');
-  const robot = await api(page, () => window.__robonhi.progress().robot.guide);
-  eq([robot.done, robot.wheel, robot.wires.motorL, robot.wires.motorR], [true, 'wheelL', 1, 6]);
-  await shot(page, '54-build-2d');
-  await page.click('.bd-tabs [data-mode="3d"]');
-  await page.waitForTimeout(500);
-  await shot(page, '55-build-3d-done');
-  // chạy thử trên sân tự do: bánh lớn đi nhanh hơn
-  await page.click('.bd-done-actions [data-act="try"]');
+test('xưởng: Lắp theo hướng dẫn mẫu Robot chuẩn từng bước bằng hình mờ 3D, lùi bước, tải lại vẫn nhớ; xong lưu thành robot của em và Chạy thử', () => withApp(async (page, problems) => {
+  const gs = () => page.evaluate(() => window.__robonhi.build.guide());
+  const openGuide = async () => {
+    await page.waitForSelector('.home-hero');
+    await page.click('.hero-build');
+    await page.waitForSelector('#build:not([hidden]) .bd-modes');
+    await page.click('.bd-modes [data-bmode="guide"]');
+    await page.waitForFunction(() => { const s = window.__robonhi.build.guide(); return s && s.ready; }, null, { timeout: 20000 });
+  };
+  await openGuide();
+  let st = await gs();
+  eq([st.template, st.step, st.parts], ['std', 0, 0]);
+  ok(st.total > 8 && st.ghost >= 1, JSON.stringify(st));
+  ok((await page.textContent('.gv-msg')).includes('Tấm 6×12'), await page.textContent('.gv-msg'));
+  await page.click('[data-gv="place"]');
+  await page.click('[data-gv="place"]');
+  st = await gs();
+  eq(st.step, 2);
+  ok(st.parts >= 3, 'tấm + bộ não + chốt');
+  await page.click('[data-gv="back"]');
+  eq((await gs()).step, 1);
+  await shot(page, '53-guide-3d');
+  await page.waitForTimeout(1300);
+  await page.reload();
+  await page.waitForSelector('body.ready');
+  await openGuide();
+  eq((await gs()).step, 1, 'tải lại vẫn nhớ bước');
+  for (let i = (await gs()).step; i < st.total; i++) await page.click('[data-gv="place"]');
+  await page.waitForSelector('.gv-done');
+  const before = await api(page, () => window.__robonhi.progress().robot.robots.length);
+  await page.click('[data-gv="save"]');
+  await page.waitForFunction((n) => window.__robonhi.progress().robot.robots.length === n + 1, before);
+  const g = await api(page, () => window.__robonhi.progress().robot);
+  const mine = g.robots.find((r) => r.id === g.active);
+  eq(mine.name, 'Robot chuẩn');
+  await shot(page, '55-guide-done');
+  await page.click('[data-gv="try"]');
   await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  const pr = await api(page, () => window.__robonhi.playRobot());
+  eq(pr.id, mine.id);
+  ok(pr.profile.eye && pr.profile.bumper && pr.profile.ledBumper, 'Robot chuẩn có đủ cảm biến');
+  eq([pr.profile.kL, pr.profile.kR], [1, 1]);
   await api(page, () => window.__robonhi.setSpeed(4));
-  await page.evaluate((st) => window.__robonhi.loadBlocks(st), program({ type: 'go_drive_for', id: 'f', fields: { DIR: 'forward', UNIT: 'cm' }, inputs: { DIST: num(50) } }));
+  await page.evaluate((x) => window.__robonhi.loadBlocks(x), program({ type: 'go_drive_for', id: 'f', fields: { DIR: 'forward', UNIT: 'cm' }, inputs: { DIST: num(40) } }));
+  const h0 = await api(page, () => window.__robonhi.world().robot.heading);
   await page.click('#btnRun');
   await waitState(page, 'done');
-  eq(await api(page, () => window.__robonhi.app.runner.world.speedK), 1.25);
+  eq(await api(page, () => window.__robonhi.world().robot.heading), h0, 'đi thẳng');
   await page.click('#btnExportIQ');
   await page.waitForSelector('.iq-modal .iq-code');
-  ok((await page.textContent('.iq-modal .iq-code')).includes('SmartDrive(left_motor, right_motor, brain_inertial, 250)'));
+  const code = await page.textContent('.iq-modal .iq-code');
+  ok(code.includes('left_motor = Motor(Ports.PORT1') && code.includes('right_motor = Motor(Ports.PORT6') && code.includes('SmartDrive(left_motor, right_motor, brain_inertial, 200)'), code);
   await page.keyboard.press('Escape');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng: Mẫu sẵn tạo robot mới đủ chi tiết, sẵn sàng chạy; đủ 5 robot thì ô Mẫu sẵn tắt', () => withApp(async (page, problems) => {
+  await page.waitForSelector('.home-hero');
+  await page.click('.hero-build');
+  await page.waitForSelector('#build:not([hidden]) .fb');
+  await page.waitForFunction(() => { const s = window.__robonhi.build.state(); return s && s.ready; }, null, { timeout: 20000 });
+  await page.selectOption('.fb-template', 'lift');
+  await page.waitForFunction(() => window.__robonhi.build.state().parts.length > 10);
+  const g = await api(page, () => window.__robonhi.progress().robot);
+  eq(g.robots.length, 2, 'robot trống ban đầu + robot từ mẫu');
+  eq(g.robots.find((r) => r.id === g.active).name, 'Xe có tay nâng');
+  ok((await page.textContent('.fb-side')).includes('Robot sẵn sàng'), await page.textContent('.fb-side'));
+  ok((await page.textContent('.fb-go')).includes('Tay kẹp'));
+  eq(await page.inputValue('.fb-template'), '', 'ô Mẫu sẵn trở về dòng đầu');
+  for (const tp of ['std', 'drive', 'std']) await page.selectOption('.fb-template', tp);
+  await page.waitForFunction(() => window.__robonhi.progress().robot.robots.length === 5);
+  ok(await page.isDisabled('.fb-template'), 'đủ 5 robot');
   eq(problems, []);
 }, undefined, { seed: HOME }));
 

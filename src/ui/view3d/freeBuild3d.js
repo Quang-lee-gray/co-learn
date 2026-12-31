@@ -241,7 +241,8 @@ export class FreeBuild3D {
   clearGroup(g) { for (const c of [...g.children]) { g.remove(c); if (c.isInstancedMesh) c.dispose(); } }
 
   // parts: chi tiết của robot; opts: { loose: string[], selected }
-  setParts(parts, { loose = [], selected = null } = {}) {
+  // liftFrom: tính độ nâng theo danh sách khác (hướng dẫn lắp: theo cả robot mẫu, để mô hình không nhảy khi gắn bánh)
+  setParts(parts, { loose = [], selected = null, liftFrom = null } = {}) {
     this.parts = parts;
     this.clearGroup(this.model);
     this.clearGroup(this.marks);
@@ -251,7 +252,14 @@ export class FreeBuild3D {
       minZ = Math.min(minZ, b.min[2]);
       for (let i = 0; i < 3; i++) { min[i] = Math.min(min[i], b.min[i]); max[i] = Math.max(max[i], b.max[i]); }
     }
-    this.lift = parts.length ? -minZ : 0;
+    if (liftFrom && liftFrom.length) {
+      // khung nhìn + độ nâng theo cả robot mẫu
+      min = [Infinity, Infinity, Infinity]; max = [-Infinity, -Infinity, -Infinity];
+      for (const p of liftFrom) { const b = partBox(p); for (let i = 0; i < 3; i++) { min[i] = Math.min(min[i], b.min[i]); max[i] = Math.max(max[i], b.max[i]); } }
+      minZ = min[2];
+    }
+    this.lift = parts.length || (liftFrom && liftFrom.length) ? -minZ : 0;
+    this.liftFixed = !!(liftFrom && liftFrom.length);
     const buckets = new Map();
     for (const p of parts) {
       const key = p.type + '|' + p.color;
@@ -292,7 +300,7 @@ export class FreeBuild3D {
     };
     outline(loose, this.looseMat, 0.12);
     if (selected) outline([selected], this.selMat, 0.2);
-    if (parts.length) {
+    if (parts.length || this.liftFixed) {
       const c = toThree([(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2 + this.lift]);
       if (!this.framed) {
         // lần đầu có chi tiết: nhìn vào giữa mô hình, đứng cách theo cỡ mô hình
@@ -324,12 +332,13 @@ export class FreeBuild3D {
     this.dirty = true;
   }
 
-  // hình mờ: part = { type, pos, rot } (null = ẩn), ok = xanh / đỏ
+  // hình mờ: part = { type, pos, rot } hoặc mảng nhiều chi tiết (null = ẩn), ok = xanh / đỏ
   setGhost(part, ok = true) {
     for (const c of [...this.ghost.children]) this.ghost.remove(c);
-    this.ghostState = part ? { ok } : null;
-    if (part) {
-      const lift = this.parts.length ? this.lift : 0;
+    const list = Array.isArray(part) ? part : part ? [part] : [];
+    this.ghostState = list.length ? { ok, n: list.length } : null;
+    const lift = this.parts.length || this.liftFixed ? this.lift : 0;
+    for (const part of list) {
       for (const layer of this.geos(part.type)) {
         if (layer.hole) continue;
         const m = new Mesh(layer.geo, ok ? this.ghostOk : this.ghostBad);
