@@ -13,6 +13,9 @@ import { RobotScreen } from './robotScreen.js';
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
 
+// khoảng cách hai bánh của robot em lắp khi tính đi cong (cm)
+const TRACK_CM = 20;
+
 export const ROBOT = {
   radius: 11,          // bán kính va chạm (cm)
   bodySize: 19,        // kích thước thân khi vẽ (cm)
@@ -93,7 +96,22 @@ export class World {
     this.field = field;
     this.sabotage = null;
     this.speedK = 1;   // xưởng lắp ráp (bản 2.21.0-beta.15): bánh to đi nhanh hơn, bánh nhỏ chậm hơn
+    this.build = null; // robot em lắp (bản 2.21.0-beta.29): hồ sơ từ src/robot/profile.js; null = robot chuẩn
     this.reset();
+  }
+
+  // Robot em lắp (bản 2.21.0-beta.29): { kL, kR, drive, eye, bumper, ledBumper, claw } — giữ qua reset.
+  // Hai bánh vi sai: mỗi bên chạy theo hệ số của bên đó (robot chuẩn = 1); lệch thì đi cong, một bên thì đi vòng,
+  // không có động cơ kéo bánh thì đứng yên (lệnh đi / quay kết thúc ngay, sự kiện "no_drive").
+  setBuild(p) { this.build = p || null; }
+  sideK() { const b = this.build; return b ? [b.kL || 0, b.kR || 0] : [1, 1]; }
+  turnK() { const [l, r] = this.sideK(); return (l + r) / 2; }
+  noDrive() { return !!(this.build && this.build.drive === 'none'); }
+  // đi một đoạn theo hai bánh: v = vận tốc lệnh (có dấu, cm / nhịp); trả về [tiến (có dấu), quay (độ)]
+  diffStep(v) {
+    const [kl, kr] = this.sideK();
+    const vl = v * kl, vr = v * kr;
+    return [(vl + vr) / 2, ((vl - vr) / TRACK_CM) * (180 / Math.PI)];
   }
 
   // bật / tắt bẫy (giữ qua reset; mỗi lần reset bắt đầu lại dãy số ngẫu nhiên từ seed)
@@ -602,9 +620,20 @@ export class World {
     r.lastBlocked = false;
     const h0 = r.heading, x0 = r.x, y0 = r.y;
     if (m && m.deadline && this.tick >= m.deadline) this.finishMotion('timeout');
-    else if (m) {
+    else if (m && this.noDrive() && ['move', 'turn', 'follow', 'drive', 'tank', 'spin'].includes(m.type)) {
+      this.events.push({ type: 'no_drive', tick: this.tick });
+      this.finishMotion('noDrive');
+    } else if (m) {
       if (m.type === 'move') {
-        const v = ROBOT.maxSpeed * (m.pct || r.speedPct) / 100 * DT * this.driveK();
+        let v = ROBOT.maxSpeed * (m.pct || r.speedPct) / 100 * DT * this.driveK();
+        if (this.build) {
+          // robot em lắp: tiến theo trung bình hai bên, quay theo hiệu hai bên (phần quay tỉ lệ với quãng đi trong nhịp)
+          const [fwd, rot] = this.diffStep(v);
+          const k = fwd > 1e-12 ? Math.min(1, m.remaining / fwd) : 0;
+          if (rot) r.heading = normAngle(r.heading + m.dir * rot * (k || 1));
+          if (rot) m.curved = true;
+          v = fwd;
+        }
         const want = Math.min(v, m.remaining);
         // sàn trơn: bánh quay đủ "want" (bộ đếm vòng bánh) nhưng robot chỉ đi được một phần, hướng hơi chệch
         const k = this.slipK();
@@ -621,12 +650,12 @@ export class World {
           m.remaining -= m.slipped ? want : moved;   // trượt: bộ đếm vòng bánh tính đủ quãng của lệnh
           m.blocked = 0;
           if (m.remaining <= 1e-9) {
-            if (!m.wasBlocked && !m.slipped && this.penetration(m.tx, m.ty) <= 1e-9) this.snapTo(m.tx, m.ty);
+            if (!m.wasBlocked && !m.slipped && !m.curved && this.penetration(m.tx, m.ty) <= 1e-9) this.snapTo(m.tx, m.ty);
             this.finishMotion('done');
           }
         }
       } else if (m.type === 'turn') {
-        const w = ROBOT.maxTurnSpeed * (m.pct || r.speedPct) / 100 * DT * this.powerK();
+        const w = ROBOT.maxTurnSpeed * (m.pct || r.speedPct) / 100 * DT * this.powerK() * this.turnK();
         const a = Math.min(w, m.remaining);
         // sàn trơn: quay hụt hoặc quá một chút mỗi nhịp
         const s = this.sabotage && this.sabotage.slip;
@@ -646,8 +675,8 @@ export class World {
         const L = this.onLineAt(fx - rx * S, fy - ry * S, m.white);
         const R = this.onLineAt(fx + rx * S, fy + ry * S, m.white);
         const C = this.onLineAt(fx, fy, m.white);
-        const w = ROBOT.maxTurnSpeed * r.speedPct / 100 * DT * this.powerK();
-        const v = ROBOT.maxSpeed * r.speedPct / 100 * DT * this.driveK() * this.slipK();
+        const w = ROBOT.maxTurnSpeed * r.speedPct / 100 * DT * this.powerK() * this.turnK();
+        const v = ROBOT.maxSpeed * r.speedPct / 100 * DT * this.driveK() * this.slipK() * this.turnK();
         let turn = 0, fwd = 0;
         // ô màu đánh dấu (xanh, đỏ, vàng… — không phải nền, không phải vạch): đi thẳng qua, không quay tìm vạch,
         // để chương trình kịp đọc cảm biến màu (vd "dò line cho đến khi màu là xanh lá")
@@ -675,25 +704,28 @@ export class World {
           }
         }
       } else if (m.type === 'drive') {
-        const v = ROBOT.maxSpeed * Math.abs(m.speedPct) / 100 * DT * this.driveK() * this.slipK();
+        let v = ROBOT.maxSpeed * Math.abs(m.speedPct) / 100 * DT * this.driveK() * this.slipK();
         if (this.sabotage && this.sabotage.slip) r.heading = normAngle(r.heading + this.gauss() * 0.35 * this.sabotage.slip);
         const dir = m.speedPct > 0 ? 1 : -1;
+        if (this.build) { const [fwd, rot] = this.diffStep(v); if (rot) r.heading = normAngle(r.heading + dir * rot); v = fwd; }
         const moved = this.tryMove(dir * v);
         if (moved < v - 1e-9) { m.blocked++; this.onBlocked(dir); } else m.blocked = 0;
         if (m.until === 'crash' && m.blocked > 0) this.finishMotion('done');
         else if (m.until === 'object' && this.eyeFoundObject()) this.finishMotion('done');
       } else if (m.type === 'tank') {
         // hai bánh: tiến = trung bình hai bánh, quay = hiệu hai bánh (bánh trái nhanh hơn -> quay sang phải)
-        const w = ROBOT.maxTurnSpeed * (m.l - m.r) / 200 * DT * this.powerK();
+        const [kl, kr] = this.sideK();
+        const L = m.l * kl, Rr = m.r * kr;
+        const w = ROBOT.maxTurnSpeed * (L - Rr) / 200 * DT * this.powerK();
         if (w) r.heading = normAngle(r.heading + w);
-        const v = ROBOT.maxSpeed * (m.l + m.r) / 200 * DT * this.driveK() * this.slipK();
+        const v = ROBOT.maxSpeed * (L + Rr) / 200 * DT * this.driveK() * this.slipK();
         if (Math.abs(v) > 1e-9) {
           const dir = v > 0 ? 1 : -1;
           const moved = this.tryMove(v);
           if (moved < Math.abs(v) - 1e-9) { m.blocked++; this.onBlocked(dir); } else m.blocked = 0;
         }
       } else if (m.type === 'spin') {
-        r.heading = normAngle(r.heading + m.dir * ROBOT.maxTurnSpeed * this.go.turnPct / 100 * DT * this.powerK());
+        r.heading = normAngle(r.heading + m.dir * ROBOT.maxTurnSpeed * this.go.turnPct / 100 * DT * this.powerK() * this.turnK());
       } else if (m.type === 'arm') {
         const stepA = 1 / ROBOT.armTicks;
         r.armPos = m.target > r.armPos ? Math.min(m.target, r.armPos + stepA) : Math.max(m.target, r.armPos - stepA);
@@ -849,6 +881,12 @@ export class World {
 
   sensorPoint() {
     const r = this.robot;
+    const e = this.build && this.build.eye;
+    if (e) {
+      // mắt ở chỗ gắn thật: fwd cm phía trước tâm, side cm sang phải
+      const hx = sinDeg(r.heading), hy = cosDeg(r.heading);
+      return [r.x + hx * e.fwd + hy * e.side, r.y + hy * e.fwd - hx * e.side];
+    }
     return [r.x + sinDeg(r.heading) * ROBOT.sensorOffset, r.y + cosDeg(r.heading) * ROBOT.sensorOffset];
   }
 

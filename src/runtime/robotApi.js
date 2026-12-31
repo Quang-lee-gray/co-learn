@@ -183,6 +183,13 @@ function lineColor(name, c) {
 export function makeRobotModule(world, hooks = {}) {
   const d = new Map();
   const def = (name, fn) => d.set(name, new PyBuiltin(name, (args, kwargs, vm) => fn(getArgs(name, args, kwargs), vm)));
+  // robot em lắp (bản 2.21.0-beta.29): thiếu thiết bị (hoặc chưa cắm dây) thì báo lỗi dễ hiểu; robot chuẩn có đủ
+  const need = (device, name) => {
+    const b = world.build;
+    if (!b) return;
+    const has = device === 'eye' ? !!b.eye : device === 'bumper' ? !!(b.bumper || b.ledBumper) : device === 'ledBumper' ? !!b.ledBumper : !!b.claw;
+    if (!has) throw pyErr(ValueError, `robot.${name}(): your robot has no ${device}`, 'robot_no_device', { device, func: name });
+  };
   const motion = (id) => (world.isDone(id) ? null : new Suspension('motion', { id }));
 
   def('forward', ([cm]) => motion(world.cmdMove(needNum('forward', cm, 100000))));
@@ -265,8 +272,9 @@ export function makeRobotModule(world, hooks = {}) {
   def('drive_heading', () => world.inertialHeading());
   def('drive_rotation', () => new PyFloat(world.inertialRotation()));
   def('drive_velocity', () => world.robot.velPct);
-  def('energize', ([m]) => { world.energize(pick('energize', m, ['boost', 'drop'])); return null; });
+  def('energize', ([m]) => { need('claw', 'energize'); world.energize(pick('energize', m, ['boost', 'drop'])); return null; });
   def('set_bumper_color', ([c]) => {
+    need('ledBumper', 'set_bumper_color');
     const v = pick('set_bumper_color', c, ['red', 'green', 'off']);
     world.setLed(v === 'off' ? null : (v === 'red' ? '#E03131' : '#2F9E44'));
     return null;
@@ -275,11 +283,11 @@ export function makeRobotModule(world, hooks = {}) {
   def('set_eye_light', ([st]) => { world.go.eyeLight = pick('set_eye_light', st, ['on', 'off']) === 'on'; return null; });
   def('set_eye_range', ([r]) => { world.go.eyeRange = pick('set_eye_range', r, ['near', 'far']); return null; });
   def('set_eye_light_power', ([v]) => { const x = pct('set_eye_light_power', v); world.go.eyePower = x; world.go.eyeLight = x > 0; return null; });
-  def('eye_found_object', () => world.eyeFoundObject());
-  def('eye_detects', ([c]) => world.eyeDetects(pick('eye_detects', c, ['red', 'green', 'blue', 'none'])));
-  def('eye_brightness', () => world.sensed('brightness', world.eyeBrightness()));
-  def('eye_hue', () => world.sensed('hue', world.eyeHue()));
-  def('bumper_pressed', () => world.bumperPressed());
+  def('eye_found_object', () => { need('eye', 'eye_found_object'); return world.eyeFoundObject(); });
+  def('eye_detects', ([c]) => need('eye', 'eye_detects') || world.eyeDetects(pick('eye_detects', c, ['red', 'green', 'blue', 'none'])));
+  def('eye_brightness', () => need('eye', 'eye_brightness') || world.sensed('brightness', world.eyeBrightness()));
+  def('eye_hue', () => need('eye', 'eye_hue') || world.sensed('hue', world.eyeHue()));
+  def('bumper_pressed', () => need('bumper', 'bumper_pressed') || world.bumperPressed());
   def('calibrate_gyro', () => new Suspension('wait', { until: world.tick + 2 * TICK_HZ }));
   def('set_heading', ([h]) => { world.setInertialHeading(needNum('set_heading', h, 1e9)); return null; });
   def('set_rotation', ([r]) => { world.setInertialRotation(needNum('set_rotation', r, 1e9)); return null; });

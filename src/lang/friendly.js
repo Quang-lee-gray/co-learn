@@ -257,6 +257,13 @@ const M = {
     : { msg: `\`robot.${p.func}\` needs a number, but got \`${p.type}\`${p.value ? ' `' + p.value + '`' : ''}.`, hint: (p.type === 'str' ? 'Remove the quotes around the number. ' : '') + (p.example ? `Example: \`${p.example}\`.` : '') },
   robot_bad_number: (p, l) => l === 'vi' ? { msg: `Giá trị \`${p.value}\` không dùng được cho \`robot.${p.func}\`.`, hint: p.range ? `Hãy dùng số trong khoảng ${p.range}.` : '' } : { msg: `\`${p.value}\` can't be used for \`robot.${p.func}\`.`, hint: p.range ? `Use a number in ${p.range}.` : '' },
   robot_bad_color: (p, l) => l === 'vi' ? { msg: `Robot không biết màu \`${p.value}\`.`, hint: `Các màu có thể dùng: ${p.colors}.` } : { msg: `Unknown color \`${p.value}\`.`, hint: `Available colors: ${p.colors}.` },
+  robot_no_device: (p, l) => {
+    const vi = { eye: 'cảm biến màu (Eye Sensor)', bumper: 'nút đệm hay Touch LED (Bumper)', ledBumper: 'Touch LED (LED Bumper)', claw: 'động cơ tay kẹp' }[p.device] || p.device;
+    const en = { eye: 'Optical (Eye) Sensor', bumper: 'Bumper Switch or Touch LED', ledBumper: 'Touch LED (LED Bumper)', claw: 'claw motor' }[p.device] || p.device;
+    return l === 'vi'
+      ? { msg: `Robot của em chưa có ${vi} (hoặc chưa cắm dây).`, hint: 'Vào Xưởng lắp ráp, gắn thiết bị lên robot rồi chọn cổng trên bộ não trong bảng "Kiểm tra robot" — hoặc chọn "Robot chuẩn" ở đầu sân.' }
+      : { msg: `Your robot has no ${en} (or it isn't plugged in).`, hint: 'In the Robot workshop, add it to your robot and pick a Brain port in "Robot check" — or choose "Standard robot" above the field.' };
+  },
   robot_need_str: (p, l) => l === 'vi' ? { msg: `\`robot.${p.func}\` cần tên màu dạng chữ, ví dụ \`"red"\`.`, hint: '' } : { msg: `\`robot.${p.func}\` needs a color name, e.g. \`"red"\`.`, hint: '' },
   // ---------------------------------------------------------------- cảnh báo khi đang gõ (lint)
   lint_not_called: (p, l) => {
