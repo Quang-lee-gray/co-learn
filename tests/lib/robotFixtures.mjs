@@ -3,35 +3,12 @@
 // mỗi động cơ / bộ não ghim vào tấm bằng chốt cắm từ mặt dưới tấm; trục 4 + bánh xe ở trục ra.
 // gears: true — bên phải: trục ra → bánh răng 12 răng, ăn khớp bánh răng 36 răng trên trục thứ hai (lùi 2 lỗ về sau) → bánh xe.
 import { CATALOG } from '../../src/robot/parts.js';
-import { planFloor, planAttach, worldHoles, rotApply } from '../../src/robot/assembly.js';
-
-export function makeBuilder() {
-  const parts = [];
-  let n = 0;
-  const put = (part) => { const p = { id: 'f' + (++n), type: part.type, pos: part.pos, rot: part.rot, color: CATALOG[part.type].color }; parts.push(p); return p.id; };
-  const attach = (type, partId, hole, opt = {}) => {
-    const r = planAttach(parts, type, { partId, hole }, opt);
-    if (!r.ok) throw new Error(`không gắn được ${type} vào ${partId}#${hole}: ${r.reason}`);
-    return put(r.part);
-  };
-  return { parts, put, attach, floor: (type, x = 0, y = 0) => put(planFloor(parts, type, x, y).part) };
-}
+import { planAttach, worldHoles } from '../../src/robot/assembly.js';
+import { makeBuilder, attachFacing } from '../../src/robot/builder.js';
+export { makeBuilder };
 
 const PW = 6; // tấm 6×12: lỗ (ix, iy) = iy * 6 + ix
 const plateHole = (ix, iy) => iy * PW + ix;
-
-// gắn sao cho lỗ `anchor` úp xuống tấm và hướng `dir` (trục ra động cơ…) đúng như mong muốn; thử mọi lỗ trên tấm
-function attachFacing(b, type, plate, anchor, localOut, want, holes, fits = () => true) {
-  for (const h of holes) for (let spin = 0; spin < 4; spin++) {
-    const r = planAttach(b.parts, type, { partId: plate, hole: h }, { anchor, spin });
-    if (!r.ok) continue;
-    const d = rotApply(r.part.rot, localOut);
-    if (!want.every((v, i) => v === d[i])) continue;
-    if (!fits([...b.parts, { id: '_try', ...r.part }], '_try')) continue;
-    return { id: b.put(r.part), hole: h };
-  }
-  throw new Error('không tìm được chỗ cho ' + type);
-}
 
 export function driveBot({ wheel = 'wheelM', gears = false } = {}) {
   const b = makeBuilder();
