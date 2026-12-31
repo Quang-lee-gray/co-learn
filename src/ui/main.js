@@ -26,6 +26,8 @@ import { startFx, refreshLogoDeco } from './fx/fxController.js';
 import { applyGfx, startPerfProbe, gfxTier, gfxSetting, setGfxSetting, gfxReason, deviceProfile } from './perf.js';
 import { simEffects, wheelTravel, normalizeBuild, GUIDE as BUILD_GUIDE } from '../robot/build.js';
 import { normalizeGarage } from '../robot/garage.js';
+import { profileOf } from '../robot/profile.js';
+import { analyzeRobot } from '../robot/analysis.js';
 import { PyEditor } from './pyeditor.js';
 import { openHelp } from './help/help.js';
 import { ConsolePanel } from './consolePanel.js';
@@ -590,6 +592,7 @@ function runClickedBlock(json, kind) {
   app.runMode = 'blocks';
   app.lineMap = [null];
   app.warned = new Set();
+  applyPlayRobot();
   app.runner.start(src, { keepWorld: true });
   if (app.runner.isActive()) boxStart('click');
   app.stage.dirty = true;
@@ -599,7 +602,8 @@ function runClickedBlock(json, kind) {
 function startProgram(src, mode) {
   app.clickRun = false;
   applyTraps();
-  const eff = !gradeLesson() && app.progress ? simEffects(app.progress.robot) : null;
+  const prof = applyPlayRobot();
+  const eff = !prof && !gradeLesson() && app.progress ? simEffects(app.progress.robot) : null;
   app.runner.world.speedK = eff ? eff.speedK : 1;
   beginGrading(src, mode);
   app.runner.start(src);
@@ -1036,6 +1040,56 @@ function bindTrapMenu() {
 // ------------------------------------------------------------------ Xuất sang VEX IQ thế hệ 2 (2.21.0-beta.14)
 // Chương trình khối Level 1 -> Python của VEX IQ (tự khai báo thiết bị, cổng chỉnh được) để nạp vào robot thật bằng VEXcode IQ.
 const iqPorts = () => ({ ...IQ_DEFAULT_PORTS, ...(app.settings.iqPorts || {}) });
+
+// ------------------------------------------------------------------ robot trên sân Dự án (bản 2.21.0-beta.29)
+// settings.playRobot = 'std' hoặc id một robot trong Xưởng lắp ráp. Robot em lắp chỉ chạy ở sân Dự án Level 1;
+// bài học (và bài thầy cô đang soạn) luôn dùng robot chuẩn để chấm công bằng.
+const playRobotOf = () => {
+  const id = app.settings.playRobot;
+  if (!id || id === 'std' || !app.progress) return null;
+  return normalizeGarage(app.progress.robot).robots.find((r) => r.id === id && r.parts.length) || null;
+};
+const playAllowed = () => app.track === 'robotics' && !gradeLesson();
+function playProfile() {
+  if (!playAllowed()) return null;
+  const r = playRobotOf();
+  return r ? profileOf(app.progress.robot, r.id) : null;
+}
+function applyPlayRobot() {
+  if (playAllowed() && app.settings.playRobot && app.settings.playRobot !== 'std' && !playRobotOf()) {
+    app.settings.playRobot = 'std';
+    saveSettings();
+    toast(t('play.gone'), 'info');
+  }
+  const p = playProfile();
+  if (app.runner && app.runner.world) app.runner.world.setBuild(p);
+  if (app.stage) { app.stage.setBuildShape(p ? p.shape : null); app.stage.dirty = true; }
+  if (app.view3d) app.view3d.setBuildShape(p ? p.shape : null);
+  renderRobotPick();
+  return p;
+}
+function renderRobotPick() {
+  const sel = $('#robotPick');
+  if (!sel) return;
+  const robots = app.progress ? normalizeGarage(app.progress.robot).robots.filter((r) => r.parts.length) : [];
+  sel.closest('label').hidden = !robots.length;
+  const cur = robots.some((r) => r.id === app.settings.playRobot) ? app.settings.playRobot : 'std';
+  sel.innerHTML = [`<option value="std">${escapeHtml(t('play.std'))}</option>`, ...robots.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`)].join('');
+  sel.value = cur;
+}
+// cổng + quãng đường mỗi vòng bánh của robot em lắp (để xuất VEX IQ đúng như robot thật)
+function builtIQ() {
+  if (!playProfile()) return null;
+  const r = playRobotOf(), a = analyzeRobot({ parts: r.parts, wires: r.wires });
+  const port = (id) => (id && r.wires[id]) || null;
+  const firstWired = (ids) => ids.find((id) => port(id)) || null;
+  const left = firstWired(a.drive.left), right = firstWired(a.drive.right);
+  const ports = { ...iqPorts() };
+  for (const [k, id] of [['left', left], ['right', right], ['optical', a.go.eye], ['distance', a.go.distance], ['touchled', a.go.ledBumper], ['bumper', a.go.bumper], ['claw', a.go.claw]]) if (port(id)) ports[k] = port(id);
+  const m = a.motors.find((x) => x.id === left);
+  const travel = m && m.travel ? Math.round(m.travel * m.ratio.num / m.ratio.den) : 200;
+  return { ports, travel };
+}
 function showExportIQ() {
   if (!app.editor) return;
   const lang = getLang();
@@ -1052,15 +1106,17 @@ function showExportIQ() {
     buttons: [{ text: t('help.close'), value: false }, { text: t('iq.download'), value: 'download', icon: 'download', act: 'download' }, { text: t('iq.copy'), value: 'copy', primary: true, icon: 'copy', act: 'copy' }],
     onOpen: (root) => {
       const render = () => {
-        current = generateIQ(app.editor.workspace, iqPorts(), lang, { wheelTravel: app.progress && normalizeBuild(app.progress.robot).done ? wheelTravel(app.progress.robot) : 200 });
+        const built = builtIQ();
+        current = generateIQ(app.editor.workspace, built ? built.ports : iqPorts(), lang, { wheelTravel: built ? built.travel : (app.progress && normalizeBuild(app.progress.robot).done ? wheelTravel(app.progress.robot) : 200) });
         const used = new Set(current.devices);
         const map = { left: 'drivetrain', right: 'drivetrain', optical: 'optical_1', distance: 'distance_1', touchled: 'touchled_1', bumper: 'bumper_1', claw: 'claw_motor' };
         root.querySelector('[data-slot="ports"]').innerHTML = IQ_PORT_KEYS.map((k) => portSel(k, used.has(map[k]))).join('');
+        if (built) { for (const el of root.querySelectorAll('[data-slot="ports"] select')) { el.value = String(built.ports[el.dataset.port]); el.disabled = true; } }
         root.querySelector('[data-slot="code"]').textContent = current.code;
         // hai thiết bị đang dùng cùng một cổng
-        const ports = iqPorts(), taken = new Map(), dup = [];
+        const ports = built ? built.ports : iqPorts(), taken = new Map(), dup = [];
         for (const k of IQ_PORT_KEYS) { if (!used.has(map[k])) continue; const n = ports[k]; if (taken.has(n)) dup.push(t('iq.dupPort', { n, a: t('iq.port.' + taken.get(n)), b: t('iq.port.' + k) })); else taken.set(n, k); }
-        root.querySelector('[data-slot="notes"]').innerHTML = [...dup, ...new Set(current.notes.map((n) => n.msg))].map((m) => `<li>${escapeHtml(m)}</li>`).join('');
+        root.querySelector('[data-slot="notes"]').innerHTML = [...(built ? [t('iq.fromBuild')] : []), ...dup, ...new Set(current.notes.map((n) => n.msg))].map((m) => `<li>${escapeHtml(m)}</li>`).join('');
       };
       root.addEventListener('change', (e) => {
         const k = e.target && e.target.dataset && e.target.dataset.port;
@@ -1202,6 +1258,7 @@ function setField(f) {
   app.runner.setField(f);
   app.stage.setWorld(app.runner.world);
   if (app.view3d) app.view3d.setWorld(app.runner.world);
+  applyPlayRobot();
   updateRunUI();
   refreshOverlay();
 }
@@ -1419,6 +1476,7 @@ function setView(view) {
   $('#pylab').hidden = view !== 'pylab';
   if (view === 'pylab' && app.pylab) setTimeout(() => app.pylab.resize(), 0);
   if (view === 'workspace') {
+    applyPlayRobot();
     setTimeout(() => { app.editor.resize(); app.stage.resize(); if (app.pyEditor) app.pyEditor.refreshLayout(); }, 0);
   } else if (view === 'studio' && app.studio) {
     setTimeout(() => app.studio.resize(), 0);
@@ -2343,7 +2401,8 @@ async function showBuild() {
       getBuild: () => app.progress.robot,
       onSave: (b) => { app.progress.robot = { ...normalizeGarage(app.progress.robot), guide: normalizeBuild(b) }; app.progress.updatedAt = Date.now(); saveProgress(app.profile.id, app.progress); },
       onHome: () => showHome(),
-      onTry: () => openFreePlay(),
+      onTry: () => { app.settings.playRobot = 'std'; saveSettings(); openFreePlay(); },
+      onTryFree: (id) => { app.settings.playRobot = id; saveSettings(); openFreePlay(); },
       load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),
       webgl: webglSupported(),
       // xưởng tự do (bản 2.21.0-beta.27): kho robot v2 trong progress.robot; nhớ thẻ đang chọn
@@ -3108,6 +3167,12 @@ function bindUI() {
 
   // sân
   $('#fieldSelect').addEventListener('change', (e) => changeField(e.target.value));
+  $('#robotPick').addEventListener('change', (e) => {
+    if (app.runner.isActive()) app.runner.stop();
+    app.settings.playRobot = e.target.value;
+    saveSettings();
+    applyPlayRobot();
+  });
   document.querySelectorAll('#speedGroup button').forEach((b) => {
     b.addEventListener('click', () => {
       app.settings.speed = parseFloat(b.dataset.speed);
@@ -3227,6 +3292,7 @@ async function setView3d(on) {
         });
         app.view3d.setWorld(app.runner.world);
         app.view3d.setMode(app.settings.cam3d, true);
+        applyPlayRobot();
       }
     } catch (_) {
       toast(t('view3d.loadFail'), 'error');
@@ -3530,6 +3596,7 @@ async function main() {
     lessons: () => lessonsList().map((l) => ({ id: l.id, level: l.level, modes: l.modes, variants: l.variants.length })),
     progress: () => JSON.parse(JSON.stringify(app.progress)),
     view: () => app.view,
+    playRobot: () => { const p = playProfile(); return { id: p ? app.settings.playRobot : 'std', profile: p }; },
     fxPreview: (p) => app.fx && app.fx.preview(p),
     fxState: () => app.fx && app.fx.state(),
     gfx: () => ({ tier: gfxTier(), mode: gfxSetting(), reason: gfxReason(), device: deviceProfile().device, gpu: deviceProfile().gpu, gpuName: deviceProfile().gpuName, cores: deviceProfile().cores, mem: deviceProfile().mem, score: deviceProfile().score }),

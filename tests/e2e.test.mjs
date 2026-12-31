@@ -1817,6 +1817,70 @@ test('xưởng tự do: chưa có bộ não thì không cắm dây được', ()
   eq(problems, []);
 }, undefined, { seed: HOME }));
 
+const turnOf = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
+test('xưởng tự do: Chạy thử mở Dự án với robot em lắp; bánh răng 1 : 3 bên phải thì lái tới đi cong; bài học vẫn dùng robot chuẩn', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const { parts, ids } = driveBot({ gears: true });
+  await fbSet(page, parts);
+  await page.selectOption(portSel(ids.motorL), '1');
+  await page.selectOption(portSel(ids.motorR), '6');
+  await page.click('[data-fb="try"]');
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  const rid = await api(page, () => window.__robonhi.progress().robot.robots[0].id);
+  let pr = await api(page, () => window.__robonhi.playRobot());
+  eq(pr.id, rid);
+  near(pr.profile.kR, 13.3 / 40, 0.01);
+  ok(await page.isVisible('#robotPick'), 'ô chọn robot ở đầu sân');
+  eq(await page.inputValue('#robotPick'), rid);
+  await api(page, () => window.__robonhi.setSpeed(4));
+  await page.evaluate((st) => window.__robonhi.loadBlocks(st), program({ type: 'go_drive_for', id: 'f', fields: { DIR: 'forward', UNIT: 'cm' }, inputs: { DIST: num(30) } }));
+  let h0 = await api(page, () => window.__robonhi.world().robot.heading);
+  await page.click('#btnRun');
+  await waitState(page, 'done');
+  ok(turnOf(h0, await api(page, () => window.__robonhi.world().robot.heading)) > 10, 'bên phải chậm hơn: robot đi cong');
+  eq(await api(page, () => window.__robonhi.app.stage.buildShape.length), pr.profile.shape.length, 'sân 2D vẽ hình robot em lắp');
+  await shot(page, '58-free-try');
+  // đổi về Robot chuẩn: đi thẳng
+  await page.selectOption('#robotPick', 'std');
+  pr = await api(page, () => window.__robonhi.playRobot());
+  eq([pr.id, pr.profile], ['std', null]);
+  eq(await api(page, () => window.__robonhi.app.stage.buildShape), null);
+  await page.click('#btnReset');
+  h0 = await api(page, () => window.__robonhi.world().robot.heading);
+  await page.click('#btnRun');
+  await waitState(page, 'done');
+  eq(turnOf(h0, await api(page, () => window.__robonhi.world().robot.heading)), 0, 'robot chuẩn đi thẳng');
+  // chọn lại robot em lắp rồi mở bài học: bài học luôn dùng robot chuẩn, không hiện ô chọn robot
+  await page.selectOption('#robotPick', rid);
+  await api(page, () => window.__robonhi.openLesson('1-1-tien-len'));
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  eq(await api(page, () => window.__robonhi.world().build), null, 'bài học: robot chuẩn');
+  ok(!(await page.isVisible('#robotPick')), 'bài học: ẩn ô chọn robot');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: robot thiếu cảm biến màu chạy khối Eye thì báo "chưa có cảm biến màu"; xuất VEX IQ dùng cổng đã cắm', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const { parts, ids } = driveBot();
+  await fbSet(page, parts);
+  await page.selectOption(portSel(ids.motorL), '3');
+  await page.selectOption(portSel(ids.motorR), '9');
+  await page.click('[data-fb="try"]');
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  await page.evaluate((st) => window.__robonhi.loadBlocks(st), program({ type: 'go_drive_for', id: 'f', fields: { DIR: 'forward', UNIT: 'cm' }, inputs: { DIST: { block: { type: 'go_eye_brightness' } } } }));
+  await page.click('#btnRun');
+  await page.waitForSelector('.msg-error');
+  ok((await page.textContent('.msg-error')).includes('chưa có cảm biến màu'), await page.textContent('.msg-error'));
+  await page.evaluate((st) => window.__robonhi.loadBlocks(st), program({ type: 'go_drive_for', id: 'f', fields: { DIR: 'forward', UNIT: 'cm' }, inputs: { DIST: num(50) } }));
+  await page.click('#btnExportIQ');
+  await page.waitForSelector('.iq-modal .iq-code');
+  const code = await page.textContent('.iq-modal .iq-code');
+  ok(code.includes('left_motor = Motor(Ports.PORT3') && code.includes('right_motor = Motor(Ports.PORT9'), code);
+  ok(code.includes('SmartDrive(left_motor, right_motor, brain_inertial, 200)'), 'bánh vừa 200 mm');
+  await page.keyboard.press('Escape');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
 test('xưởng tự do: máy yếu không vẽ lỗ nhưng bấm vào lỗ vẫn gắn được', () => withApp(async (page, problems) => {
   await openFree(page);
   await page.click('.fb-lib-item[data-part="beam1x8"]');

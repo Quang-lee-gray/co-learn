@@ -710,6 +710,41 @@ export class Stage {
     return this.scr;
   }
 
+  // robot em lắp trong Xưởng (bản 2.21.0-beta.29): hình chiếu từ trên xuống (cm, x phải, y trước) — null = robot chuẩn
+  setBuildShape(shape) {
+    this.buildShape = shape && shape.length ? shape : null;
+    this.dirty = true;
+  }
+
+  drawBuilt(ctx, world, r) {
+    const sh = this.buildShape;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of sh) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, -p.y - p.l / 2); y1 = Math.max(y1, -p.y + p.l / 2); }
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    roundRect(ctx, x0 + 0.6, y0 + 1.0, x1 - x0, y1 - y0, 1.5);
+    ctx.fill();
+    // chi tiết thấp vẽ trước, cao vẽ sau (shape đã xếp theo đỉnh)
+    for (const p of sh) {
+      const x = p.x - p.w / 2, y = -p.y - p.l / 2, m = Math.min(p.w, p.l);
+      const col = p.type === 'touchled' && r.led ? r.led : p.color;
+      ctx.fillStyle = col;
+      roundRect(ctx, x, y, p.w, p.l, p.round ? m * 0.45 : Math.min(0.5, m * 0.3));
+      ctx.fill();
+      ctx.strokeStyle = shade(col, -0.35); ctx.lineWidth = 0.3; ctx.stroke();
+      if (p.type === 'brain') {
+        let w = p.w * 0.78, h = w * 108 / 160;
+        if (h > p.l * 0.6) { h = p.l * 0.6; w = h * 160 / 108; }
+        const cx = p.x, cy = -p.y - p.l * 0.12;
+        ctx.fillStyle = '#15181D';
+        roundRect(ctx, cx - w / 2 - 0.3, cy - h / 2 - 0.3, w + 0.6, h + 0.6, 0.4); ctx.fill();
+        ctx.drawImage(this.screenCanvas(world.screen), cx - w / 2, cy - h / 2, w, h);
+      }
+    }
+    // mũi tên nhỏ chỉ phía trước robot
+    ctx.fillStyle = 'rgba(5, 150, 105, 0.85)';
+    ctx.beginPath(); ctx.moveTo(0, y0 - 2.4); ctx.lineTo(-1.4, y0 - 0.8); ctx.lineTo(1.4, y0 - 0.8); ctx.closePath(); ctx.fill();
+  }
+
   drawRobot(ctx, world, s, now) {
     const r = world.robot;
     const [sx, sy] = this.toScreen(r.x, r.y);
@@ -717,6 +752,7 @@ export class Stage {
     ctx.translate(sx, sy);
     ctx.rotate(r.heading * DEG);
     ctx.scale(s, s);
+    if (this.buildShape) { this.drawBuilt(ctx, world, r); ctx.restore(); return; }
     // bóng đổ
     ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
     ctx.beginPath();

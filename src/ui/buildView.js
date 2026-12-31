@@ -52,11 +52,11 @@ function trayIcon(part) {
 
 export class BuildView {
   // opts: { getBuild(), onSave(build), onHome(), onTry(), load3D() -> Promise<{BuildView3D, FreeBuild3D}>, webgl: bool,
-  //         getGarage(), saveGarage(g), getMode(), setMode(m) }  — bản 2.21.0-beta.27: thẻ Lắp tự do / Lắp theo hướng dẫn
+  //         getGarage(), saveGarage(g), getMode(), setMode(m), onTryFree(robotId) }  — bản 2.21.0-beta.27: thẻ Lắp tự do / Lắp theo hướng dẫn
   constructor(el, opts) {
     this.el = el;
     this.opts = opts;
-    this.free = new FreeBuildView({ getGarage: opts.getGarage, saveGarage: opts.saveGarage, load3D: () => opts.load3D(), webgl: opts.webgl });
+    this.free = new FreeBuildView({ getGarage: opts.getGarage, saveGarage: opts.saveGarage, load3D: () => opts.load3D(), webgl: opts.webgl, onTry: (id) => opts.onTryFree && opts.onTryFree(id) });
     this.bmode = opts.getMode && opts.getMode() === 'guide' ? 'guide' : opts.webgl === false ? 'guide' : 'free';
     if (opts.getMode && opts.getMode() === 'free') this.bmode = 'free';
     this.armed = null;          // linh kiện đang chọn (bước gắn)

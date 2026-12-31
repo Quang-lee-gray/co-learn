@@ -108,6 +108,7 @@ export class FreeBuildView {
           <select class="fb-robot" aria-label="${escapeHtml(t('fb.robot'))}">${robots}</select>
           <button class="btn btn-ghost fb-btn" data-fb="newRobot" ${g.robots.length >= MAX_ROBOTS ? 'disabled' : ''} title="${escapeHtml(g.robots.length >= MAX_ROBOTS ? t('fb.maxRobots', { n: MAX_ROBOTS }) : t('fb.newRobot'))}">${icon('plus', 16)}<span>${escapeHtml(t('fb.newRobot'))}</span></button>
           <button class="btn btn-ghost fb-btn" data-fb="delRobot" ${r ? '' : 'disabled'}>${icon('trash', 16)}<span>${escapeHtml(t('fb.delRobot'))}</span></button>
+          <button class="btn btn-primary fb-btn fb-try" data-fb="try" ${this.parts.length ? '' : 'disabled'} title="${escapeHtml(t('fb.tryHint'))}">${icon('play', 16)}<span>${escapeHtml(t('fb.try'))}</span></button>
           <span class="fb-tools">${tool('rotate', 'rotateCw', 'rotate')}${tool('flip', 'flipV', 'flip')}${tool('anchor', 'target', 'anchor')}${tool('delete', 'trash', 'delete')}${tool('undo', 'undo', 'undo')}${tool('redo', 'redo', 'redo')}</span>
           <span class="fb-count">${escapeHtml(t('fb.count', { n: this.parts.length, max: MAX_PARTS }))}</span>
         </div>
@@ -135,7 +136,7 @@ export class FreeBuildView {
   updateTools() {
     const set = (act, on) => { const b = this.el.querySelector(`[data-fb="${act}"]`); if (b) b.disabled = !on; };
     set('rotate', !!this.armed); set('flip', !!this.armed); set('anchor', !!this.armed && CATALOG[this.armed].holes.length > 1);
-    set('delete', !!this.selected); set('undo', this.hist.canUndo); set('redo', this.hist.canRedo);
+    set('delete', !!this.selected); set('undo', this.hist.canUndo); set('redo', this.hist.canRedo); set('try', this.parts.length > 0);
     const cnt = this.el.querySelector('.fb-count');
     if (cnt) cnt.textContent = t('fb.count', { n: this.parts.length, max: MAX_PARTS });
   }
@@ -351,6 +352,7 @@ export class FreeBuildView {
       this.save(g); this.syncHistory(true); this.selected = null; this.render();
     } else if (act === 'rotate' || act === 'flip' || act === 'anchor') this.tweak(act);
     else if (act === 'delete') this.removeSelected();
+    else if (act === 'try') { const r = activeRobot(this.garage); if (r && this.opts.onTry) this.opts.onTry(r.id); }
     else if (act === 'undo') this.undo();
     else if (act === 'redo') this.redo();
   }

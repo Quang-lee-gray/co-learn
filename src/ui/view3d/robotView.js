@@ -666,7 +666,8 @@ export class RobotView3D {
     this.dirty = trailPending;
     this.ensureSolids();
     this.syncObjects();
-    updateRobot(this.robot, robotPose(r), !!(w.objects.length || r.holding !== null), w.screen);
+    updateRobot(this.robot, robotPose(r), !this.custom && !!(w.objects.length || r.holding !== null), w.screen);
+    if (this.custom) for (const [m, base] of this.customLed) { const c = r.led || base; if (m.userData.c !== c) { m.userData.c = c; m.color.set(c); m.emissive.set(r.led || '#000000'); m.emissiveIntensity = r.led ? 0.8 : 0; } }
     if (this.sun.castShadow) {
       // đèn chính đi theo robot (cùng hướng chiếu) để khung bóng đổ nhỏ mà nét
       const gp = this.robot.group.position;
@@ -693,6 +694,7 @@ export class RobotView3D {
   stats() {
     const g = this.robot.group;
     return {
+      custom: this.custom ? this.custom.children.length : 0,
       mode: this.mode, renders: this.renders,
       robot: { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2), yaw: +g.rotation.y.toFixed(4), visible: g.visible },
       camera: this.camera.position.toArray().map((v) => +v.toFixed(1)),
@@ -703,6 +705,46 @@ export class RobotView3D {
       trailDrawn: this.trailDrawn || 0,
       wheels: (this.robot.parts.wheels || []).map((w) => ({ side: w.side, angle: +w.angle.toFixed(3), rx: +w.wheel.rotation.x.toFixed(3) })),
     };
+  }
+
+  // robot em lắp trong Xưởng (bản 2.21.0-beta.29): khối hộp / trụ theo hình chiếu (cm) — null = robot chuẩn.
+  // Trong khung robot: x phải, y lên, phía trước là −z.
+  setBuildShape(shape) {
+    const list = shape && shape.length ? shape : null;
+    const key = list ? JSON.stringify(list.map((p) => [p.id, p.x, p.y, p.z, p.w, p.l, p.h, p.color])) : '';
+    if (key === (this.customKey || '')) return;
+    this.customKey = key;
+    const g = this.robot.group;
+    if (this.custom) {
+      g.remove(this.custom);
+      this.custom.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+      this.custom = null;
+    }
+    if (!this.stdKids) this.stdKids = g.children.slice();
+    for (const c of this.stdKids) c.visible = !list && !(c === this.robot.parts.blob && this.shadowCatcher);
+    this.customLed = [];
+    if (list) {
+      const cg = new Group();
+      for (const p of list) {
+        const mat = new MeshStandardMaterial({ color: p.color, roughness: 0.5, metalness: 0.05 });
+        let geo;
+        const dims = [p.w, p.h, p.l];
+        if (p.round) {
+          const thin = dims.indexOf(Math.min(...dims));
+          const rad = Math.max(...dims.filter((_, i) => i !== thin)) / 2;
+          geo = new CylinderGeometry(rad, rad, dims[thin], this.cad ? 28 : 14);
+          if (thin === 0) geo.rotateZ(Math.PI / 2); else if (thin === 2) geo.rotateX(Math.PI / 2);
+        } else geo = this.cad ? new RoundedBoxGeometry(p.w, p.h, p.l, 2, Math.min(0.25, Math.min(...dims) * 0.2)) : new BoxGeometry(p.w, p.h, p.l);
+        const m = new Mesh(geo, mat);
+        m.position.set(p.x, p.z + p.h / 2, -p.y);
+        if (this.cad) m.castShadow = true;
+        if (p.type === 'touchled') this.customLed.push([mat, p.color]);
+        cg.add(m);
+      }
+      this.custom = cg;
+      g.add(cg);
+    }
+    this.dirty = true;
   }
 
   snapshot() {

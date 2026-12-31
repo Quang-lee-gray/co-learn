@@ -3892,3 +3892,7 @@ html[data-lite] .rscreen { animation: none; box-shadow: 0 4px 10px rgba(15, 23, 
 .fb-warns li.ok { background: #ECFDF5; color: #047857; }
 [data-theme="dark"] .fb-warns li { background: rgba(249, 115, 22, .14); color: #FDBA74; }
 [data-theme="dark"] .fb-warns li.ok { background: rgba(16, 185, 129, .14); color: #6EE7B7; }
+/* robot trên sân Dự án (bản 2.21.0-beta.29) */
+.robot-pick { flex: 0 1 160px; }
+.robot-pick[hidden] { display: none !important; }
+.fb-try { margin-left: 4px; }
