@@ -114,10 +114,12 @@ export function planAttach(parts, type, { partId, hole }, { anchor = 0, spin = 0
 }
 
 // Chốt / trục xuyên lỗ: song song, lệch tâm < 0,05, đoạn chồng ≥ nửa chiều sâu lỗ. Chốt không qua lỗ vuông.
-function pierced(fast, part) {
+// piercings(): các lỗ của `part` mà chốt / trục `fast` xuyên qua (holes = worldHoles(part) tính sẵn, nếu có).
+export function piercings(fast, part, holes = worldHoles(part)) {
   const fc = CATALOG[fast.type].fastener;
   const f = rotApply(fast.rot, AX.z);
-  for (const h of worldHoles(part)) {
+  const out = [];
+  for (const h of holes) {
     if (fc.kind === 'pin' && h.shape === 'square') continue;
     if (Math.abs(Math.abs(dot(h.axis, f)) - 1) > 1e-9) continue;
     const v = sub(h.p, fast.pos);
@@ -125,10 +127,11 @@ function pierced(fast, part) {
     const off = sub(v, mul(f, t));
     if (Math.hypot(...off) >= 0.05) continue;
     const lo = Math.max(t - h.d / 2, -fc.len / 2), hi = Math.min(t + h.d / 2, fc.len / 2);
-    if (hi - lo >= h.d / 2 - 1e-9) return true;
+    if (hi - lo >= h.d / 2 - 1e-9) out.push(h);
   }
-  return false;
+  return out;
 }
+const pierced = (fast, part) => piercings(fast, part).length > 0;
 
 export function fixation(parts) {
   const solids = parts.filter((p) => !isFastener(p));
