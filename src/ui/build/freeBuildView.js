@@ -1,0 +1,355 @@
+// Xưởng VEX IQ tự do (bản 2.21.0-beta.27): lắp robot theo ý mình trong 3D.
+// Trái: thư viện linh kiện (tìm kiếm + lọc theo nhóm). Giữa: bàn lắp 3D — chọn linh kiện, rê chuột tới một lỗ của chi tiết
+// đã có (hình mờ xanh = gắn được, đỏ = không), bấm để gắn; chi tiết đầu tiên đặt lên bàn. R xoay · F lật · H đổi lỗ bám ·
+// Delete xoá · Ctrl+Z / Ctrl+Y hoàn tác / làm lại. Chi tiết chưa có chốt / trục xuyên qua thì có viền cam.
+// Mỗi bạn lưu tối đa 5 robot (src/robot/garage.js), mỗi robot tối đa 400 chi tiết.
+import { t, getLang } from '../i18n.js';
+import { escapeHtml, confirmDialog } from '../dialogs.js';
+import { icon } from '../icons.js';
+import { CATALOG, GROUPS, PART_TYPES, PALETTE, MAX_PARTS } from '../../robot/parts.js';
+import { planAttach, planFloor, fixation, worldHoles } from '../../robot/assembly.js';
+import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, selectRobot, createHistory, MAX_ROBOTS } from '../../robot/garage.js';
+
+export const partName = (type) => { const c = CATALOG[type]; return c ? (c.name[getLang()] || c.name.vi) : type; };
+
+// hình nhỏ trong thư viện (SVG đơn giản theo nhóm)
+function libIcon(type) {
+  const c = CATALOG[type], col = PALETTE[c.color], ink = '#2A2F36';
+  let body = '';
+  if (c.group === 'beam' || c.group === 'plate') {
+    const [w, l] = c.size, k = 20 / Math.max(w, l, 4), W = l * k, H = w * k;
+    let dots = '';
+    const nx = Math.min(l, 10), ny = Math.min(w, 6);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) dots += `<circle cx="${12 - W / 2 + (i + 0.5) * (W / nx)}" cy="${12 - H / 2 + (j + 0.5) * (H / ny)}" r="${Math.min(1.1, (W / nx) * 0.28)}" fill="${ink}"/>`;
+    body = `<rect x="${12 - W / 2}" y="${12 - H / 2}" width="${W}" height="${H}" rx="1.6" fill="${col}" stroke="${ink}" stroke-width=".6"/>${dots}`;
+  } else if (c.group === 'angle') body = `<path d="M5 6h4v9h10v4H5z" fill="${col}" stroke="${ink}" stroke-width=".7"/><circle cx="7" cy="9" r="1" fill="${ink}"/><circle cx="12" cy="17" r="1" fill="${ink}"/><circle cx="16" cy="17" r="1" fill="${ink}"/>`;
+  else if (c.fastener && c.fastener.kind === 'pin') body = `<rect x="10" y="${12 - c.fastener.len * 3.5}" width="4" height="${c.fastener.len * 7}" rx="2" fill="${col}" stroke="${ink}" stroke-width=".6"/><rect x="8.6" y="11.2" width="6.8" height="1.6" rx=".8" fill="#F5F5F4" stroke="${ink}" stroke-width=".4"/>`;
+  else if (type.startsWith('standoff')) body = `<rect x="9.5" y="${12 - c.size[2] * 2.2}" width="5" height="${c.size[2] * 4.4}" rx="1" fill="${col}" stroke="${ink}" stroke-width=".6"/>`;
+  else if (c.fastener) body = `<rect x="11" y="${12 - c.fastener.len * 1.6}" width="2" height="${c.fastener.len * 3.2}" fill="${col}" stroke="${ink}" stroke-width=".5"/>`;
+  else if (type === 'collar') body = `<circle cx="12" cy="12" r="6" fill="${col}" stroke="${ink}" stroke-width=".7"/><rect x="10.5" y="10.5" width="3" height="3" fill="#E5E7EB"/>`;
+  else if (c.group === 'gear') {
+    const n = Math.min(c.func.gear.teeth, 24), R = 4 + c.size[0] * 1.4, r = R - 1.6;
+    const pts = Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r : R; return `${(12 + rr * Math.cos(a)).toFixed(2)},${(12 + rr * Math.sin(a)).toFixed(2)}`; }).join(' ');
+    body = `<polygon points="${pts}" fill="${col}" stroke="${ink}" stroke-width=".6"/><rect x="10.6" y="10.6" width="2.8" height="2.8" fill="${ink}"/>`;
+  } else if (c.group === 'wheel') { const R = 5 + c.size[0] * 0.6; body = `<circle cx="12" cy="12" r="${R}" fill="#22262C"/><circle cx="12" cy="12" r="${R * 0.6}" fill="#E5E7EB"/><circle cx="12" cy="12" r="${R * 0.25}" fill="#16A34A"/>`; }
+  else {
+    const mark = { motor: '<circle cx="12" cy="12" r="3" fill="#16A34A"/>', brain: '<rect x="7" y="7" width="10" height="5" rx="1" fill="#111827"/>', battery: '<rect x="10" y="5" width="4" height="2" fill="#22262C"/>', optical: '<circle cx="12" cy="12" r="2.5" fill="#E5E7EB"/>', distance: '<circle cx="9.5" cy="12" r="2" fill="#E5E7EB"/><circle cx="14.5" cy="12" r="2" fill="#E5E7EB"/>', bumper: '<rect x="6" y="6" width="12" height="3" rx="1" fill="#DC2626"/>', touchled: '<circle cx="12" cy="12" r="4" fill="#FDE68A" stroke="#F59E0B"/>' }[type] || '';
+    body = `<rect x="5" y="5" width="14" height="14" rx="2.5" fill="${type === 'bumper' ? '#3E4652' : col}" stroke="${ink}" stroke-width=".7"/>${mark}`;
+  }
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/x/g, '×').replace(/\s+/g, ' ').trim();
+
+export class FreeBuildView {
+  // opts: { getGarage(), saveGarage(g), load3D() -> Promise<{FreeBuild3D}>, webgl: bool }
+  constructor(opts) {
+    this.opts = opts;
+    this.el = document.createElement('div');
+    this.el.className = 'fb';
+    this.host3d = document.createElement('div');
+    this.host3d.className = 'fb-3d';
+    this.armed = null;
+    this.att = { anchor: 0, spin: 0, flip: false };
+    this.target = null;
+    this.ghost = null;
+    this.selected = null;
+    this.msg = null;
+    this.group = 'all';
+    this.query = '';
+    this.loose = [];
+    this.hist = createHistory();
+    this.histRobot = null;
+    this.view3d = null;
+    this.bind();
+  }
+
+  get garage() { return normalizeGarage(this.opts.getGarage()); }
+  get robot() { return activeRobot(this.garage); }
+  get parts() { return this.robot ? this.robot.parts : []; }
+
+  save(g) { this.opts.saveGarage(g); }
+
+  open() {
+    let g = this.garage;
+    if (!g.robots.length) { g = newRobot(g, '', Date.now()); this.save(g); }
+    this.syncHistory(true);
+    this.armed = null; this.ghost = null; this.target = null; this.msg = null; this.selected = null;
+    this.render();
+  }
+
+  syncHistory(force) {
+    const r = this.robot;
+    if (!r) return;
+    if (force || this.histRobot !== r.id) { this.hist.reset(r.parts); this.histRobot = r.id; }
+  }
+
+  render() {
+    const g = this.garage, r = this.robot;
+    const lib = PART_TYPES.map((tp) => `<button class="fb-lib-item ${this.armed === tp ? 'on' : ''}" data-part="${tp}" data-group="${CATALOG[tp].group}" aria-pressed="${this.armed === tp}" title="${escapeHtml(partName(tp))}">${libIcon(tp)}<span>${escapeHtml(partName(tp))}</span></button>`).join('');
+    const groups = ['all', ...GROUPS].map((gr) => `<button class="fb-group ${this.group === gr ? 'on' : ''}" data-group="${gr}" aria-pressed="${this.group === gr}">${escapeHtml(t('fb.group.' + gr))}</button>`).join('');
+    const robots = g.robots.map((x) => `<option value="${x.id}"${x.id === g.active ? ' selected' : ''}>${escapeHtml(x.name)}</option>`).join('');
+    const tool = (act, ic, key) => `<button class="fb-tool" data-fb="${act}" title="${escapeHtml(t('fb.' + key))}" aria-label="${escapeHtml(t('fb.' + key))}">${icon(ic, 17)}</button>`;
+    this.el.innerHTML = `
+      <aside class="fb-lib" aria-label="${escapeHtml(t('fb.lib'))}">
+        <label class="fb-search-wrap">${icon('search', 16)}<input class="fb-search" type="search" placeholder="${escapeHtml(t('fb.search'))}" value="${escapeHtml(this.query)}" aria-label="${escapeHtml(t('fb.search'))}"></label>
+        <div class="fb-groups">${groups}</div>
+        <div class="fb-lib-grid">${lib}</div>
+      </aside>
+      <section class="fb-bench">
+        <div class="fb-bar">
+          <select class="fb-robot" aria-label="${escapeHtml(t('fb.robot'))}">${robots}</select>
+          <button class="btn btn-ghost fb-btn" data-fb="newRobot" ${g.robots.length >= MAX_ROBOTS ? 'disabled' : ''} title="${escapeHtml(g.robots.length >= MAX_ROBOTS ? t('fb.maxRobots', { n: MAX_ROBOTS }) : t('fb.newRobot'))}">${icon('plus', 16)}<span>${escapeHtml(t('fb.newRobot'))}</span></button>
+          <button class="btn btn-ghost fb-btn" data-fb="delRobot" ${r ? '' : 'disabled'}>${icon('trash', 16)}<span>${escapeHtml(t('fb.delRobot'))}</span></button>
+          <span class="fb-tools">${tool('rotate', 'rotateCw', 'rotate')}${tool('flip', 'flipV', 'flip')}${tool('anchor', 'target', 'anchor')}${tool('delete', 'trash', 'delete')}${tool('undo', 'undo', 'undo')}${tool('redo', 'redo', 'redo')}</span>
+          <span class="fb-count">${escapeHtml(t('fb.count', { n: this.parts.length, max: MAX_PARTS }))}</span>
+        </div>
+        <div class="fb-view" data-slot="fb3d">${this.opts.webgl === false ? `<p class="fb-nogl">${escapeHtml(t('fb.noWebgl'))}</p>` : ''}</div>
+        <div class="fb-status"><p class="fb-msg" role="status" aria-live="polite"></p><p class="fb-warn"></p></div>
+      </section>`;
+    this.filter();
+    this.updateTools();
+    this.mount3d();
+    this.updateStatus();
+  }
+
+  filter() {
+    const q = fold(this.query);
+    for (const b of this.el.querySelectorAll('.fb-lib-item')) {
+      const tp = b.dataset.part, c = CATALOG[tp];
+      const okG = this.group === 'all' || c.group === this.group;
+      const okQ = !q || fold(c.name.vi).includes(q) || fold(c.name.en).includes(q) || fold(tp).includes(q);
+      b.hidden = !(okG && okQ);
+    }
+  }
+
+  updateTools() {
+    const set = (act, on) => { const b = this.el.querySelector(`[data-fb="${act}"]`); if (b) b.disabled = !on; };
+    set('rotate', !!this.armed); set('flip', !!this.armed); set('anchor', !!this.armed && CATALOG[this.armed].holes.length > 1);
+    set('delete', !!this.selected); set('undo', this.hist.canUndo); set('redo', this.hist.canRedo);
+    const cnt = this.el.querySelector('.fb-count');
+    if (cnt) cnt.textContent = t('fb.count', { n: this.parts.length, max: MAX_PARTS });
+  }
+
+  updateStatus() {
+    const m = this.el.querySelector('.fb-msg'), w = this.el.querySelector('.fb-warn');
+    if (!m) return;
+    let text = this.msg;
+    if (!text) {
+      if (this.armed) text = this.ghost && !this.ghost.ok && this.ghost.reason ? this.why(this.ghost.reason) : this.parts.length ? t('fb.hint.armed') : t('fb.hint.floor', { part: partName(this.armed) });
+      else if (this.selected) { const p = this.parts.find((x) => x.id === this.selected); text = p ? t('fb.selected', { part: partName(p.type) }) : ''; }
+      else text = this.parts.length ? t('fb.hint.idle') : t('fb.hint.empty');
+    }
+    m.textContent = text;
+    m.classList.toggle('bad', !!(this.armed && this.ghost && !this.ghost.ok));
+    w.textContent = this.loose.length ? t('fb.loose', { n: this.loose.length }) : '';
+  }
+
+  why(reason) { return t('fb.why.' + reason, { max: MAX_PARTS }); }
+
+  // ---------- 3D ----------
+  mount3d() {
+    const slot = this.el.querySelector('[data-slot="fb3d"]');
+    if (!slot || this.opts.webgl === false) return;
+    slot.appendChild(this.host3d);
+    if (this.view3d) { this.view3d.setActive(true); this.view3d.resize(); this.refresh3d(); return; }
+    if (this.loading) return;
+    this.loading = true;
+    this.opts.load3D().then((mod) => {
+      this.loading = false;
+      if (!mod || !mod.FreeBuild3D) return;
+      this.view3d = new mod.FreeBuild3D(this.host3d, { onPointer: (kind, info) => this.pointer(kind, info) });
+      this.refresh3d();
+    }).catch(() => { this.loading = false; this.opts.webgl = false; this.render(); });
+  }
+
+  refresh3d() {
+    const parts = this.parts;
+    this.loose = fixation(parts).loose;
+    if (this.selected && !parts.some((p) => p.id === this.selected)) this.selected = null;
+    if (this.view3d) {
+      this.view3d.setParts(parts, { loose: this.loose, selected: this.selected });
+      this.view3d.setGhost(this.ghost ? this.ghost.part : null, this.ghost ? this.ghost.ok : true);
+    }
+  }
+
+  plan(info) {
+    if (!this.armed || !info) return null;
+    const parts = this.parts;
+    if (!parts.length) return info.floor ? planFloor(parts, this.armed, info.floor.x, info.floor.y, { spin: this.att.spin }) : null;
+    if (info.hole === undefined) return null;
+    return planAttach(parts, this.armed, { partId: info.partId, hole: info.hole }, { ...this.att, side: info.side });
+  }
+
+  showGhost() {
+    const r = this.plan(this.target);
+    this.ghost = r && r.part ? { part: r.part, ok: r.ok, reason: r.reason } : null;
+    if (this.view3d) this.view3d.setGhost(this.ghost ? this.ghost.part : null, this.ghost ? this.ghost.ok : true);
+    this.msg = null;
+    this.updateStatus();
+  }
+
+  pointer(kind, info) {
+    if (kind === 'move') {
+      if (!this.armed) return;
+      this.target = info;
+      this.showGhost();
+      return;
+    }
+    if (this.armed) {
+      this.target = info;
+      const r = this.plan(info);
+      if (!r) return;
+      if (!r.ok) { this.showGhost(); this.msg = this.why(r.reason); this.updateStatus(); this.shake(); return; }
+      this.addPart(r.part);
+      return;
+    }
+    this.selected = info && info.partId ? info.partId : null;
+    this.msg = null;
+    this.refresh3d();
+    this.updateTools();
+    this.updateStatus();
+  }
+
+  nextId() {
+    let n = 0;
+    for (const p of this.parts) { const m = /^p([0-9a-z]+)$/.exec(p.id); if (m) n = Math.max(n, parseInt(m[1], 36)); }
+    return 'p' + (n + 1).toString(36);
+  }
+
+  addPart(part) {
+    const p = { id: this.nextId(), type: part.type, pos: part.pos, rot: part.rot, color: CATALOG[part.type].color };
+    this.commit([...this.parts, p]);
+    this.ghost = null;
+    if (this.view3d) this.view3d.setGhost(null);
+    this.msg = t('fb.added', { part: partName(p.type) });
+    this.updateStatus();
+    return p.id;
+  }
+
+  commit(parts, { push = true } = {}) {
+    const r = this.robot;
+    if (!r) return;
+    if (push) this.hist.push(parts);
+    this.save(setParts(this.garage, r.id, parts, Date.now()));
+    this.refresh3d();
+    this.updateTools();
+    this.updateStatus();
+  }
+
+  undo() { const s = this.hist.undo(); if (s) { this.msg = null; this.commit(s, { push: false }); } }
+  redo() { const s = this.hist.redo(); if (s) { this.msg = null; this.commit(s, { push: false }); } }
+
+  removeSelected() {
+    const p = this.parts.find((x) => x.id === this.selected);
+    if (!p) return;
+    this.selected = null;
+    this.commit(this.parts.filter((x) => x.id !== p.id));
+    this.msg = t('fb.deleted', { part: partName(p.type) });
+    this.updateStatus();
+  }
+
+  arm(type) {
+    this.armed = this.armed === type ? null : type;
+    this.att = { anchor: 0, spin: 0, flip: false };
+    this.ghost = null; this.target = null; this.msg = null; this.selected = null;
+    for (const b of this.el.querySelectorAll('.fb-lib-item')) { const on = b.dataset.part === this.armed; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    this.refresh3d();
+    this.updateTools();
+    this.updateStatus();
+  }
+
+  tweak(kind) {
+    if (!this.armed) return;
+    if (kind === 'rotate') this.att.spin = (this.att.spin + 1) % 4;
+    else if (kind === 'flip') this.att.flip = !this.att.flip;
+    else if (kind === 'anchor') this.att.anchor = (this.att.anchor + 1) % Math.max(1, CATALOG[this.armed].holes.length);
+    this.showGhost();
+  }
+
+  shake() {
+    const b = this.el.querySelector('.fb-bench');
+    if (!b) return;
+    b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  }
+
+  async action(act) {
+    const now = Date.now();
+    if (act === 'newRobot') { this.save(newRobot(this.garage, '', now)); this.syncHistory(true); this.selected = null; this.render(); }
+    else if (act === 'delRobot') {
+      const r = this.robot;
+      if (!r || !(await confirmDialog(t('fb.delRobot'), t('fb.delRobotBody', { name: r.name })))) return;
+      let g = deleteRobot(this.garage, r.id, now);
+      if (!g.robots.length) g = newRobot(g, '', now + 1);
+      this.save(g); this.syncHistory(true); this.selected = null; this.render();
+    } else if (act === 'rotate' || act === 'flip' || act === 'anchor') this.tweak(act);
+    else if (act === 'delete') this.removeSelected();
+    else if (act === 'undo') this.undo();
+    else if (act === 'redo') this.redo();
+  }
+
+  bind() {
+    const el = this.el;
+    el.addEventListener('click', (e) => {
+      const item = e.target.closest('.fb-lib-item');
+      if (item) { this.arm(item.dataset.part); return; }
+      const gr = e.target.closest('.fb-group');
+      if (gr) {
+        this.group = gr.dataset.group;
+        for (const b of el.querySelectorAll('.fb-group')) { const on = b.dataset.group === this.group; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+        this.filter();
+        return;
+      }
+      const a = e.target.closest('[data-fb]');
+      if (a && !a.disabled) this.action(a.dataset.fb);
+    });
+    el.addEventListener('input', (e) => { if (e.target.classList.contains('fb-search')) { this.query = e.target.value; this.filter(); } });
+    el.addEventListener('change', (e) => {
+      if (!e.target.classList.contains('fb-robot')) return;
+      this.save(selectRobot(this.garage, e.target.value));
+      this.syncHistory(true); this.selected = null; this.ghost = null; this.render();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (!el.isConnected || !el.offsetParent) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      if (document.querySelector('.modal-backdrop')) return;
+      const k = e.key.toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); this.undo(); }
+      else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); this.redo(); }
+      else if (mod || e.altKey) return;
+      else if (k === 'r' || k === 'f' || k === 'h') { if (this.armed) { e.preventDefault(); this.tweak({ r: 'rotate', f: 'flip', h: 'anchor' }[k]); } }
+      else if (k === 'delete' || k === 'backspace') { if (this.selected) { e.preventDefault(); this.removeSelected(); } }
+      else if (k === 'escape') { if (this.armed) this.arm(this.armed); else if (this.selected) { this.selected = null; this.refresh3d(); this.updateTools(); this.updateStatus(); } }
+    });
+  }
+
+  leave() { if (this.view3d) this.view3d.setActive(false); }
+  enter() { if (this.view3d) this.view3d.setActive(true); }
+
+  // ---------- hook kiểm thử ----------
+  testHooks() {
+    return {
+      garage: () => JSON.parse(JSON.stringify(this.garage)),
+      state: () => ({
+        ready: !!this.view3d, armed: this.armed, parts: JSON.parse(JSON.stringify(this.parts)), loose: [...this.loose], selected: this.selected,
+        robot: this.robot && this.robot.id, ghost: this.ghost ? { rot: this.ghost.part.rot, pos: this.ghost.part.pos, ok: this.ghost.ok, reason: this.ghost.reason || null } : null,
+        ghostOk: this.ghost ? this.ghost.ok : null, stats: this.view3d ? this.view3d.stats() : null,
+      }),
+      add: (type, at, att = {}) => {
+        const parts = this.parts;
+        const r = at ? planAttach(parts, type, at, { side: at.side, ...att }) : planFloor(parts, type, 0, 0, att);
+        return r.ok ? this.addPart(r.part) : null;
+      },
+      holePos: (id, hole, side = 1) => {
+        const p = this.parts.find((x) => x.id === id);
+        const h = p && worldHoles(p)[hole];
+        if (!h || !this.view3d) return null;
+        const s = side === 'top' ? (h.axis[2] < 0 ? -1 : 1) : side;
+        return this.view3d.holeScreenPos(id, hole, s);
+      },
+      floorPos: (x = 0, y = 0) => (this.view3d ? this.view3d.floorScreenPos(x, y) : null),
+    };
+  }
+}

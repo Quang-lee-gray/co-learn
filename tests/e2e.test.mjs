@@ -1578,6 +1578,8 @@ test('Debug Rush + sổ tay khối lệnh (2.21.0-beta.10): code bị nguyền c
 test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VEX IQ, lắp theo hướng dẫn bằng hình mờ ở 3D và bản vẽ 2D, báo khi lắp sai, nối dây vào cổng; robot lắp xong dùng ở sân tự do và nút VEX IQ', () => withApp(async (page, problems) => {
   await page.waitForSelector('.home-hero');
   await page.click('.hero-build');
+  await page.waitForSelector('#build:not([hidden]) .bd-modes');
+  await page.click('.bd-modes [data-bmode="guide"]');
   await page.waitForSelector('#build:not([hidden]) .bd-tabs');
   ok((await page.textContent('.bd-step')).includes('Thanh dầm 1×15'), await page.textContent('.bd-step'));
   // 3D: bấm vào hình mờ đầu tiên sau khi chọn đúng linh kiện
@@ -1587,14 +1589,14 @@ test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VE
   const gp = await page.evaluate(() => window.__robonhi.buildGhostPos());
   ok(gp, 'có hình mờ 3D');
   await page.mouse.click(gp.x, gp.y);
-  await page.waitForFunction(() => (window.__robonhi.progress().robot || {}).step === 1);
+  await page.waitForFunction(() => ((window.__robonhi.progress().robot || {}).guide || {}).step === 1);
   await shot(page, '53-build-3d');
   // bản vẽ 2D: chọn sai linh kiện -> báo lỗi, chưa sang bước
   await page.click('.bd-tabs [data-mode="2d"]');
   await page.click('.bd-tray-item[data-part="pin"]');
   await page.click('.bd-view-2d .bd-item.ghost');
   ok((await page.textContent('.bd-msg')).includes('Bước này cần Thanh dầm 1×11'), await page.textContent('.bd-msg'));
-  eq(await api(page, () => window.__robonhi.progress().robot.step), 1);
+  eq(await api(page, () => window.__robonhi.progress().robot.guide.step), 1);
   // lắp hết các bước còn lại (bánh lớn) trên bản vẽ 2D, nối dây ở bảng nối dây
   const steps = await page.evaluate(() => window.__robonhi.buildGuide());
   for (const st of steps.slice(1)) {
@@ -1608,7 +1610,7 @@ test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VE
   }
   await page.waitForSelector('.bd-step.done');
   eq(await page.$$eval('.bd-view-2d .bd-wire', (e) => e.length), 6, '6 dây nối');
-  const robot = await api(page, () => window.__robonhi.progress().robot);
+  const robot = await api(page, () => window.__robonhi.progress().robot.guide);
   eq([robot.done, robot.wheel, robot.wires.motorL, robot.wires.motorR], [true, 'wheelL', 1, 6]);
   await shot(page, '54-build-2d');
   await page.click('.bd-tabs [data-mode="3d"]');
@@ -1628,6 +1630,144 @@ test('xưởng lắp ráp robot (2.21.0-beta.15): linh kiện cơ khí kiểu VE
   await page.keyboard.press('Escape');
   eq(problems, []);
 }, undefined, { seed: HOME }));
+
+// ---------- Xưởng VEX IQ tự do (bản 2.21.0-beta.27) ----------
+const fbState = (page) => page.evaluate(() => window.__robonhi.build.state());
+async function openFree(page) {
+  await page.waitForSelector('.home-hero');
+  await page.click('.hero-build');
+  await page.waitForSelector('#build:not([hidden]) .fb');
+  await page.waitForFunction(() => { const s = window.__robonhi.build.state(); return s && s.ready; }, null, { timeout: 20000 });
+}
+async function hoverClick(page, pos, wantOk = true) {
+  await page.mouse.move(pos.x - 3, pos.y - 3);
+  await page.mouse.move(pos.x, pos.y);
+  await page.waitForFunction((w) => { const s = window.__robonhi.build.state(); return s.ghostOk === w; }, wantOk, { timeout: 5000 });
+  const n = (await fbState(page)).parts.length;
+  await page.mouse.click(pos.x, pos.y);
+  if (wantOk) await page.waitForFunction((k) => window.__robonhi.build.state().parts.length === k + 1, n);
+}
+
+test('xưởng tự do: chọn dầm đặt lên bàn, gắn dầm thứ hai bằng cách bấm vào lỗ, cảnh báo chưa cắm chốt, cắm chốt thì hết', () => withApp(async (page, problems) => {
+  await openFree(page);
+  eq(await page.getAttribute('.bd-modes [data-bmode="free"]', 'aria-selected'), 'true', 'mặc định là Lắp tự do');
+  await page.fill('.fb-search', 'dầm 1×8');
+  eq(await page.$$eval('.fb-lib-item:not([hidden])', (e) => e.map((x) => x.dataset.part)), ['beam1x8']);
+  await page.fill('.fb-search', '');
+  await page.click('.fb-group[data-group="electronics"]');
+  ok((await page.$$eval('.fb-lib-item:not([hidden])', (e) => e.map((x) => x.dataset.part))).includes('motor'), 'lọc theo nhóm');
+  await page.click('.fb-group[data-group="all"]');
+  await page.click('.fb-lib-item[data-part="beam1x8"]');
+  await hoverClick(page, await api(page, () => window.__robonhi.build.floorPos(0, 0)));
+  const a = (await fbState(page)).parts[0];
+  eq([a.type, a.pos[2]], ['beam1x8', 0.25], 'đáy chạm bàn');
+  await page.click('.fb-lib-item[data-part="beam1x4"]');
+  await hoverClick(page, await api(page, (id) => window.__robonhi.build.holePos(id, 2, 'top'), a.id));
+  let st = await fbState(page);
+  eq(st.parts.length, 2);
+  ok((await page.textContent('.fb-warn')).includes('2 chi tiết chưa cắm chốt'), await page.textContent('.fb-warn'));
+  eq(st.loose.length, 2);
+  const b = st.parts[1];
+  await page.click('.fb-lib-item[data-part="pin1"]');
+  await hoverClick(page, await api(page, (id) => window.__robonhi.build.holePos(id, 0, 'top'), b.id));
+  st = await fbState(page);
+  eq([st.parts.length, st.loose], [3, []], 'cắm chốt: hết lỏng');
+  eq((await page.textContent('.fb-warn')).trim(), '');
+  ok((await page.textContent('.fb-count')).includes('3 / 400'));
+  await shot(page, '56-free-build');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: xoay / lật / đổi lỗ bám đổi hình mờ; chỗ chồng lên chi tiết khác thì đỏ và không gắn', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const a = await api(page, () => window.__robonhi.build.add('beam1x8', null));
+  await api(page, (id) => window.__robonhi.build.add('beam1x2', { partId: id, hole: 0, side: 1 }), a);
+  await page.click('.fb-lib-item[data-part="beam1x8"]');
+  const h = await api(page, (id) => window.__robonhi.build.holePos(id, 3, 'top'), a);
+  await page.mouse.move(h.x - 3, h.y - 3);
+  await page.mouse.move(h.x, h.y);
+  await page.waitForFunction(() => window.__robonhi.build.state().ghost);
+  const g0 = (await fbState(page)).ghost;
+  await page.keyboard.press('r');
+  await page.waitForFunction((r) => window.__robonhi.build.state().ghost.rot !== r, g0.rot);
+  const g1 = (await fbState(page)).ghost;
+  await page.keyboard.press('f');
+  await page.waitForFunction((r) => window.__robonhi.build.state().ghost.rot !== r, g1.rot);
+  const pos = JSON.stringify((await fbState(page)).ghost.pos);
+  await page.keyboard.press('h');
+  await page.waitForFunction((p) => JSON.stringify(window.__robonhi.build.state().ghost.pos) !== p, pos);
+  // tìm một hướng chồng lên dầm 1×2 (đỏ) và một hướng gắn được (xanh)
+  await page.keyboard.press('h');
+  const seen = new Set();
+  for (let i = 0; i < 8; i++) {
+    seen.add((await fbState(page)).ghostOk);
+    if (seen.size === 2 && (await fbState(page)).ghostOk === false) break;
+    await page.keyboard.press(i === 3 ? 'f' : 'r');
+    await page.waitForTimeout(60);
+  }
+  ok(seen.has(true) && seen.has(false), 'có hướng đỏ và hướng xanh');
+  while ((await fbState(page)).ghostOk !== false) { await page.keyboard.press('r'); await page.waitForTimeout(60); }
+  eq((await fbState(page)).ghost.reason, 'collide');
+  await page.mouse.click(h.x, h.y);
+  await page.waitForTimeout(200);
+  eq((await fbState(page)).parts.length, 2, 'không gắn khi đỏ');
+  ok((await page.textContent('.fb-msg')).includes('chồng'), await page.textContent('.fb-msg'));
+  await shot(page, '57-free-build-red');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: hoàn tác / làm lại / xoá bằng phím; tải lại trang vẫn còn robot', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const a = await api(page, () => window.__robonhi.build.add('beam1x8', null));
+  const b = await api(page, (id) => window.__robonhi.build.add('beam1x4', { partId: id, hole: 2, side: 1 }), a);
+  await api(page, (id) => window.__robonhi.build.add('beam1x2', { partId: id, hole: 7, side: 1 }), a);
+  eq((await fbState(page)).parts.length, 3);
+  await page.click('.fb-gl', { position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => window.__robonhi.build.state().parts.length === 2);
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => window.__robonhi.build.state().parts.length === 1);
+  await page.keyboard.press('Control+y');
+  await page.waitForFunction(() => window.__robonhi.build.state().parts.length === 2);
+  // chọn dầm b bằng chuột (không cầm linh kiện) rồi Delete
+  const hb = await api(page, (id) => window.__robonhi.build.holePos(id, 1, 'top'), b);
+  await page.mouse.click(hb.x, hb.y);
+  await page.waitForFunction((id) => window.__robonhi.build.state().selected === id, b);
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(() => window.__robonhi.build.state().parts.length === 1);
+  await page.waitForTimeout(1300);
+  await page.reload();
+  await page.waitForSelector('body.ready');
+  const g = await api(page, () => window.__robonhi.progress().robot);
+  eq([g.v, g.robots.length, g.robots[0].parts.length, g.robots[0].parts[0].id], [2, 1, 1, a], 'tải lại vẫn còn');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: tối đa 5 robot; đổi robot thì bàn lắp đổi theo', () => withApp(async (page, problems) => {
+  await openFree(page);
+  await api(page, () => window.__robonhi.build.add('beam1x8', null));
+  const first = (await fbState(page)).robot;
+  for (let i = 0; i < 4; i++) await page.click('[data-fb="newRobot"]');
+  eq(await page.$$eval('.fb-robot option', (o) => o.length), 5);
+  ok(await page.isDisabled('[data-fb="newRobot"]'), 'đủ 5 robot thì nút tắt');
+  eq((await fbState(page)).parts.length, 0, 'robot mới trống');
+  await page.selectOption('.fb-robot', first);
+  await page.waitForFunction(() => window.__robonhi.build.state().parts.length === 1);
+  eq((await fbState(page)).robot, first);
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
+test('xưởng tự do: máy yếu không vẽ lỗ nhưng bấm vào lỗ vẫn gắn được', () => withApp(async (page, problems) => {
+  await openFree(page);
+  await page.click('.fb-lib-item[data-part="beam1x8"]');
+  await hoverClick(page, await api(page, () => window.__robonhi.build.floorPos(0, 0)));
+  const a = (await fbState(page)).parts[0].id;
+  await page.click('.fb-lib-item[data-part="plate4x4"]');
+  await hoverClick(page, await api(page, (id) => window.__robonhi.build.holePos(id, 5, 'top'), a));
+  const st = await fbState(page);
+  eq([st.parts.length, st.stats.tier, st.stats.holesDrawn], [2, 'low', 0]);
+  eq(problems, []);
+}, undefined, { seed: HOME, init: () => { try { localStorage.setItem('rn.gfx', 'low'); } catch (_) { /* trang trống */ } } }));
 
 // ---------- Vượt ải – Đấu trường Code (bản 2.21.0-beta.22) ----------
 const PY_HOME = { level: 3, seed: { view: 'home', id: null } };

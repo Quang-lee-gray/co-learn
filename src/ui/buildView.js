@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import {
   PARTS, PART_ORDER, GUIDE, DEVICES, PORTS, isWheel, emptyBuild, normalizeBuild, tryStep, placedItems, ghostItems, deviceItem, portPos,
 } from '../robot/build.js';
+import { FreeBuildView } from './build/freeBuildView.js';
 
 export const WIRE_COLORS = { motorL: '#2F9E44', motorR: '#1971C2', optical: '#7048E8', touchled: '#F08C00', bumper: '#E03131', claw: '#495057' };
 const HOLE_PARTS = new Set(['beam15', 'beam11', 'plate11x15', 'plate6x8']);
@@ -50,10 +51,14 @@ function trayIcon(part) {
 }
 
 export class BuildView {
-  // opts: { getBuild(), onSave(build), onHome(), onTry(), load3D() -> Promise<{BuildView3D}>, webgl: bool }
+  // opts: { getBuild(), onSave(build), onHome(), onTry(), load3D() -> Promise<{BuildView3D, FreeBuild3D}>, webgl: bool,
+  //         getGarage(), saveGarage(g), getMode(), setMode(m) }  — bản 2.21.0-beta.27: thẻ Lắp tự do / Lắp theo hướng dẫn
   constructor(el, opts) {
     this.el = el;
     this.opts = opts;
+    this.free = new FreeBuildView({ getGarage: opts.getGarage, saveGarage: opts.saveGarage, load3D: () => opts.load3D(), webgl: opts.webgl });
+    this.bmode = opts.getMode && opts.getMode() === 'guide' ? 'guide' : opts.webgl === false ? 'guide' : 'free';
+    if (opts.getMode && opts.getMode() === 'free') this.bmode = 'free';
     this.armed = null;          // linh kiện đang chọn (bước gắn)
     this.device = null;         // thiết bị đang chọn (bước nối dây)
     this.msg = null;
@@ -64,7 +69,25 @@ export class BuildView {
 
   get build() { return normalizeBuild(this.opts.getBuild()); }
 
-  open() { this.armed = null; this.device = null; this.msg = null; this.render(); }
+  open() { this.armed = null; this.device = null; this.msg = null; this.freeFresh = true; this.render(); }
+
+  modesHtml() {
+    const tab = (m, ic) => `<button role="tab" data-bmode="${m}" aria-selected="${this.bmode === m}">${icon(ic, 16)}<span>${escapeHtml(t('fb.mode.' + m))}</span></button>`;
+    return `<div class="bd-modes" role="tablist" aria-label="${escapeHtml(t('build.title'))}">${tab('free', 'gear')}${tab('guide', 'list')}</div>`;
+  }
+
+  renderFree() {
+    this.el.innerHTML = `
+      <header class="bd-head">
+        <button class="btn btn-ghost" data-act="home">${icon('chevronLeft', 18)}<span>${escapeHtml(t('build.back'))}</span></button>
+        <h1>${icon('gear', 22)}<span>${escapeHtml(t('build.title'))}</span></h1>
+        ${this.modesHtml()}
+      </header>
+      <div class="bd-free-slot"></div>`;
+    this.el.querySelector('.bd-free-slot').appendChild(this.free.el);
+    if (this.freeFresh) { this.freeFresh = false; this.free.open(); } else this.free.render();
+    if (!this.bound) this.bind();
+  }
 
   partName(part) { return part === 'wheel' ? t('build.part.wheel') : t('build.part.' + part); }
 
@@ -81,6 +104,8 @@ export class BuildView {
   }
 
   render() {
+    if (this.bmode === 'free') { if (this.view3d) this.view3d.setActive(false); return this.renderFree(); }
+    this.free.leave();
     const b = this.build;
     const step = GUIDE[b.step];
     const pct = Math.round((b.step / GUIDE.length) * 100);
@@ -101,6 +126,7 @@ export class BuildView {
       <header class="bd-head">
         <button class="btn btn-ghost" data-act="home">${icon('chevronLeft', 18)}<span>${escapeHtml(t('build.back'))}</span></button>
         <h1>${icon('gear', 22)}<span>${escapeHtml(t('build.title'))}</span></h1>
+        ${this.modesHtml()}
         <div class="bd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${GUIDE.length}" aria-valuenow="${b.step}" aria-label="${escapeHtml(t('build.progress', { n: b.step, total: GUIDE.length }))}">
           <span>${escapeHtml(t('build.progress', { n: Math.min(b.step + (b.done ? 0 : 1), GUIDE.length), total: GUIDE.length }))}</span><i style="width:${pct}%"></i>
         </div>
@@ -190,6 +216,8 @@ export class BuildView {
         }
         return;
       }
+      const bm = e.target.closest('.bd-modes [data-bmode]');
+      if (bm) { if (bm.dataset.bmode !== this.bmode) { this.bmode = bm.dataset.bmode; if (this.opts.setMode) this.opts.setMode(this.bmode); this.render(); } return; }
       const tab = e.target.closest('.bd-tabs [data-mode]');
       if (tab && !tab.disabled) { this.mode = tab.dataset.mode; this.render(); return; }
       const tp = e.target.closest('.bd-tray-item');
@@ -271,6 +299,6 @@ export class BuildView {
     }).catch(() => { this.loading3d = false; this.mode = '2d'; this.opts.webgl = false; this.render(); });
   }
 
-  leave() { if (this.view3d) this.view3d.setActive(false); }
-  enter() { if (this.view3d && this.mode === '3d') this.view3d.setActive(true); }
+  leave() { if (this.view3d) this.view3d.setActive(false); this.free.leave(); }
+  enter() { if (this.bmode === 'free') this.free.enter(); else if (this.view3d && this.mode === '3d') this.view3d.setActive(true); }
 }

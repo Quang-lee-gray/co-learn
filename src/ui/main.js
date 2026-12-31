@@ -2346,6 +2346,11 @@ async function showBuild() {
       onTry: () => openFreePlay(),
       load3D: () => (webglSupported() ? load3D() : Promise.reject(new Error('webgl'))),
       webgl: webglSupported(),
+      // xưởng tự do (bản 2.21.0-beta.27): kho robot v2 trong progress.robot; nhớ thẻ đang chọn
+      getGarage: () => app.progress.robot,
+      saveGarage: (g) => { app.progress.robot = g; app.progress.updatedAt = Date.now(); saveProgress(app.profile.id, app.progress); },
+      getMode: () => app.settings.buildMode,
+      setMode: (m) => { app.settings.buildMode = m; saveSettings(); },
     });
   }
   app.buildView.open();
@@ -3497,6 +3502,14 @@ async function main() {
     buildGuide: () => JSON.parse(JSON.stringify(BUILD_GUIDE)),
     renderHome: () => renderHomeView(),
     buildGhostPos: () => (app.buildView && app.buildView.view3d ? app.buildView.view3d.ghostScreenPos(0) : null),
+    // xưởng tự do (bản 2.21.0-beta.27)
+    build: {
+      state: () => (app.buildView ? app.buildView.free.testHooks().state() : null),
+      garage: () => (app.buildView ? app.buildView.free.testHooks().garage() : null),
+      add: (type, at, att) => app.buildView.free.testHooks().add(type, at, att),
+      holePos: (id, hole, side) => app.buildView.free.testHooks().holePos(id, hole, side),
+      floorPos: (x, y) => app.buildView.free.testHooks().floorPos(x, y),
+    },
     generate: () => app.editor.generate(),
     // ở khu Level 3 (Python thuần) các hàm này làm việc với trình soạn / bộ chạy của khu đó
     getPython: () => (app.view === 'pylab' && app.pylab ? app.pylab.code() : ensurePyEditor().getDoc()),

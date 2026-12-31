@@ -158,7 +158,7 @@ function partMesh(it, ghostMat) {
 }
 
 // nền studio: trắng ở giữa, xám xanh rất nhạt ra rìa (như ảnh chụp sản phẩm)
-function studioBackdrop() {
+export function studioBackdrop() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256;
   const x = c.getContext('2d');
   const gr = x.createLinearGradient(0, 0, 0, 256);
@@ -169,7 +169,7 @@ function studioBackdrop() {
 }
 
 // lưới mảnh (mỗi ô = 1 lỗ, đậm hơn mỗi 5 ô), mờ dần ra rìa
-function gridTexture() {
+export function gridTexture() {
   const N = 40, px = 1024, c = document.createElement('canvas'); c.width = c.height = px;
   const x = c.getContext('2d');
   for (let i = 0; i <= N; i++) {
