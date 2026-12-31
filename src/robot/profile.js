@@ -46,7 +46,19 @@ export function buildProfile({ parts = [], wires = {}, chains = [] } = {}) {
       z: round3((b.min[2] - z0) * UNIT_CM), h: round3((b.max[2] - b.min[2]) * UNIT_CM),
       color: PALETTE[p.color] || PALETTE[c.color], round: !!(c.func && (c.func.wheel || c.func.gear || c.func.sprocket)),
     };
-  }).sort((s, t) => s.z + s.h - (t.z + t.h));
+  });
+  // bánh xích: dải cao su đen ôm hai nhông (hình chiếu từ trên xuống)
+  for (const ch of chains) {
+    if (ch.kind !== 'tread') continue;
+    const pa = byId.get(ch.a), pb = byId.get(ch.b);
+    if (!pa || !pb) continue;
+    const ba = partBox(pa), bb = partBox(pb);
+    const mn = [0, 1, 2].map((i) => Math.min(ba.min[i], bb.min[i])), mx = [0, 1, 2].map((i) => Math.max(ba.max[i], bb.max[i]));
+    const xc = (mn[0] + mx[0]) / 2;
+    shape.push({ id: 'tread:' + pa.id, type: 'tread', x: round3((xc - cx) * UNIT_CM), y: round3((cy - (mn[1] + mx[1]) / 2) * UNIT_CM),
+      w: round3(1 * UNIT_CM), l: round3((mx[1] - mn[1] + 0.4) * UNIT_CM), z: round3((mn[2] - 0.25 - z0) * UNIT_CM), h: round3((mx[2] - mn[2] + 0.5) * UNIT_CM), color: '#22262C', round: false });
+  }
+  shape.sort((s, t) => s.z + s.h - (t.z + t.h));
 
   return { kL, kR, drive, eye, bumper: !!a.go.bumper, ledBumper: !!a.go.ledBumper, claw: !!a.go.claw, shape };
 }

@@ -16,7 +16,7 @@ import { makeRenderer, gfx3d } from './common.js';
 import { studioBackdrop, gridTexture } from './buildView3d.js';
 import { CATALOG, PALETTE } from '../../robot/parts.js';
 import { partBox, worldHoles, isFastener } from '../../robot/assembly.js';
-import { makeGeos, partMatrix, toThree } from './partGeos.js';
+import { makeGeos, partMatrix, toThree, chainObject } from './partGeos.js';
 
 const toOurs = (v) => [v.x, v.z, v.y];
 
@@ -73,7 +73,9 @@ export class FreeBuild3D {
     this.ghost = new Group();
     this.marks = new Group();
     this.cables = new Group();
-    this.scene.add(this.model, this.ghost, this.marks, this.cables);
+    this.chains = new Group();
+    this.chainList = [];
+    this.scene.add(this.model, this.ghost, this.marks, this.cables, this.chains);
     this.wireList = [];
     this.ghostOk = new MeshBasicMaterial({ color: '#22C55E', transparent: true, opacity: 0.5, depthWrite: false });
     this.ghostBad = new MeshBasicMaterial({ color: '#EF4444', transparent: true, opacity: 0.5, depthWrite: false });
@@ -255,6 +257,14 @@ export class FreeBuild3D {
     this.dirty = true;
   }
 
+  // xích / bánh xích: list = [{ pa, pb, kind }] (chi tiết nhông, toạ độ xưởng)
+  setChains(list = []) {
+    for (const c of [...this.chains.children]) { this.chains.remove(c); c.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); }
+    this.chainList = list;
+    if (list.length) this.chains.add(chainObject(list, { low: this.low, lift: this.lift, mat: (c, k) => this.mat(c, k) }));
+    this.dirty = true;
+  }
+
   // hình mờ: part = { type, pos, rot } hoặc mảng nhiều chi tiết (null = ẩn), ok = xanh / đỏ
   setGhost(part, ok = true) {
     for (const c of [...this.ghost.children]) this.ghost.remove(c);
@@ -347,7 +357,7 @@ export class FreeBuild3D {
   }
 
   stats() {
-    return { tier: this.tier, instances: this.instances, drawCalls: this.renderer.info.render.calls, holesDrawn: this.holesDrawn, ghost: this.ghostState, wires: this.wireList.length };
+    return { tier: this.tier, instances: this.instances, drawCalls: this.renderer.info.render.calls, holesDrawn: this.holesDrawn, ghost: this.ghostState, wires: this.wireList.length, chains: this.chainList.length, treads: this.chainList.filter((c) => c.kind === 'tread').length };
   }
 
   destroy() {

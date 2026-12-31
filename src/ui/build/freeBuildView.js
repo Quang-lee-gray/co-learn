@@ -9,8 +9,8 @@ import { t, getLang } from '../i18n.js';
 import { escapeHtml, confirmDialog } from '../dialogs.js';
 import { icon } from '../icons.js';
 import { CATALOG, GROUPS, PART_TYPES, PALETTE, MAX_PARTS } from '../../robot/parts.js';
-import { planAttach, planFloor, worldHoles } from '../../robot/assembly.js';
-import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, setWires, setWire, selectRobot, createHistory, robotFromTemplate, MAX_ROBOTS } from '../../robot/garage.js';
+import { planAttach, planFloor, worldHoles, canChain } from '../../robot/assembly.js';
+import { normalizeGarage, activeRobot, newRobot, deleteRobot, setParts, setWires, setWire, setChains, selectRobot, createHistory, robotFromTemplate, MAX_ROBOTS } from '../../robot/garage.js';
 import { TEMPLATE_IDS, templateName } from '../../robot/templates.js';
 import { analyzeRobot, brainPortPos, deviceWirePos } from '../../robot/analysis.js';
 
@@ -85,6 +85,7 @@ export class FreeBuildView {
   get robot() { return activeRobot(this.garage); }
   get parts() { return this.robot ? this.robot.parts : []; }
   get wires() { return this.robot ? this.robot.wires : {}; }
+  get chains() { return this.robot ? this.robot.chains || [] : []; }
 
   save(g) { this.opts.saveGarage(g); }
 
@@ -99,7 +100,7 @@ export class FreeBuildView {
   syncHistory(force) {
     const r = this.robot;
     if (!r) return;
-    if (force || this.histRobot !== r.id) { this.hist.reset({ parts: r.parts, wires: r.wires }); this.histRobot = r.id; }
+    if (force || this.histRobot !== r.id) { this.hist.reset({ parts: r.parts, wires: r.wires, chains: r.chains || [] }); this.histRobot = r.id; }
   }
 
   render() {
@@ -173,7 +174,7 @@ export class FreeBuildView {
   renderSide() {
     const side = this.el.querySelector('.fb-side');
     if (!side) return;
-    const parts = this.parts, a = this.analysis || analyzeRobot({ parts, wires: this.wires });
+    const parts = this.parts, a = this.analysis || analyzeRobot({ parts, wires: this.wires, chains: this.chains });
     const h = (k, v) => escapeHtml(t(k, v));
     const portSelect = (id, port) => `<select class="fb-port" data-part="${id}" aria-label="${h('fb.port.label')}" ${a.brain ? '' : 'disabled'}>
       <option value="">${h('fb.port.none')}</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${port === i + 1 ? ' selected' : ''}>${h('fb.port.n', { n: i + 1 })}</option>`).join('')}</select>`;
@@ -186,6 +187,17 @@ export class FreeBuildView {
     ];
     const rows = devs.map((d) => `<div class="fb-dev${d.id === this.selected ? ' on' : ''}" data-part="${d.id}">
         <button class="fb-dev-name" data-dev="${d.id}">${d.name}${d.info ? `<small>${d.info}</small>` : ''}</button>${portSelect(d.id, d.port)}</div>`).join('');
+    // xích: mỗi nhông một dòng — nối tới nhông nào (chỉ nhông cùng mặt phẳng) + Xích / Bánh xích
+    const sprs = parts.filter((p) => CATALOG[p.type].func?.sprocket);
+    const sprName = (p) => h('fb.chain.n', { part: partName(p.type), n: sprs.indexOf(p) + 1 });
+    const chainRows = sprs.length >= 2 ? sprs.map((sp) => {
+      const cur = this.chains.find((c) => c.a === sp.id || c.b === sp.id);
+      const to = cur ? (cur.a === sp.id ? cur.b : cur.a) : '';
+      const opts = sprs.filter((q) => q !== sp && canChain(sp, q)).map((q) => `<option value="${q.id}"${q.id === to ? ' selected' : ''}>${sprName(q)}</option>`).join('');
+      return `<div class="fb-chain-row${sp.id === this.selected ? ' on' : ''}" data-part="${sp.id}"><button class="fb-dev-name" data-dev="${sp.id}">${sprName(sp)}</button>
+        <select class="fb-chain" data-part="${sp.id}" aria-label="${h('fb.chain.label')}"><option value="">${h('fb.chain.none')}</option>${opts}</select>
+        ${cur ? `<select class="fb-chain-kind" data-part="${sp.id}" aria-label="${h('fb.chain.kindLabel')}"><option value="chain"${cur.kind === 'chain' ? ' selected' : ''}>${h('fb.chain.kind.chain')}</option><option value="tread"${cur.kind === 'tread' ? ' selected' : ''}>${h('fb.chain.kind.tread')}</option></select>` : ''}</div>`;
+    }).join('') : '';
     const go = ['drive', 'eye', 'bumper', 'ledBumper', 'claw'].map((k) => {
       const on = k === 'drive' ? a.go.drive : !!a.go[k];
       return `<li class="${on ? 'yes' : 'no'}">${icon(on ? 'check' : 'close', 14)}<span>${h('fb.go.' + k)}</span><em>${h(on ? 'fb.go.yes' : 'fb.go.no')}</em></li>`;
@@ -196,6 +208,7 @@ export class FreeBuildView {
       <div class="fb-check-sum"><p>${h('fb.check.body', { n: a.body.length })}</p>${a.drive.left.length || a.drive.right.length ? `<p>${h('fb.check.speed', { l: a.drive.speedL, r: a.drive.speedR })}</p>` : ''}</div>
       ${a.brain ? '' : `<p class="fb-nobrain">${h('fb.noBrain')}</p>`}
       <div class="fb-devs">${rows || `<p class="fb-empty">${h('fb.nodev')}</p>`}</div>
+      ${chainRows ? `<h4>${h('fb.chain.title')}</h4><div class="fb-chains">${chainRows}</div>` : ''}
       <h4>${h('fb.go.title')}</h4><ul class="fb-go">${go}</ul>
       ${warns ? `<h4>${h('fb.w.title')}</h4><ul class="fb-warns">${warns}</ul>` : '<ul class="fb-warns"></ul>'}`;
   }
@@ -214,7 +227,29 @@ export class FreeBuildView {
     const r = this.robot;
     if (!r) return;
     const g = setWire(this.garage, r.id, id, port, Date.now());
-    this.hist.push({ parts: activeRobot(g).parts, wires: activeRobot(g).wires });
+    this.pushHist(g);
+    this.save(g);
+    this.refresh3d();
+    this.updateTools();
+  }
+
+  pushHist(g) { const r = activeRobot(g); this.hist.push({ parts: r.parts, wires: r.wires, chains: r.chains || [] }); }
+
+  chainList() {
+    const by = new Map(this.parts.map((p) => [p.id, p]));
+    return this.chains.map((c) => ({ pa: by.get(c.a), pb: by.get(c.b), kind: c.kind })).filter((c) => c.pa && c.pb && canChain(c.pa, c.pb));
+  }
+
+  // nối xích nhông `id` với `to` (null = bỏ xích); mỗi nhông một vòng xích
+  setChain(id, to, kind) {
+    const r = this.robot;
+    if (!r) return;
+    const old = this.chains.find((c) => c.a === id || c.b === id);
+    const k = kind || (old ? old.kind : 'chain');
+    let list = this.chains.filter((c) => c.a !== id && c.b !== id && (!to || (c.a !== to && c.b !== to)));
+    if (to) list = [...list, { a: id, b: to, kind: k }];
+    const g = setChains(this.garage, r.id, list, Date.now());
+    this.pushHist(g);
     this.save(g);
     this.refresh3d();
     this.updateTools();
@@ -238,12 +273,13 @@ export class FreeBuildView {
 
   refresh3d() {
     const parts = this.parts;
-    this.analysis = analyzeRobot({ parts, wires: this.wires });
+    this.analysis = analyzeRobot({ parts, wires: this.wires, chains: this.chains });
     this.loose = this.analysis.loose;
     if (this.selected && !parts.some((p) => p.id === this.selected)) this.selected = null;
     if (this.view3d) {
       this.view3d.setParts(parts, { loose: this.loose, selected: this.selected });
       this.view3d.setWires(this.wireList());
+      this.view3d.setChains(this.chainList());
       this.view3d.setGhost(this.ghost ? this.ghost.part : null, this.ghost ? this.ghost.ok : true);
     }
     this.renderSide();
@@ -304,21 +340,22 @@ export class FreeBuildView {
   }
 
   // wires: bỏ trống = giữ dây hiện tại (dây của chi tiết đã xoá tự mất khi chuẩn hoá)
-  commit(parts, { push = true, wires } = {}) {
+  commit(parts, { push = true, wires, chains } = {}) {
     const r = this.robot;
     if (!r) return;
     const now = Date.now();
     let g = setParts(this.garage, r.id, parts, now);
     if (wires) g = setWires(g, r.id, wires, now);
-    if (push) this.hist.push({ parts: activeRobot(g).parts, wires: activeRobot(g).wires });
+    if (chains) g = setChains(g, r.id, chains, now);
+    if (push) this.pushHist(g);
     this.save(g);
     this.refresh3d();
     this.updateTools();
     this.updateStatus();
   }
 
-  undo() { const s = this.hist.undo(); if (s) { this.msg = null; this.commit(s.parts, { push: false, wires: s.wires }); } }
-  redo() { const s = this.hist.redo(); if (s) { this.msg = null; this.commit(s.parts, { push: false, wires: s.wires }); } }
+  undo() { const s = this.hist.undo(); if (s) { this.msg = null; this.commit(s.parts, { push: false, wires: s.wires, chains: s.chains || [] }); } }
+  redo() { const s = this.hist.redo(); if (s) { this.msg = null; this.commit(s.parts, { push: false, wires: s.wires, chains: s.chains || [] }); } }
 
   removeSelected() {
     const p = this.parts.find((x) => x.id === this.selected);
@@ -389,6 +426,8 @@ export class FreeBuildView {
     el.addEventListener('input', (e) => { if (e.target.classList.contains('fb-search')) { this.query = e.target.value; this.filter(); } });
     el.addEventListener('change', (e) => {
       if (e.target.classList.contains('fb-port')) { this.setPort(e.target.dataset.part, e.target.value ? Number(e.target.value) : null); return; }
+      if (e.target.classList.contains('fb-chain')) { this.setChain(e.target.dataset.part, e.target.value || null); return; }
+      if (e.target.classList.contains('fb-chain-kind')) { const c = this.chains.find((x) => x.a === e.target.dataset.part || x.b === e.target.dataset.part); if (c) this.setChain(e.target.dataset.part, c.a === e.target.dataset.part ? c.b : c.a, e.target.value); return; }
       if (e.target.classList.contains('fb-template')) {
         const id = e.target.value;
         e.target.value = '';

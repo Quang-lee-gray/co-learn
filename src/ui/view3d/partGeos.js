@@ -1,10 +1,10 @@
 // Hình 3D của từng linh kiện xưởng VEX IQ (bản 2.21.0-beta.30: tách từ freeBuild3d.js để robot trên sân dùng chung).
 // Toạ độ xưởng (x phải, y sau, z lên; đơn vị = bước lỗ) → Three.js (x, z, y).
-import { Matrix4, Vector3, BoxGeometry, CylinderGeometry, SphereGeometry } from 'three';
+import { Matrix4, Vector3, BoxGeometry, CylinderGeometry, SphereGeometry, TubeGeometry, CatmullRomCurve3, InstancedMesh, Group, Mesh } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATALOG } from '../../robot/parts.js';
-import { ROTS } from '../../robot/assembly.js';
+import { ROTS, worldHoles } from '../../robot/assembly.js';
 
 export const HOLE_DARK = '#262B31';
 const PALETTE_HUB = '#C3C9D0';
@@ -113,3 +113,67 @@ export function makeGeos(low) {
   return (type) => { if (!cache.has(type)) cache.set(type, build(type)); return cache.get(type); };
 }
 
+
+// ---------- xích / bánh xích (bản 2.21.0-beta.31) ----------
+// Vòng xích quanh hai nhông (toạ độ xưởng): ôm nhông a ở phía xa b, nhông b ở phía xa a, hai đoạn thẳng tiếp tuyến ngoài.
+// Trả về các điểm cách đều nhau `step` kèm hướng tiếp tuyến t và hướng ra ngoài o (đều trong mặt phẳng nhông).
+const v3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]] };
+export function chainLoop(pa, pb, step = 0.5) {
+  const n = worldHoles(pa)[0].axis;
+  const ra = CATALOG[pa.type].size[0] / 2 + 0.04, rb = CATALOG[pb.type].size[0] / 2 + 0.04;
+  let d = v3.sub(pb.pos, pa.pos);
+  d = v3.sub(d, v3.mul(n, v3.dot(d, n)));
+  const dist = Math.hypot(...d) || 1e-6;
+  const u = v3.mul(d, 1 / dist), v = v3.cross(n, u);
+  const c = Math.max(-1, Math.min(1, (ra - rb) / dist)), beta = Math.atan2(Math.sqrt(1 - c * c), c);
+  const dir = (ang) => v3.add(v3.mul(u, Math.cos(ang)), v3.mul(v, Math.sin(ang)));
+  const dense = [];
+  const arc = (ctr, r, a0, a1) => { const k = Math.max(6, Math.ceil(Math.abs(a1 - a0) * r / 0.1)); for (let i = 0; i < k; i++) { const ang = a0 + ((a1 - a0) * i) / k; dense.push(v3.add(ctr, v3.mul(dir(ang), r))); } };
+  arc(pa.pos, ra, beta, 2 * Math.PI - beta);
+  arc(pb.pos, rb, -beta, beta);
+  // lấy mẫu đều theo chiều dài vòng kín
+  const seg = dense.map((q, i) => Math.hypot(...v3.sub(dense[(i + 1) % dense.length], q)));
+  const total = seg.reduce((a, b) => a + b, 0);
+  const count = Math.max(8, Math.round(total / step)), out = [];
+  let i = 0, acc = 0;
+  for (let k = 0; k < count; k++) {
+    const want = (k * total) / count;
+    while (acc + seg[i] < want) { acc += seg[i]; i = (i + 1) % dense.length; }
+    const a = dense[i], b = dense[(i + 1) % dense.length], f = seg[i] ? (want - acc) / seg[i] : 0;
+    const p = v3.add(a, v3.mul(v3.sub(b, a), f));
+    const t = v3.mul(v3.sub(b, a), 1 / (seg[i] || 1));
+    out.push({ p, t, o: v3.cross(t, n), n });
+  }
+  // hướng ra ngoài: phía xa đường nối hai tâm
+  const mid = v3.mul(v3.add(pa.pos, pb.pos), 0.5);
+  for (const q of out) if (v3.dot(q.o, v3.sub(q.p, mid)) < 0 && Math.abs(v3.dot(v3.sub(q.p, mid), v)) > 1e-3) q.o = v3.mul(q.o, -1);
+  return out;
+}
+
+// Nhóm Three.js vẽ các vòng xích: list = [{ pa, pb, kind }], mat(color, kind) = vật liệu, lift = nâng theo trục z xưởng
+export function chainObject(list, { low = false, lift = 0, mat }) {
+  const g = new Group();
+  for (const ch of list) {
+    if (ch.kind === 'tread') {
+      const pts = chainLoop(ch.pa, ch.pb, 0.5);
+      const im = new InstancedMesh(new BoxGeometry(0.44, 0.16, 1.0), mat('#22262C', 'rubber'), pts.length);
+      const m = new Matrix4();
+      pts.forEach((q, k) => {
+        const T = toThree(q.t), O = toThree(q.o), N = toThree(q.n);
+        m.makeBasis(T, O, N).setPosition(toThree(v3.add(v3.add(q.p, v3.mul(q.o, 0.08)), [0, 0, lift])));
+        im.setMatrixAt(k, m);
+      });
+      im.userData.chain = true;
+      g.add(im);
+    } else {
+      const pts = chainLoop(ch.pa, ch.pb, 0.25).map((q) => toThree(v3.add(q.p, [0, 0, lift])));
+      const geo = new TubeGeometry(new CatmullRomCurve3(pts, true, 'centripetal'), pts.length * (low ? 1 : 2), 0.07, low ? 4 : 6, true);
+      const mesh = new Mesh(geo, mat('#4B5563', 'metal'));
+      mesh.userData.chain = true;
+      g.add(mesh);
+    }
+  }
+  g.traverse((o) => { if (o.isMesh) o.raycast = () => {}; });
+  return g;
+}

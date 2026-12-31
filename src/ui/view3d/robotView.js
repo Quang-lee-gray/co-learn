@@ -16,7 +16,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { fieldSolids, objectPose, robotPose, cameraView, fieldSpan, CAMERA_MODES, CLOSE_TARGET_Y } from '../../view3d/scene.js';
 import { makeRenderer, canvasTexture, CameraRig, drawBubble, prepareOverlay, measureCanvas, gfx3d } from './common.js';
-import { makeGeos, partMatrix } from './partGeos.js';
+import { makeGeos, partMatrix, chainObject } from './partGeos.js';
+import { canChain } from '../../robot/assembly.js';
 import { CATALOG, PALETTE } from '../../robot/parts.js';
 import { partBox } from '../../robot/assembly.js';
 import { buildTemplate } from '../../robot/templates.js';
@@ -218,7 +219,7 @@ function buildRobot(brand, renderer, cad = true) {
 // Robot chuẩn = mẫu "Robot chuẩn" của xưởng; robot em lắp = chi tiết của robot đó. 1 bước lỗ = 1,27 cm; tâm = giữa thân,
 // đáy = điểm thấp nhất chạm sàn; phía trước robot là −y của xưởng = −Z ở đây. Bánh xe quay quanh trục x qua tâm bánh.
 const UNIT = 1.27;
-function buildPartsRobot(list, renderer, cad, { std = false } = {}) {
+function buildPartsRobot(list, renderer, cad, { std = false, chains = [] } = {}) {
   const g = new Group();
   const parts = { wheels: [], kind: std ? 'std' : 'custom', count: list.length };
   const env = cad ? envFor(renderer) : null;
@@ -283,6 +284,11 @@ function buildPartsRobot(list, renderer, cad, { std = false } = {}) {
       inner.add(scr);
     }
   }
+  // xích / bánh xích
+  const byId = new Map(list.map((p) => [p.id, p]));
+  const loops = chains.map((c) => ({ pa: byId.get(c.a), pb: byId.get(c.b), kind: c.kind })).filter((c) => c.pa && c.pb && canChain(c.pa, c.pb));
+  parts.chains = loops.length;
+  if (loops.length) inner.add(chainObject(loops, { low: !cad, mat }));
   // nam châm điện phía trước (robot chuẩn, khi sân có đĩa / khối để hút)
   parts.gripper = new Group();
   if (std) {
@@ -787,7 +793,7 @@ export class RobotView3D {
   stats() {
     const g = this.robot.group;
     return {
-      model: this.robot.parts.kind, parts: this.robot.parts.count,
+      model: this.robot.parts.kind, parts: this.robot.parts.count, chains: this.robot.parts.chains || 0,
       mode: this.mode, renders: this.renders,
       robot: { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2), yaw: +g.rotation.y.toFixed(4), visible: g.visible },
       camera: this.camera.position.toArray().map((v) => +v.toFixed(1)),
@@ -801,15 +807,15 @@ export class RobotView3D {
   }
 
   // robot trên sân (bản 2.21.0-beta.30): danh sách chi tiết robot em lắp, null = robot chuẩn (mẫu "Robot chuẩn" của xưởng)
-  setRobotParts(list) {
-    const key = list && list.length ? JSON.stringify(list.map((p) => [p.id, p.type, p.pos, p.rot, p.color])) : 'std';
+  setRobotParts(list, chains = []) {
+    const key = list && list.length ? JSON.stringify([list.map((p) => [p.id, p.type, p.pos, p.rot, p.color]), chains]) : 'std';
     if (key === (this.robotKey || 'std')) return;
     this.robotKey = key;
     const old = this.robot;
     this.scene.remove(old.group);
     old.group.traverse((o) => { if (o.isMesh) { if (o.material && o.material !== old.parts.ledMat && o.material.dispose) o.material.dispose(); } });
     if (old.parts.screenTex) old.parts.screenTex.dispose();
-    this.robot = key === 'std' ? buildPartsRobot(buildTemplate('std').parts, this.renderer, this.cad, { std: true }) : buildPartsRobot(list, this.renderer, this.cad);
+    this.robot = key === 'std' ? buildPartsRobot(buildTemplate('std').parts, this.renderer, this.cad, { std: true }) : buildPartsRobot(list, this.renderer, this.cad, { chains });
     if (this.shadowCatcher) this.robot.parts.blob.visible = false;
     this.robot.group.position.copy(old.group.position);
     this.robot.group.rotation.copy(old.group.rotation);

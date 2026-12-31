@@ -7,7 +7,7 @@ import { test, eq, ok, near, run } from './lib/assert.mjs';
 import { startServer, launch, openApp, distDir, newStudent, newStaff, relogin, signIn, ENV } from './lib/browser.mjs';
 import { startTestServer, Client } from './lib/server.mjs';
 import { writeXlsx, readXlsx } from '../src/accounts/sheet.js';
-import { driveBot } from './lib/robotFixtures.mjs';
+import { driveBot, trackBot } from './lib/robotFixtures.mjs';
 
 const SHOTS = process.argv[2] || null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -1862,6 +1862,47 @@ test('xưởng tự do: chưa có bộ não thì không cắm dây được', ()
 }, undefined, { seed: HOME }));
 
 const turnOf = (a, b) => Math.abs(((b - a + 540) % 360) - 180);
+test('xưởng tự do: nối xích hai nhông đổi tỉ số; đổi sang bánh xích; xoá nhông thì xích mất, hoàn tác thì về; xe bánh xích Chạy thử có bánh xích 3D', () => withApp(async (page, problems) => {
+  await openFree(page);
+  const { parts, ids } = driveBot({ chain: true });
+  await fbSet(page, parts);
+  await page.selectOption(portSel(ids.motorL), '1');
+  await page.selectOption(portSel(ids.motorR), '6');
+  const opts = await page.$$eval(`.fb-chain[data-part="${ids.spr8}"] option`, (os) => os.map((o) => o.value));
+  eq(opts, ['', ids.spr24], 'chỉ liệt kê nhông cùng mặt phẳng');
+  await page.selectOption(`.fb-chain[data-part="${ids.spr8}"]`, ids.spr24);
+  let a = await api(page, () => window.__robonhi.build.analysis());
+  const mR = a.motors.find((m) => m.id === ids.motorR);
+  eq([mR.role, mR.ratio, mR.speed], ['drive', { num: 1, den: 3 }, 13.3]);
+  await page.waitForFunction(() => window.__robonhi.build.state().stats.chains === 1);
+  await page.selectOption(`.fb-chain-kind[data-part="${ids.spr8}"]`, 'tread');
+  await page.waitForFunction(() => window.__robonhi.build.state().stats.treads === 1);
+  eq(await api(page, () => window.__robonhi.build.garage().robots[0].chains[0].kind), 'tread');
+  await fbSet(page, parts.filter((p) => p.id !== ids.spr24));
+  eq(await api(page, () => window.__robonhi.build.garage().robots[0].chains), [], 'xoá nhông thì xích mất');
+  await page.click('[data-fb="undo"]');
+  eq((await api(page, () => window.__robonhi.build.garage().robots[0].chains)).length, 1, 'hoàn tác thì xích về');
+  // xe bánh xích: hai vòng bánh xích, cắm dây, Chạy thử → robot trên sân có 2 vòng bánh xích 3D
+  const tb = trackBot();
+  await fbSet(page, tb.parts);
+  await page.selectOption(portSel(tb.ids.motorL), '1');
+  await page.selectOption(portSel(tb.ids.motorR), '6');
+  for (const k of ['L', 'R']) {
+    await page.selectOption(`.fb-chain[data-part="${tb.ids['drive' + k]}"]`, tb.ids['front' + k]);
+    await page.selectOption(`.fb-chain-kind[data-part="${tb.ids['drive' + k]}"]`, 'tread');
+  }
+  a = await api(page, () => window.__robonhi.build.analysis());
+  eq([a.go.drive, a.warnings], [true, []]);
+  await shot(page, '61-tread-build');
+  await page.click('[data-fb="try"]');
+  await page.waitForFunction(() => window.__robonhi.view() === 'workspace');
+  await page.click('#btn3d');
+  await page.waitForFunction(() => { const v = window.__robonhi.view3d(); return v.on && v.stats && v.stats.model === 'custom'; }, null, { timeout: 20000 });
+  eq((await api(page, () => window.__robonhi.view3d())).stats.chains, 2);
+  await shot(page, '62-tread-field');
+  eq(problems, []);
+}, undefined, { seed: HOME }));
+
 test('xưởng tự do: Chạy thử mở Dự án với robot em lắp; bánh răng 1 : 3 bên phải thì lái tới đi cong; bài học vẫn dùng robot chuẩn', () => withApp(async (page, problems) => {
   await openFree(page);
   const { parts, ids } = driveBot({ gears: true });
