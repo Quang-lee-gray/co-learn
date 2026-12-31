@@ -14,10 +14,15 @@ import { stageKind } from '../../arena/map.js';
 import { CARD_ART } from './cardArt.js';
 import { ChestView } from './chestView.js';
 import { planSfx, createArenaSfx } from './arenaSfx.js';
+import { rankOf } from '../../lessons/progress.js';
 
 // chương có câu hỏi của từng môn (Robotics 1–4, Scratch 21–23, Python 31–35)
 const TRACK_RANGE = { robotics: [1, 19], scratch: [21, 29], python: [31, 39] };
 export const chaptersOf = (track) => { const [a, b] = TRACK_RANGE[track] || TRACK_RANGE.python; return QUESTION_CHAPTERS.filter((c) => c >= a && c <= b); };
+
+// trình tự thắng (ms): quay chậm đòn cuối → thẻ kết quả + pháo giấy → từng sao → thanh XP → rương
+export const WIN_SEQ = { slowmo: 1200, firstStar: 200, starGap: 350, xp: 800, chest: 250 };
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const pick = (o) => (o && (o[getLang()] || o.vi)) || '';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -39,6 +44,7 @@ export class ArenaView {
     this.sel = null;
     this.userPaused = false;
     this.offs = [];
+    this.seqT = [];
     this.sfx = createArenaSfx({ enabled: () => this.soundOn(), active: () => this.running && !this.paused() });
   }
 
@@ -62,6 +68,7 @@ export class ArenaView {
     this.lastSlow = 0;
     this.resultShown = false;
     this.finish = null;
+    this.seq = null;
     this.sfxLast = {};
     this.renderShell();
     if (stageKind(stage) !== 'normal') this.banner(t('arena.bossStage'));
@@ -350,28 +357,107 @@ export class ArenaView {
     this.msgT = setTimeout(() => { el.hidden = true; }, 1400);
   }
 
+  // máy yếu / em bật "giảm chuyển động": bỏ quay chậm, sao + XP + rương hiện ngay
+  noMotion() { return gfxOpts().tier === 'low' || reducedMotion(); }
+
+  later(ms, fn) {
+    const id = setTimeout(() => { this.seqT = this.seqT.filter((x) => x !== id); if (this.running) fn(); }, ms);
+    this.seqT.push(id);
+  }
+
+  clearSeq() { for (const id of this.seqT || []) clearTimeout(id); this.seqT = []; }
+
+  // trận kết thúc (gọi một lần) — thắng: quay chậm đòn cuối rồi mới hiện thẻ kết quả; refresh: vẽ lại chữ (đổi VI/EN)
   showResult(refresh) {
     const e = endState(this.b);
     if (!e) return;
+    if (refresh) { if (this.seq && this.seq.revealed) this.renderResult(false); return; }
     this.resultShown = true;
     if (this.sel !== null) { this.sel = null; if (this.view) this.view.showZone(false); }
-    if (!refresh && !this.finish) {
-      this.sfx.stopBeat();
-      this.sfx.play(e.result === 'win' ? 'win' : 'lose');
+    if (!this.finish) {
       const res = this.opts.onFinish ? this.opts.onFinish({ chapter: this.cfg.chapter, stage: this.cfg.stage, result: e.result, stars: e.result === 'win' ? e.stars : 0 }) : null;
       this.finish = res || { next: null, needLesson: null };
     }
+    this.sfx.stopBeat();
+    this.seq = { revealed: false, stars: 0, xpStarted: false, xpDone: false, chest: false };
+    if (e.result === 'win' && this.view && !this.noMotion()) {
+      this.view.focusCastle(1, WIN_SEQ.slowmo / 1000);
+      this.later(WIN_SEQ.slowmo, () => this.reveal());
+    } else this.reveal();
+  }
+
+  reveal() {
+    const e = endState(this.b), sq = this.seq;
+    const win = e.result === 'win';
+    sq.revealed = true;
+    this.sfx.play(win ? 'win' : 'lose');
+    const xp = this.finish && this.finish.xp;
+    const hasXp = !!(xp && xp.after > xp.before);
+    if (!win || this.noMotion()) {
+      Object.assign(sq, { stars: win ? e.stars : 0, xpStarted: hasXp, xpDone: true, chest: true });
+      if (win && this.view && !reducedMotion()) this.view.confetti();
+      this.renderResult(true);
+      return;
+    }
+    if (this.view) this.view.confetti();
+    this.renderResult(true);
+    for (let i = 0; i < e.stars; i++) this.later(WIN_SEQ.firstStar + i * WIN_SEQ.starGap, () => this.landStar(i));
+    const tStars = WIN_SEQ.firstStar + Math.max(0, e.stars - 1) * WIN_SEQ.starGap + WIN_SEQ.starGap;
+    if (hasXp) this.later(tStars, () => this.runXp());
+    this.later(tStars + (hasXp ? WIN_SEQ.xp : 0) + WIN_SEQ.chest, () => { sq.chest = true; this.renderResult(false); });
+  }
+
+  landStar(i) {
+    this.seq.stars = Math.max(this.seq.stars, i + 1);
+    const el = this.$(`.ar-star[data-i="${i}"]`);
+    if (el) { el.classList.add('landed'); el.innerHTML = icon('starFill', 34); }
+    this.sfx.play('star' + (i + 1));
+  }
+
+  runXp() {
+    const sq = this.seq;
+    sq.xpStarted = true;
+    this.renderResult(false);
+    const fill = this.$('.ar-xp-fill');
+    const { before, after } = this.finish.xp;
+    const up = rankOf(after).index > rankOf(before).index;
+    // khung sau mới đặt chiều rộng đích để CSS chạy hiệu ứng thanh đầy dần
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (fill && fill.isConnected) fill.style.width = (up ? 100 : rankOf(after).fraction * 100) + '%'; }));
+    this.later(WIN_SEQ.xp, () => {
+      sq.xpDone = true;
+      if (up) { this.sfx.play('levelUp'); this.renderResult(false); }
+    });
+  }
+
+  xpHtml() {
+    const xp = this.finish && this.finish.xp;
+    if (!xp || !(xp.after > xp.before) || !this.seq.xpStarted) return '';
+    const r0 = rankOf(xp.before), r1 = rankOf(xp.after);
+    const up = r1.index > r0.index;
+    const w = this.seq.xpDone ? (up ? 100 : r1.fraction * 100) : r0.fraction * 100;
+    return `<div class="ar-xp" data-before="${xp.before}" data-after="${xp.after}">
+      <div class="ar-xp-row"><b>${escapeHtml(t('arena.xpGain', { n: xp.after - xp.before }))}</b><small>${escapeHtml(pick(r0.name))}</small></div>
+      <div class="ar-xp-bar"><i class="ar-xp-fill" style="width:${w}%"></i></div>
+      ${up && this.seq.xpDone ? `<p class="ar-levelup">${icon('trophy', 18)}<span>${escapeHtml(t('arena.levelUp', { name: pick(r1.name) }))}</span></p>` : ''}
+    </div>`;
+  }
+
+  renderResult(enter) {
+    const e = endState(this.b);
     const fin = this.finish || {};
-    const title = e.result === 'win' ? t('arena.win') : e.result === 'lose' ? t('arena.lose') : t('arena.draw');
-    const stars = [0, 1, 2].map((i) => `<span class="ar-star${i < e.stars ? ' on' : ''}">${icon(i < e.stars ? 'starFill' : 'star', 34)}</span>`).join('');
+    const sq = this.seq;
+    const win = e.result === 'win';
+    const title = win ? t('arena.win') : e.result === 'lose' ? t('arena.lose') : t('arena.draw');
+    const stars = win ? [0, 1, 2].map((i) => `<span class="ar-star${i < e.stars ? ' on' : ''}${i < sq.stars ? ' landed' : ''}" data-i="${i}">${icon(i < sq.stars ? 'starFill' : 'star', 34)}</span>`).join('') : '';
     const el = this.$('[data-ar="result"]');
     el.hidden = false;
-    el.className = `ar-result ${e.result}${refresh ? '' : ' enter'}`;
+    el.className = `ar-result ${e.result}${enter ? ' enter' : ''}`;
     el.innerHTML = `<div class="ar-result-card" role="dialog" aria-label="${escapeHtml(title)}">
       <h2>${escapeHtml(title)}</h2>
-      <div class="ar-stars">${stars}</div>
+      ${win ? `<div class="ar-stars">${stars}</div>` : ''}
       <p>${escapeHtml(t('arena.accuracy', { c: this.quiz.correct, n: this.quiz.asked }))} · ${e.crowns[0]} : ${e.crowns[1]}</p>
-      ${fin.chest ? '<div class="ar-chest-box" data-ar-chest></div>' : ''}
+      ${this.xpHtml()}
+      ${fin.chest && sq.chest ? '<div class="ar-chest-box" data-ar-chest></div>' : ''}
       ${fin.needLesson ? `<p class="ar-needlesson">${icon('lock', 16)}<span>${escapeHtml(t('arena.needLesson', { ch: t('arena.chapter.' + fin.needLesson) }))}</span></p>` : ''}
       <div class="ar-result-btns">
         ${fin.next ? `<button class="btn btn-run" data-ar="nextStage">${icon('play', 18)}<span>${escapeHtml(t('arena.nextStage'))}</span></button>` : ''}
@@ -379,8 +465,8 @@ export class ArenaView {
         ${this.opts.onMap ? `<button class="btn" data-ar="map">${icon('map', 18)}<span>${escapeHtml(t('arena.map'))}</span></button>`
           : `<button class="btn" data-ar="home">${icon('home', 18)}<span>${escapeHtml(t('arena.home'))}</span></button>`}
       </div></div>`;
-    if (fin.chest) {
-      if (!this.chestView) this.chestView = new ChestView(fin.chest, { lite: gfxOpts().tier === 'low' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) });
+    if (fin.chest && sq.chest) {
+      if (!this.chestView) this.chestView = new ChestView(fin.chest, { lite: this.noMotion(), sound: (id) => this.sfx.play(id) });
       this.chestView.render(el.querySelector('[data-ar-chest]'));
     }
   }
@@ -487,6 +573,7 @@ export class ArenaView {
   leave() {
     this.running = false;
     this.sfx.stopBeat();
+    this.clearSeq();
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     for (const off of this.offs) { try { off(); } catch (_) { /* bỏ qua */ } }
@@ -521,6 +608,7 @@ export class ArenaView {
       over: b.over, result: endState(b), paused: this.paused(), running: this.running,
       tier: s ? s.tier : null, shadows: s ? s.shadows : null, drawCalls: s ? s.drawCalls : null,
       archers: s ? s.archers : null, arrows: s ? s.arrows : null,
+      particles: s ? s.particles : 0, crowns: s ? s.crowns : 0, confetti: s ? s.confetti : 0, slowmo: s ? s.slowmo : false,
     };
   }
 

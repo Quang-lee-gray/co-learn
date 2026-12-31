@@ -2046,6 +2046,111 @@ test('vượt ải: ải trùm hiện băng rôn trùm', () => withApp(async (pa
   eq(problems, []);
 }, undefined, PY_HOME));
 
+// Đợt 5 (bản 2.21.0-beta.26): cảm giác "đã" — bụi + vương miện, quay chậm, pháo giấy, sao đập xuống, thanh XP
+test('vượt ải: tháp đổ có bụi và vương miện; số hạt theo mức đồ hoạ', async () => {
+  const downTower = async (page) => {
+    await openArena(page, 31);
+    await page.evaluate(() => window.__robonhi.arena.set({ enemy: false, energy: 10, hp: { side: 1, key: 'left', hp: 1 }, hand: ['archer', 'archer', 'archer', 'archer'] }));
+    await page.click('.ar-card[data-card="0"]');
+    await clickField(page, 4, 12);
+    for (let i = 0; i < 12 && (await arenaState(page)).towers.find((x) => x.side === 1 && x.key === 'left').alive; i++) await page.evaluate(() => window.__robonhi.arena.advance(1));
+    await page.waitForFunction(() => window.__robonhi.arena.state().particles > 0, null, { timeout: 3000 });
+    return (await arenaState(page)).particles;
+  };
+  let high = 0;
+  await withApp(async (page, problems) => {
+    high = await downTower(page);
+    ok(high >= 20, 'máy thường phải có nhiều hạt bụi: ' + high);
+    ok(await page.evaluate(() => window.__robonhi.arena.state().crowns >= 1), 'không thấy vương miện bật lên');
+    eq(problems, []);
+  }, undefined, { ...PY_HOME, init: () => { try { localStorage.setItem('rn.gfx', 'high'); } catch (_) { /* trang trống */ } } });
+  await withApp(async (page, problems) => {
+    const low = await downTower(page);
+    ok(low >= 4 && low <= 7, 'máy yếu phải còn ít hạt (4–7): ' + low);
+    eq(problems, []);
+  }, undefined, { ...PY_HOME, init: () => { try { localStorage.setItem('rn.gfx', 'low'); } catch (_) { /* trang trống */ } } });
+});
+
+test('vượt ải: thắng – quay chậm, pháo giấy, sao đập xuống từng cái, thanh XP chạy, rồi rương', async () => {
+  const acc = await pyStudentWithLesson();
+  await withApp(async (page, problems) => {
+    await openArena(page, 31);
+    await page.evaluate(() => { for (const key of ['castle', 'left', 'right']) window.__robonhi.arena.set({ enemy: false, hp: { side: 1, key, hp: 1 } }); window.__robonhi.arena.set({ hand: ['cart', 'cart', 'cart', 'cart'] }); });
+    for (let k = 0; k < 3; k++) {
+      await page.evaluate(() => window.__robonhi.arena.set({ energy: 10 }));
+      await page.click('.ar-card[data-card="0"]');
+      await clickField(page, 4 + k * 5, 12);
+    }
+    for (let i = 0; i < 10 && !(await arenaState(page)).over; i++) await page.evaluate(() => { window.__robonhi.arena.answerRight(); window.__robonhi.arena.advance(3); });
+    const s0 = await arenaState(page);
+    eq(s0.result.result, 'win');
+    eq(s0.slowmo, true, 'đòn cuối phải quay chậm');
+    ok(await page.isHidden('.ar-result'), 'kết quả hiện ngay, chưa quay chậm');
+    await page.waitForSelector('.ar-result.win', { timeout: 4000 });
+    ok((await arenaState(page)).confetti > 0, 'không có pháo giấy');
+    const landed = [];
+    for (let i = 0; i < 20; i++) {
+      const n = await page.$$eval('.ar-result .ar-star.on.landed', (e) => e.length);
+      if (!landed.length || landed[landed.length - 1] !== n) landed.push(n);
+      if (n === 3) break;
+      await page.waitForTimeout(90);
+    }
+    eq(landed[landed.length - 1], 3, 'không đủ 3 sao đập xuống');
+    ok(landed.length >= 3, 'sao phải đập xuống từng cái: ' + landed);
+    const sfx = await page.evaluate(() => window.__robonhi.arena.sfx().log);
+    ok(['star1', 'star2', 'star3'].every((x) => sfx.includes(x)), 'thiếu tiếng sao: ' + sfx.slice(-8));
+    await page.waitForSelector('.ar-xp', { timeout: 3000 });
+    const xp = await page.$eval('.ar-xp', (e) => [Number(e.dataset.before), Number(e.dataset.after)]);
+    ok(xp[1] > xp[0], 'thanh XP phải tăng: ' + xp);
+    await page.waitForSelector('.ar-chest', { timeout: 4000 });
+    await shot(page, 'arena-win-seq');
+    eq(problems, []);
+  }, undefined, { account: acc });
+});
+
+test('vượt ải: thua không quay chậm, không pháo giấy, không sao', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ hp: { side: 0, key: 'castle', hp: 1 }, foe: { kind: 'cart', x: 9, y: 22 } }));
+  for (let i = 0; i < 40 && !(await arenaState(page)).over; i++) await page.evaluate(() => window.__robonhi.arena.advance(2));
+  const s = await arenaState(page);
+  eq(s.result.result, 'lose');
+  eq(s.slowmo, false);
+  await page.waitForSelector('.ar-result.lose', { timeout: 1000 });
+  eq((await arenaState(page)).confetti, 0);
+  eq(await page.$$eval('.ar-result .ar-star', (e) => e.length), 0, 'thua mà vẫn hiện sao');
+  ok((await page.evaluate(() => window.__robonhi.arena.sfx().log)).includes('lose'), 'thiếu tiếng thua');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: bấm Thử lại giữa trình tự thắng không để lại kết quả cũ', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await winStageNow(page);
+  await page.click('.ar-result [data-ar="retry"]');
+  await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && !s.over && s.running; });
+  await page.waitForTimeout(2500);
+  ok(await page.isHidden('.ar-result'), 'kết quả trận cũ hiện đè lên trận mới');
+  const s = await arenaState(page);
+  eq([s.over, s.slowmo, s.confetti], [false, false, 0]);
+  eq(await page.$$eval('.ar-xp, .ar-chest', (e) => e.length), 0, 'còn thanh XP / rương của trận cũ');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: máy yếu / giảm chuyển động bỏ quay chậm, hiện thẳng kết quả', () => withApp(async (page, problems) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openArena(page);
+  await page.evaluate(() => { for (const key of ['castle', 'left', 'right']) window.__robonhi.arena.set({ enemy: false, hp: { side: 1, key, hp: 1 } }); window.__robonhi.arena.set({ hand: ['cart', 'cart', 'cart', 'cart'] }); });
+  for (let k = 0; k < 3; k++) {
+    await page.evaluate(() => window.__robonhi.arena.set({ energy: 10 }));
+    await page.click('.ar-card[data-card="0"]');
+    await clickField(page, 4 + k * 5, 12);
+  }
+  for (let i = 0; i < 10 && !(await arenaState(page)).over; i++) await page.evaluate(() => { window.__robonhi.arena.answerRight(); window.__robonhi.arena.advance(3); });
+  eq((await arenaState(page)).slowmo, false);
+  await page.waitForSelector('.ar-result.win', { timeout: 500 });
+  eq(await page.$$eval('.ar-result .ar-star.on.landed', (e) => e.length), 3, 'giảm chuyển động: sao phải hiện ngay');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
 test('vượt ải: thầy cô tắt game cho lớp thì nút Vượt ải ẩn', async () => {
   const cls = (await ENV.admin.must('POST', '/classes', { name: `Lớp vượt ải ${Date.now().toString(36)}`, level: 3, unlockAll: true })).class;
   const acc = await newStudent({ level: 3, seed: HOME, classId: cls.id });

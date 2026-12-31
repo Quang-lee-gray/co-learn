@@ -2449,6 +2449,7 @@ async function playStage(chapter, stage, { force = false } = {}) {
 // Thắng: rương được tính và lưu ngay tại đây (màn mở rương chỉ là hiệu ứng) — bấm hai lần hay tải lại không có rương thứ hai.
 function finishStage({ chapter, stage, result, stars }) {
   let chest = null;
+  const xpBefore = app.progress ? xpOf(app.progress) : 0;
   if (result === 'win' && stars > 0) {
     const rec = recordStage(app.progress, chapter, stage, stars);
     const key = `${chapter}-${stage}`, day = localDay();
@@ -2463,7 +2464,7 @@ function finishStage({ chapter, stage, result, stars }) {
   let needLesson = null;
   const i = arenas.findIndex((a) => a.chapter === chapter);
   if (!next && result === 'win' && stage === 10 && arenas[i + 1] && arenas[i + 1].lock === 'lesson') needLesson = arenas[i + 1].chapter;
-  return { next, needLesson, chest };
+  return { next, needLesson, chest, xp: { before: xpBefore, after: app.progress ? xpOf(app.progress) : 0 } };
 }
 
 function attachComments(host) {

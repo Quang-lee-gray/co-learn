@@ -24,10 +24,11 @@ function chestSvg(kind) {
 }
 
 export class ChestView {
-  // chest: { kind, xp, items: [{ id, shards } | { id, isNew }] }; lite: bỏ hiệu ứng
-  constructor(chest, { lite = false } = {}) {
+  // chest: { kind, xp, items: [{ id, shards } | { id, isNew }] }; lite: bỏ hiệu ứng; sound(id): phát tiếng (chest / card)
+  constructor(chest, { lite = false, sound = () => {} } = {}) {
     this.chest = chest;
     this.lite = lite;
+    this.sound = sound;
     this.state = 'closed';   // closed | opening | open
     this.shown = 0;
     this.timers = [];
@@ -60,12 +61,13 @@ export class ChestView {
   open() {
     if (this.state !== 'closed') return false;
     const n = (this.chest.items || []).length;
+    this.sound('chest');
     if (this.lite) { this.state = 'open'; this.render(this.el); return true; }
     this.state = 'opening';
     this.render(this.el);
     // rung 0,6 s → nắp bật → từng món cách 0,35 s
     const later = (ms, fn) => this.timers.push(setTimeout(fn, ms));
-    for (let i = 0; i < n; i++) later(750 + i * 350, () => { this.shown = i + 1; if (this.el) this.render(this.el); });
+    for (let i = 0; i < n; i++) later(750 + i * 350, () => { this.shown = i + 1; this.sound('card'); if (this.el) this.render(this.el); });
     later(750 + n * 350, () => { this.state = 'open'; if (this.el) this.render(this.el); });
     return true;
   }

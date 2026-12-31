@@ -21,6 +21,12 @@ const TEAM = [
 ];
 const MAX_PER_KIND = 40;
 const LOW_CAP = 12;
+// hạt hiệu ứng (bụi tháp đổ, pháo giấy) nhân theo mức đồ hoạ; mức Thấp tối thiểu 4 hạt
+export const PARTICLES = { high: 1, medium: 0.5, low: 0.15 };
+const DUST_BASE = 40, CONFETTI_BASE = 160, MIN_PARTICLES = 4;
+const CONFETTI_COLORS = ['#34D399', '#FBBF24', '#F472B6', '#60A5FA', '#A78BFA', '#F87171'];
+const noMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const countFor = (tier, base) => Math.max(MIN_PARTICLES, Math.round(base * (PARTICLES[tier] || 1)));
 
 // ---------- dựng hình quân bằng các khối có màu đỉnh (gộp thành một geometry) ----------
 function part(geo, color, [x, y, z] = [0, 0, 0], { rx = 0, ry = 0, rz = 0, s = null } = {}) {
@@ -366,6 +372,12 @@ export class ArenaView3D {
     this.floaters = [];   // số sát thương bay lên
     this.spells = [];     // vòng phép đang hiện (sấm 0,6 s, khiên 4 s)
     this.shake = 0;
+    this.vt = performance.now() / 1000;   // đồng hồ hiệu ứng (chạy chậm ×0,3 lúc quay chậm đòn cuối)
+    this.timeScale = 1;
+    this.particles = [];  // bụi + vương miện khi tháp đổ (toạ độ sân)
+    this.confettiList = [];  // pháo giấy (toạ độ màn hình)
+    this.crownPops = 0;
+    this.slow = null;     // quay chậm: { t0, dur, from, to, look0, look1 }
     this.lastBattle = null;
     this.ray = new Raycaster();
     this.ground = new Plane(new Vector3(0, 1, 0), 0);
@@ -430,6 +442,7 @@ export class ArenaView3D {
     this.camera.lookAt(...v.target);
     this.camera.updateProjectionMatrix();
     this.camBase = v.pos;
+    this.camTarget = v.target;
     this.size = { w, h };
   }
 
@@ -452,14 +465,13 @@ export class ArenaView3D {
       if (!t.alive && !g.userData.down) {
         // tháp đổ: lún xuống, nghiêng, mái rơi
         g.userData.down = true;
-        g.scale.set(1.1, 0.35, 1.1);
-        g.rotation.z = 0.12;
+        g.userData.downAt = this.vt;
         if (g.userData.roof) g.userData.roof.visible = false;
         g.userData.flag.visible = false;
         g.userData.archer.visible = false;
       }
     }
-    const tnow = performance.now() / 1000;
+    const tnow = performance.now() / 1000, vt = this.vt;
     for (const side of [0, 1]) {
       let list = b.units.filter((u) => u.side === side);
       if (this.gfx.tier === 'low' && list.length > LOW_CAP) {
@@ -489,14 +501,58 @@ export class ArenaView3D {
       }
     }
     for (const e of events) {
-      if (e.t === 'hit' && e.target === 'tower') this.floaters.push({ x: e.x, y: e.y, h: 3, text: '-' + Math.round(e.dmg), side: e.side, born: tnow });
-      else if (e.t === 'hit' && e.dmg >= 100) this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '-' + Math.round(e.dmg), side: e.side, born: tnow });
-      if (e.t === 'towerDown') this.shake = 0.5;
+      if (e.t === 'hit' && e.target === 'tower') {
+        this.floaters.push({ x: e.x, y: e.y, h: 3, text: '-' + Math.round(e.dmg), side: e.side, born: vt });
+        if (e.dmg >= 100) this.addShake(0.15);
+      } else if (e.t === 'hit' && e.dmg >= 100) this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '-' + Math.round(e.dmg), side: e.side, born: vt });
+      if (e.t === 'towerDown') { this.addShake(0.5); this.burstDust(e, vt); }
       if (e.t === 'shot') this.fireArrow(e, tnow);
-      if (e.t === 'heal') this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '+' + Math.round(e.n), heal: true, born: tnow });
-      if (e.t === 'spell') this.spells.push({ x: e.x, y: e.y, r: e.r, kind: e.kind, born: tnow, life: e.kind === 'zap' ? 0.6 : 4 });
+      if (e.t === 'heal') this.floaters.push({ x: e.x, y: e.y, h: 1.6, text: '+' + Math.round(e.n), heal: true, born: vt });
+      if (e.t === 'spell') this.spells.push({ x: e.x, y: e.y, r: e.r, kind: e.kind, born: vt, life: e.kind === 'zap' ? 0.6 : 4 });
     }
     if (this.floaters.length > 40) this.floaters.splice(0, this.floaters.length - 40);
+  }
+
+  // rung màn hình — bỏ khi máy yếu hoặc em bật "giảm chuyển động"
+  addShake(s) { if (this.gfx.tier !== 'low' && !noMotion()) this.shake = Math.max(this.shake, s); }
+
+  // tháp đổ: bụi tung quanh chân tháp + vương miện bật lên (toạ độ sân, vẽ trên lớp phủ)
+  burstDust(e, vt) {
+    const n = countFor(this.gfx.tier, DUST_BASE);
+    const big = e.key === 'castle';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, sp = (big ? 2.2 : 1.6) * (0.5 + Math.random());
+      this.particles.push({ kind: 'dust', x: e.x, y: e.y, h: 0.3 + Math.random() * 1.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vh: 0.6 + Math.random() * 1.4, born: vt, life: 0.9 + Math.random() * 0.6, r: (big ? 9 : 7) * (0.6 + Math.random() * 0.8), shade: 150 + Math.floor(Math.random() * 60) });
+    }
+    this.particles.push({ kind: 'crown', x: e.x, y: e.y, h: TOWER_TOP[big ? 'castle' : 'guard'], vx: 0, vy: 0, vh: 2.2, born: vt, life: 1.4, side: e.side });
+    this.crownPops++;
+    if (this.particles.length > 200) this.particles.splice(0, this.particles.length - 200);
+  }
+
+  // pháo giấy rơi từ trên xuống cả màn (gọi khi thắng)
+  confetti() {
+    const n = countFor(this.gfx.tier, CONFETTI_BASE), { w } = this.size, vt = this.vt;
+    for (let i = 0; i < n; i++) {
+      this.confettiList.push({ x: Math.random() * w, y: -20 - Math.random() * 160, vx: (Math.random() - 0.5) * 80, vy: 120 + Math.random() * 160, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 5 + Math.random() * 6, c: CONFETTI_COLORS[i % CONFETTI_COLORS.length], born: vt, life: 2.6 + Math.random() * 1.2 });
+    }
+  }
+
+  // quay chậm đòn cuối: camera tiến về lâu đài của bên side trong sec giây, hiệu ứng chạy chậm ×0,3
+  focusCastle(side, sec = 1.2) {
+    const castle = this.lastBattle && this.lastBattle.towers.find((x) => x.side === side && x.key === 'castle');
+    if (!castle) return;
+    const c = fieldToWorld(castle.x, castle.y);
+    const from = new Vector3(...this.camBase);
+    const to = new Vector3(c.x * 0.6, Math.max(8, from.y * 0.55), c.z + (side ? 12 : -12));
+    this.slow = { t0: performance.now() / 1000, dur: sec, from, to, look0: new Vector3(...this.camTarget), look1: new Vector3(c.x, 2, c.z) };
+    this.timeScale = 0.3;
+  }
+
+  slowActive() { return !!this.slow && performance.now() / 1000 - this.slow.t0 < this.slow.dur; }
+
+  // còn gì đang chuyển động (vẽ lại khi tạm dừng / ở màn kết quả chỉ khi cần)
+  busy() {
+    return this.shake > 0 || this.slowActive() || this.particles.length > 0 || this.confettiList.length > 0 || this.floaters.length > 0 || this.spells.length > 0 || this.arrows.some((a) => a.on);
   }
 
   // cung thủ trên tháp quay về phía mục tiêu và bắn một mũi tên bay vòng cung (~0,28 giây)
@@ -534,9 +590,23 @@ export class ArenaView3D {
   }
 
   render(dt = 1 / 60) {
+    if (this.slow && !this.slowActive()) this.timeScale = 1;
+    this.vt += Math.min(0.1, dt) * this.timeScale;
     this.stepArrows();
     if (this.water) this.water.material.color.setHSL(0.55, 0.85, 0.58 + Math.sin(performance.now() / 700) * 0.02);
-    if (this.shake > 0) {
+    // tháp đổ: lún xuống, nghiêng dần trong 0,6 giây
+    for (const g of this.towers.values()) {
+      if (!g.userData.down || g.userData.fallen) continue;
+      const k = Math.min(1, (this.vt - g.userData.downAt) / 0.6), e = 1 - (1 - k) * (1 - k);
+      g.scale.set(1 + 0.1 * e, 1 - 0.65 * e, 1 + 0.1 * e);
+      g.rotation.z = 0.12 * e;
+      if (k >= 1) g.userData.fallen = true;
+    }
+    if (this.slow) {
+      const s = this.slow, k = Math.min(1, (performance.now() / 1000 - s.t0) / s.dur), e = k * k * (3 - 2 * k);
+      this.camera.position.lerpVectors(s.from, s.to, e);
+      this.camera.lookAt(new Vector3().lerpVectors(s.look0, s.look1, e));
+    } else if (this.shake > 0) {
       this.shake = Math.max(0, this.shake - dt);
       const k = this.shake * 0.5;
       this.camera.position.set(this.camBase[0] + (Math.random() - 0.5) * k, this.camBase[1] + (Math.random() - 0.5) * k, this.camBase[2]);
@@ -567,7 +637,7 @@ export class ArenaView3D {
       const p = this.project(u.x, u.y, (u.kind === 'shield' ? 2.1 : 1.7) + (UNITS[u.kind].flying ? 1.5 : 0));
       bar(p.x, p.y, 26, u.hp / u.maxHp, u.side);
     }
-    const now = performance.now() / 1000;
+    const now = this.vt;
     // vòng phép: sấm — vòng vàng loé rồi mờ + tia sét; khiên — vòng xanh nét đứt quanh đồng đội
     this.spells = this.spells.filter((sp) => now - sp.born < sp.life);
     for (const sp of this.spells) {
@@ -604,6 +674,40 @@ export class ArenaView3D {
       ctx.fillText(f.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;
+    this.drawParticles(ctx, now);
+  }
+
+  drawParticles(ctx, now) {
+    this.particles = this.particles.filter((q) => now - q.born < q.life);
+    for (const q of this.particles) {
+      const a = now - q.born, k = a / q.life;
+      if (q.kind === 'dust') {
+        const p = this.project(q.x + q.vx * a, q.y + q.vy * a, q.h + q.vh * a);
+        ctx.globalAlpha = 0.55 * (1 - k);
+        ctx.fillStyle = `rgb(${q.shade}, ${q.shade - 18}, ${q.shade - 40})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, q.r * (1 + k * 1.6), 0, Math.PI * 2); ctx.fill();
+      } else {
+        const p = this.project(q.x, q.y, q.h + q.vh * a - 1.2 * a * a);
+        const sc = 1 + 0.4 * Math.sin(Math.min(1, a * 3) * Math.PI);
+        ctx.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc);
+        ctx.fillStyle = '#FBBF24'; ctx.strokeStyle = '#92400E'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-14, 8); ctx.lineTo(-16, -8); ctx.lineTo(-7, 0); ctx.lineTo(0, -12); ctx.lineTo(7, 0); ctx.lineTo(16, -8); ctx.lineTo(14, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = q.side ? '#A78BFA' : '#34D399';
+        ctx.beginPath(); ctx.arc(0, 2, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    this.confettiList = this.confettiList.filter((q) => now - q.born < q.life && q.y - 40 < this.size.h);
+    for (const q of this.confettiList) {
+      const a = now - q.born;
+      const x = q.x + q.vx * a + Math.sin(a * 3 + q.rot) * 14, y = q.y + q.vy * a;
+      ctx.globalAlpha = Math.min(1, (q.life - a) / 0.5);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(q.rot + q.vr * a);
+      ctx.fillStyle = q.c; ctx.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // toạ độ sân + độ cao -> điểm ảnh trong canvas
@@ -635,7 +739,8 @@ export class ArenaView3D {
     for (const side of [0, 1]) for (const k of UNIT_IDS) units += this.units[side][k].count;
     let archers = 0;
     for (const g of this.towers.values()) if (g.userData.archer.visible) archers++;
-    return { tier: this.gfx.tier, shadows: !!this.renderer.shadowMap.enabled, pixelRatio: this.renderer.getPixelRatio(), units, drawCalls: info.calls, archers, arrows: this.arrowsFired };
+    return { tier: this.gfx.tier, shadows: !!this.renderer.shadowMap.enabled, pixelRatio: this.renderer.getPixelRatio(), units, drawCalls: info.calls, archers, arrows: this.arrowsFired,
+      particles: this.particles.length, crowns: this.crownPops, confetti: this.confettiList.length, slowmo: this.slowActive() };
   }
 
   dispose() {
