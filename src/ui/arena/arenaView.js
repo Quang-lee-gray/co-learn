@@ -69,11 +69,14 @@ export class ArenaView {
     this.resultShown = false;
     this.finish = null;
     this.seq = null;
+    this.renders = 0;
+    this.renderTimes = [];
+    this.needRender = true;
     this.sfxLast = {};
     this.renderShell();
     if (stageKind(stage) !== 'normal') this.banner(t('arena.bossStage'));
     this.running = true;
-    this.offs.push(onLangChange(() => this.renderText()));
+    this.offs.push(onLangChange(() => { this.renderText(); this.needRender = true; }));
     this.offs.push(onGfxChange(() => this.rebuild3D()));
     const onKey = (e) => this.onKey(e);
     document.addEventListener('keydown', onKey);
@@ -81,7 +84,7 @@ export class ArenaView {
     const onUp = (e) => this.onPointerUp(e);
     document.addEventListener('pointerup', onUp);
     this.offs.push(() => document.removeEventListener('pointerup', onUp));
-    const onResize = () => { if (this.view) this.view.resize(); };
+    const onResize = () => { if (this.view) this.view.resize(); this.needRender = true; };
     window.addEventListener('resize', onResize);
     this.offs.push(() => window.removeEventListener('resize', onResize));
     if (typeof ResizeObserver !== 'undefined') {
@@ -264,7 +267,14 @@ export class ArenaView {
       this.acc = c.acc;
       for (let i = 0; i < c.steps; i++) this.step();
     }
-    this.view.render(realDt);
+    // tạm dừng / đã xem xong kết quả mà không còn gì chuyển động: không vẽ lại cảnh 3D (đỡ tốn pin máy yếu)
+    if (!this.paused() || this.needRender || this.view.busy()) {
+      this.needRender = false;
+      this.view.render(realDt);
+      this.renders++;
+      this.renderTimes.push(ts);
+      if (this.renderTimes.length > 120) this.renderTimes.shift();
+    }
     this.updateHud();
   }
 
@@ -608,8 +618,16 @@ export class ArenaView {
       over: b.over, result: endState(b), paused: this.paused(), running: this.running,
       tier: s ? s.tier : null, shadows: s ? s.shadows : null, drawCalls: s ? s.drawCalls : null,
       archers: s ? s.archers : null, arrows: s ? s.arrows : null,
+      renders: this.renders, medianGap: this.medianGap(), shown: s ? s.units : 0, pixelRatio: s ? s.pixelRatio : null,
       particles: s ? s.particles : 0, crowns: s ? s.crowns : 0, confetti: s ? s.confetti : 0, slowmo: s ? s.slowmo : false,
     };
+  }
+
+  medianGap() {
+    const r = this.renderTimes.slice(-61);
+    if (r.length < 3) return null;
+    const g = r.slice(1).map((x, i) => x - r[i]).sort((a, b) => a - b);
+    return Math.round(g[g.length >> 1]);
   }
 
   debugSfx() { return { log: this.sfx.log.slice(), beat: this.sfx.beating }; }
@@ -619,13 +637,20 @@ export class ArenaView {
     this.updateHud();
   }
 
-  debugSet({ enemy, hp, energy, foe, hand } = {}) {
+  debugSet({ enemy, hp, energy, foe, hand, swarm } = {}) {
     if (Array.isArray(hand)) { this.b.hand = hand.slice(0, 4); this.renderCards(true); }
     if (enemy !== undefined) this.b.enemy.on = !!enemy;
     if (hp) { const tw = this.b.towers.find((x) => x.side === hp.side && x.key === hp.key); if (tw) tw.hp = hp.hp; }
     if (energy !== undefined) this.b.energy[0] = energy;
     // thả một quân địch (để thử tháp bắn): foe = { kind, x, y }
     if (foe) { this.b.enemy.hand[0] = foe.kind; this.b.energy[1] = 10; deploy(this.b, 1, 0, foe.x, foe.y); }
+    // thả swarm hiệp sĩ mỗi bên (đo hiệu năng)
+    for (let i = 0; i < (swarm || 0); i++) {
+      const x = 2 + (i % 8) * 2, dy = Math.floor(i / 8) * 2;
+      this.b.hand[0] = 'knight'; this.b.energy[0] = 10; deploy(this.b, 0, 0, x, 4 + dy);
+      this.b.enemy.hand[0] = 'knight'; this.b.energy[1] = 10; deploy(this.b, 1, 0, x, 28 - dy);
+    }
+    if (swarm) { const ev = drainEvents(this.b); if (this.view) this.view.sync(this.b, ev); this.renderCards(true); }
     this.updateHud();
   }
 

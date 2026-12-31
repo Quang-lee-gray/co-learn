@@ -1384,6 +1384,14 @@ async function onBrowserBack() {
     return;
   }
   if (app.view === 'home') return;
+  // đang trong trận / màn Bộ bài: quay lại về bản đồ ải (lần nữa mới về trang chủ)
+  if (app.view === 'arena' && app.arena && (!$('#arenaBattle').hidden || !$('#arenaDeck').hidden)) {
+    history.pushState({ rn: 'arena' }, '');
+    nav.depth++;
+    nav.busy = true;
+    try { await showArena({ chapter: app.arena.cfg && app.arena.cfg.chapter }); } finally { nav.busy = false; }
+    return;
+  }
   nav.busy = true;
   try {
     if (nav.teacherAt && nav.depth >= nav.teacherAt && app.view !== 'teacher') await showTeacher();
@@ -2401,7 +2409,9 @@ async function showArena({ chapter } = {}) {
   app.arena.leave();
   $('#arenaBattle').hidden = true;
   app.arenaDeck.hide();
-  app.arenaMap.show(arenaMapState(), { focusChapter: chapter });
+  const justOpened = app.justOpened || null;
+  app.justOpened = null;
+  app.arenaMap.show(arenaMapState(), { focusChapter: chapter, justOpened });
 }
 
 // phần game trong tiến độ (thẻ, bộ bài, rương). Tài khoản thầy cô: đủ 10 thẻ cấp 1, không lưu gì.
@@ -2439,6 +2449,7 @@ async function playStage(chapter, stage, { force = false } = {}) {
     if (!st || !st.open) return;
   }
   if (app.view !== 'arena' || !app.arena) await enterArenaView();
+  app.justOpened = null;
   app.arenaMap.hide();
   app.arenaDeck.hide();
   $('#arenaBattle').hidden = false;
@@ -2450,6 +2461,7 @@ async function playStage(chapter, stage, { force = false } = {}) {
 function finishStage({ chapter, stage, result, stars }) {
   let chest = null;
   const xpBefore = app.progress ? xpOf(app.progress) : 0;
+  const openBefore = new Set(arenaMapState().flatMap((a) => a.stages.filter((s) => s.open).map((s) => `${a.chapter}-${s.stage}`)));
   if (result === 'win' && stars > 0) {
     const rec = recordStage(app.progress, chapter, stage, stars);
     const key = `${chapter}-${stage}`, day = localDay();
@@ -2461,6 +2473,8 @@ function finishStage({ chapter, stage, result, stars }) {
   }
   const arenas = arenaMapState();
   const next = nextStage(arenas, chapter, stage);
+  // ải vừa mở nhờ trận này: bản đồ ăn mừng một lần (đường sáng + ổ khoá vỡ)
+  app.justOpened = next && !openBefore.has(`${next.chapter}-${next.stage}`) ? { chapter: next.chapter, stage: next.stage } : null;
   let needLesson = null;
   const i = arenas.findIndex((a) => a.chapter === chapter);
   if (!next && result === 'win' && stage === 10 && arenas[i + 1] && arenas[i + 1].lock === 'lesson') needLesson = arenas[i + 1].chapter;

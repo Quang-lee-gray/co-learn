@@ -23,9 +23,13 @@ export class ArenaMapView {
     root.addEventListener('click', (e) => this.onClick(e));
   }
 
-  // arenas: kết quả mapState; focusChapter: đấu trường chọn sẵn (thường là chương của bài đang học)
-  show(arenas, { focusChapter } = {}) {
+  // arenas: kết quả mapState; focusChapter: đấu trường chọn sẵn (thường là chương của bài đang học);
+  // justOpened: { chapter, stage } — ải vừa mở sau trận thắng: đường sáng dần tới ải đó, ổ khoá vỡ (chạy một lần)
+  show(arenas, { focusChapter, justOpened = null } = {}) {
     this.arenas = arenas;
+    clearTimeout(this.celebT);
+    this.just = justOpened;
+    if (justOpened) focusChapter = justOpened.chapter;
     const has = (c) => arenas.some((a) => a.chapter === c);
     if (has(focusChapter)) this.chapter = focusChapter;
     else if (!has(this.chapter)) {
@@ -36,10 +40,19 @@ export class ArenaMapView {
     if (!this.offLang) this.offLang = onLangChange(() => this.render());
     this.root.hidden = false;
     this.render();
+    if (this.just) this.celebT = setTimeout(() => this.endCelebration(), 1400);
+  }
+
+  endCelebration() {
+    this.just = null;
+    this.root.querySelectorAll('.am-stage.just-opened').forEach((el) => el.classList.remove('just-opened'));
+    this.root.querySelectorAll('.am-lockbreak, .am-road-lit').forEach((el) => el.remove());
   }
 
   hide() {
     this.root.hidden = true;
+    clearTimeout(this.celebT);
+    this.just = null;
     if (this.offLang) { this.offLang(); this.offLang = null; }
   }
 
@@ -53,14 +66,19 @@ export class ArenaMapView {
         <b>${escapeHtml(t('arena.chapter.' + x.chapter))}</b>
         <span class="am-arena-stars">${x.open ? `${icon('starFill', 14)}${x.stars}/${STAGES * 3}` : `${icon('lock', 14)}${escapeHtml(lockText(x))}`}</span>
       </button>`).join('');
+    const just = this.just && this.just.chapter === a.chapter ? this.just.stage : 0;
+    const shards = [[-14, -18, -40], [16, -14, 35], [-16, 12, -25], [14, 16, 50]];
+    const lockBreak = `<span class="am-lockbreak" aria-hidden="true">${shards.map(([x, y, r]) => `<i style="--dx:${x}px;--dy:${y}px;--r:${r}deg">${icon('lock', 12)}</i>`).join('')}</span>`;
+    const lit = just > 1 ? [WIDE, TALL].map((pts, k) => `<svg class="am-road-lit ${k ? 'tall' : 'wide'}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${pathD([pts[just - 2], pts[just - 1]])}"/></svg>`).join('') : '';
     const nodes = a.stages.map((s, i) => {
       const w = WIDE[i], v = TALL[i];
       const stars = [0, 1, 2].map((k) => `<i class="${k < s.stars ? 'on' : ''}">${icon(k < s.stars ? 'starFill' : 'star', 12)}</i>`).join('');
       const label = s.open ? t('arena.stageLabel', { n: s.stage, s: s.stars }) + (s.kind === 'normal' ? '' : ' · ' + t('arena.kind.' + s.kind)) : t('arena.stageLocked', { n: s.stage });
-      return `<button class="am-stage ${s.kind}${s.open ? '' : ' locked'}${s.next ? ' next' : ''}${s.stars ? ' done' : ''}" data-stage="${s.stage}" style="--x:${w.x}%;--y:${w.y}%;--vx:${v.x}%;--vy:${v.y}%" ${s.open ? '' : 'disabled'} aria-label="${escapeHtml(label)}">
+      return `<button class="am-stage ${s.kind}${s.open ? '' : ' locked'}${s.next ? ' next' : ''}${s.stars ? ' done' : ''}${s.stage === just ? ' just-opened' : ''}" data-stage="${s.stage}" style="--x:${w.x}%;--y:${w.y}%;--vx:${v.x}%;--vy:${v.y}%" ${s.open ? '' : 'disabled'} aria-label="${escapeHtml(label)}">
           ${s.kind === 'normal' ? '' : `<span class="am-boss" aria-hidden="true">${icon('bug', s.kind === 'boss' ? 22 : 18)}</span>`}
           <b>${s.open ? s.stage : icon('lock', 18)}</b>
           <span class="am-stars" aria-hidden="true">${stars}</span>
+          ${s.stage === just ? lockBreak : ''}
         </button>`;
     }).join('');
     this.root.innerHTML = `<div class="am">
@@ -74,6 +92,7 @@ export class ArenaMapView {
       <section class="am-path${a.open ? '' : ' locked'}">
         <svg class="am-road wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${pathD(WIDE)}"/></svg>
         <svg class="am-road tall" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${pathD(TALL)}"/></svg>
+        ${lit}
         ${nodes}
       </section>
     </div>`;

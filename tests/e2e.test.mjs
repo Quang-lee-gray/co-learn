@@ -2154,6 +2154,100 @@ test('vượt ải: máy yếu / giảm chuyển động bỏ quay chậm, hiệ
   eq(problems, []);
 }, undefined, PY_HOME));
 
+test('vượt ải: thắng rồi về bản đồ – đường sáng tới ải sau, ổ khoá vỡ', async () => {
+  const acc = await pyStudentWithLesson();
+  await withApp(async (page, problems) => {
+    await openArena(page, 31);
+    await winStageNow(page);
+    await page.click('.ar-result [data-ar="map"]');
+    await page.waitForSelector('.am-stage[data-stage="2"].just-opened', { timeout: 3000 });
+    await page.waitForTimeout(900);
+    ok(await page.$('.am-stage[data-stage="2"] .am-lockbreak'), 'không có ổ khoá vỡ');
+    ok(await page.$('.am-road-lit'), 'đường tới ải 2 không sáng');
+    await shot(page, 'arena-map-unlock');
+    await page.waitForFunction(() => !document.querySelector('.am-stage.just-opened'), null, { timeout: 2500 });
+    // vào bản đồ lần nữa thì không ăn mừng lại
+    await page.click('.am-stage[data-stage="1"]');
+    await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && s.running; });
+    await page.click('.ar-home');
+    await page.waitForSelector('.am-stage[data-stage="1"]');
+    eq(await page.$$eval('.am-stage.just-opened', (e) => e.length), 0, 'ăn mừng lặp lại');
+    eq(problems, []);
+  }, undefined, { account: acc });
+});
+
+test('vượt ải: nút quay lại của trình duyệt – trong trận về bản đồ, lần nữa về trang chủ', () => withApp(async (page, problems) => {
+  await page.waitForSelector('.home-hero');
+  await page.evaluate(() => window.__robonhi.arena.openMap(31));
+  await page.waitForSelector('.am-stage[data-stage="1"]');
+  await page.evaluate(() => window.__robonhi.arena.play(31, 1));
+  await page.waitForFunction(() => { const s = window.__robonhi.arena.state(); return s && s.running; });
+  await page.goBack();
+  await page.waitForSelector('#arenaMap:not([hidden]) .am-stage[data-stage="1"]', { timeout: 3000 });
+  eq(await page.evaluate(() => window.__robonhi.arena.running()), false, 'trận vẫn chạy sau khi quay lại');
+  eq(await page.evaluate(() => window.__robonhi.view()), 'arena');
+  await page.goBack();
+  await page.waitForFunction(() => window.__robonhi.view() === 'home', null, { timeout: 3000 });
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: màn Bộ bài dùng được bằng bàn phím', () => withApp(async (page, problems) => {
+  await page.waitForSelector('.home-hero');
+  await page.evaluate(() => window.__robonhi.arena.deck());
+  await page.waitForSelector('.ad-card[data-card="zap"]');
+  await page.focus('.ad-card[data-card="zap"]');
+  await page.keyboard.press('Enter');
+  ok(await page.$('.ad-card[data-card="zap"].sel'), 'Enter không chọn được thẻ');
+  eq(await page.evaluate(() => document.activeElement && document.activeElement.dataset.card), 'zap', 'mất ô đang chọn sau khi vẽ lại');
+  await page.focus('.ad-slot[data-slot="0"]');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => (window.__robonhi.progress().arena.deck || [])[0] === 'zap', null, { timeout: 2000 });
+  // phím cách cũng chọn được
+  await page.focus('.ad-card[data-card="knight"]');
+  await page.keyboard.press(' ');
+  ok(await page.$('.ad-card[data-card="knight"].sel'), 'phím cách không chọn được thẻ');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: tạm dừng thì cảnh 3D không vẽ lại liên tục', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false }));
+  await page.waitForTimeout(400);
+  const r0 = (await arenaState(page)).renders;
+  await page.waitForTimeout(500);
+  ok((await arenaState(page)).renders - r0 > 10, 'đang chơi mà không vẽ');
+  await page.click('[data-ar="pause"]');
+  await page.waitForTimeout(400);
+  const r1 = (await arenaState(page)).renders;
+  await page.waitForTimeout(1000);
+  const r2 = (await arenaState(page)).renders;
+  ok(r2 - r1 <= 3, 'tạm dừng mà vẫn vẽ ' + (r2 - r1) + ' lần / giây');
+  // đổi cỡ cửa sổ lúc tạm dừng thì vẽ lại một lần
+  await page.setViewportSize({ width: 1200, height: 760 });
+  await page.waitForFunction((n) => window.__robonhi.arena.state().renders > n, r2, { timeout: 2000 });
+  await page.click('[data-ar="resume"]');
+  await page.waitForTimeout(500);
+  ok((await arenaState(page)).renders - r2 > 10, 'chơi tiếp mà không vẽ');
+  eq(problems, []);
+}, undefined, PY_HOME));
+
+test('vượt ải: hiệu năng mức Thấp – tối đa 30 khung/giây, ≤ 12 quân mỗi bên, không bóng đổ, độ nét 1×', () => withApp(async (page, problems) => {
+  await openArena(page);
+  await page.evaluate(() => window.__robonhi.arena.set({ enemy: false, swarm: 20 }));
+  const s0 = await arenaState(page);
+  ok(s0.units.filter((u) => u.side === 0).length >= 20 && s0.units.filter((u) => u.side === 1).length >= 20, 'chưa thả đủ 20 quân mỗi bên');
+  const r0 = s0.renders;
+  await page.waitForTimeout(3000);
+  const s = await arenaState(page);
+  const fps = (s.renders - r0) / 3;
+  console.log(`      [hiệu năng mức Thấp] ${fps.toFixed(1)} khung/giây, khoảng cách khung trung vị ${s.medianGap} ms, ${s.drawCalls} lệnh vẽ, ${s.shown} quân trên sân 3D`);
+  ok(fps <= 31, 'mức Thấp vượt 30 khung/giây: ' + fps);
+  ok(s.medianGap >= 30, 'khoảng cách khung trung vị < 30 ms: ' + s.medianGap);
+  ok(s.shown <= 24, 'vẽ quá 12 quân mỗi bên: ' + s.shown);
+  eq([s.tier, s.shadows, s.pixelRatio], ['low', false, 1]);
+  eq(problems, []);
+}, undefined, { ...PY_HOME, init: () => { try { localStorage.setItem('rn.gfx', 'low'); } catch (_) { /* trang trống */ } } }));
+
 test('vượt ải: thầy cô tắt game cho lớp thì nút Vượt ải ẩn', async () => {
   const cls = (await ENV.admin.must('POST', '/classes', { name: `Lớp vượt ải ${Date.now().toString(36)}`, level: 3, unlockAll: true })).class;
   const acc = await newStudent({ level: 3, seed: HOME, classId: cls.id });

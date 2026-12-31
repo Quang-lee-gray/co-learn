@@ -21,6 +21,10 @@ export class DeckView {
     this.flash = null;  // thẻ vừa lên cấp
     this.offLang = null;
     root.addEventListener('click', (e) => this.onClick(e));
+    // thẻ là role=button: Enter / phím cách chọn như bấm chuột
+    root.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ad-card[data-card]')) { e.preventDefault(); this.onClick(e); }
+    });
   }
 
   show() {
@@ -36,6 +40,14 @@ export class DeckView {
   }
 
   render() {
+    // giữ ô đang được chọn bằng bàn phím sau khi vẽ lại
+    const act = document.activeElement;
+    const focusSel = act && this.root.contains(act) ? (act.dataset.card ? `.ad-card[data-card="${act.dataset.card}"]` : act.dataset.slot ? `[data-slot="${act.dataset.slot}"]` : act.dataset.up ? `[data-up="${act.dataset.up}"]` : null) : null;
+    this.draw();
+    if (focusSel) { const el = this.root.querySelector(focusSel); if (el) el.focus(); }
+  }
+
+  draw() {
     const arena = this.opts.getArena();
     const own = ownedCards(arena);
     const deck = deckOf(arena);

@@ -3794,3 +3794,19 @@ html[data-lite] .rscreen { animation: none; box-shadow: 0 4px 10px rgba(15, 23, 
 [data-theme="dark"] .ar-xp-row b { color: #FCD34D; }
 [data-theme="dark"] .ar-xp-bar { background: rgba(255, 255, 255, .14); }
 [data-theme="dark"] .ar-levelup { color: #6EE7B7; }
+/* bản đồ ăn mừng ải vừa mở (2.21.0-beta.26): đường sáng dần tới ải, ổ khoá vỡ thành mảnh, ải nảy lên */
+.am-road-lit { position: absolute; inset: 8% 4%; width: 92%; height: 84%; overflow: visible; pointer-events: none; }
+.am-road-lit path { fill: none; stroke: #FDE047; stroke-width: 12px; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, .9)); animation: am-lit .8s ease-out forwards; }
+.am-road-lit.tall { display: none; }
+@media (max-width: 700px) { .am-road-lit.wide { display: none; } .am-road-lit.tall { display: block; } }
+@keyframes am-lit { 0% { opacity: 0; stroke-width: 4px; } 60% { opacity: 1; stroke-width: 16px; } 100% { opacity: 1; stroke-width: 12px; } }
+.am-stage.just-opened { animation: am-opened .6s .7s cubic-bezier(.2, 1.6, .4, 1) both; z-index: 2; }
+@keyframes am-opened { 0% { transform: translate(-50%, -50%) scale(.6); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.am-lockbreak { position: absolute; inset: 0; pointer-events: none; }
+.am-lockbreak i { position: absolute; left: 50%; top: 50%; color: #78350F; transform: translate(-50%, -50%); animation: am-shard .7s .55s ease-out forwards; opacity: 0; }
+@keyframes am-shard { 0% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 2.4), calc(-50% + var(--dy) * 2.4)) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) {
+  .am-road-lit path { animation: none; opacity: 1; }
+  .am-stage.just-opened, .am-lockbreak i { animation: none; }
+}
