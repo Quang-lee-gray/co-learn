@@ -4,17 +4,16 @@
 // Toạ độ xưởng (x phải, y sau, z lên; đơn vị = bước lỗ) → Three.js (x, z, y). Mô hình được nâng để điểm thấp nhất chạm bàn.
 // Mức đồ hoạ Thấp: vật liệu Lambert, không bóng, không vẽ lỗ, tối đa 30 khung hình/giây.
 import {
-  Scene, PerspectiveCamera, Color, Group, Mesh, MeshStandardMaterial, MeshPhysicalMaterial, MeshLambertMaterial, MeshBasicMaterial,
-  BoxGeometry, CylinderGeometry, PlaneGeometry, HemisphereLight, DirectionalLight, Vector3, Vector2, Raycaster, InstancedMesh,
-  Matrix4, Matrix3, PMREMGenerator, ShadowMaterial, ACESFilmicToneMapping, PCFSoftShadowMap, BackSide, Fog,
-  TubeGeometry, QuadraticBezierCurve3,
+  Scene, PerspectiveCamera, Color, Group, Mesh, MeshStandardMaterial, MeshPhysicalMaterial, MeshLambertMaterial, MeshBasicMaterial, BoxGeometry, PlaneGeometry, HemisphereLight, DirectionalLight, Vector3, Vector2, Raycaster, InstancedMesh, Matrix4, Matrix3, PMREMGenerator, ShadowMaterial, ACESFilmicToneMapping, PCFSoftShadowMap, BackSide, Fog, TubeGeometry, QuadraticBezierCurve3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { makeRenderer, gfx3d } from './common.js';
-import { studioBackdrop, gridTexture } from './buildView3d.js';
-import { CATALOG, PALETTE } from '../../robot/parts.js';
+import { studioBackdrop, gridTexture } from './studio.js';
+import {
+  PALETTE,
+} from '../../robot/parts.js';
 import { partBox, worldHoles, isFastener } from '../../robot/assembly.js';
 import { makeGeos, partMatrix, toThree, chainObject } from './partGeos.js';
 
@@ -94,6 +93,8 @@ export class FreeBuild3D {
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.target.set(0, 1, 0);
     this.controls.addEventListener('change', () => { this.dirty = true; });
+    // màn đăng nhập: robot mẫu tự xoay, không phóng to / thu nhỏ
+    if (opts.showcase) { this.controls.autoRotate = true; this.controls.autoRotateSpeed = 1.4; this.controls.enableZoom = false; this.controls.enablePan = false; }
     this.raycaster = new Raycaster();
     let down = null;
     this.canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });

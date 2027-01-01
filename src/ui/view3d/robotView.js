@@ -5,11 +5,7 @@
 // giữa màn hình mà vẫn giữ góc xoay / độ gần người dùng đã chọn. Chỉ vẽ lại khi có thay đổi.
 import { drawRobotScreen } from '../../engine/robotScreen.js';
 import {
-  Scene, PerspectiveCamera, Color, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial, BoxGeometry, CylinderGeometry,
-  SphereGeometry, PlaneGeometry, CircleGeometry, RingGeometry, AmbientLight, DirectionalLight, Vector3, Vector2,
-  Raycaster, Plane, EdgesGeometry, LineSegments, LineBasicMaterial, MOUSE, TOUCH, ConeGeometry, TorusGeometry, DoubleSide, Shape, ShapeGeometry, TubeGeometry, CapsuleGeometry, CatmullRomCurve3,
-  MeshStandardMaterial, Sprite, SpriteMaterial, PMREMGenerator, RepeatWrapping, FrontSide, ExtrudeGeometry,
-  MeshPhysicalMaterial, InstancedMesh, Object3D, HemisphereLight, ShadowMaterial, ACESFilmicToneMapping, PCFSoftShadowMap,
+  Scene, PerspectiveCamera, Color, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial, BoxGeometry, CylinderGeometry, SphereGeometry, PlaneGeometry, CircleGeometry, RingGeometry, AmbientLight, DirectionalLight, Vector3, Vector2, Raycaster, Plane, EdgesGeometry, LineSegments, LineBasicMaterial, MOUSE, TOUCH, MeshStandardMaterial, PMREMGenerator, MeshPhysicalMaterial, HemisphereLight, ShadowMaterial, ACESFilmicToneMapping, PCFSoftShadowMap,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -45,7 +41,6 @@ function blobShadow(r, opacity = 0.2) {
   return m;
 }
 
-const BUMPER = '#E2E8F0', BRUSH = '#F1F5F9', PEARL = '#F3F6FB'; // tấm cản (va chạm thì đỏ), thân bút dạ, đèn LED khi tắt
 // môi trường phản chiếu (phòng sáng, tạo một lần bằng PMREM — rẻ, máy yếu vẫn chạy) cho chất liệu kim loại / nhựa bóng
 let ENV = null;
 function envFor(renderer) {
@@ -56,167 +51,8 @@ function envFor(renderer) {
   }
   return ENV;
 }
-// ---------------------------------------------------------------- robot giáo dục (bản 2.13)
-// Robot lắp ráp như bộ kit thật: khung kim loại xám than có lỗ bắt vít, 4 động cơ (màu chủ đạo), bộ não trắng có màn hình
-// (đôi mắt), pin vàng nắng, 4 bánh cao su có gai + mâm vàng (quay khi xe chạy), cảm biến khoảng cách "đôi mắt" phía trước,
-// 2 cảm biến màu dưới gầm, tấm cản (va chạm thì đỏ), dây cáp nối não với động cơ, bút dạ ở tâm. Mặt trước hướng về -Z.
-const WHEEL_R = 3.6, HALF_TRACK = 9.2, WHEEL_Z = 5.4, WHEEL_W = 2.4;
-const KIT = { frame: '#5B6573', hole: '#1A1F27', dark: '#1F2937', white: '#F8FAFC', yellow: '#FACC15', rubber: '#20262F', metal: '#CBD5E1' };
-
-// tấm kim loại có một lỗ tròn ở giữa (lặp lại theo kích thước tấm: mỗi lỗ cách nhau 1,6 cm)
-// Robot 3D kiểu VEX GO Code Base (bản 2.21): tấm nền nhựa xám có lỗ, thanh dầm hai bên, chốt màu, 2 bánh lớn + 2 động cơ,
-// bi lăn phía trước, bộ não màu than (4 cổng, nút tròn có vòng đèn), LED Bumper ở mũi (phát màu theo lệnh), Eye Sensor,
-// nam châm điện đỏ (khi sân có đĩa / khối). Mũi robot hướng -z.
-function drawGoPlate(ctx, w) {
-  ctx.fillStyle = '#C5CBD3';
-  ctx.fillRect(0, 0, w, w);
-  ctx.fillStyle = '#8E97A3';
-  ctx.beginPath(); ctx.arc(w / 2, w / 2, w * 0.17, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.fillRect(0, 0, w, 1);
-}
-function drawBrainTop(ctx, w, h) {
-  ctx.fillStyle = '#2A2E35';
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#4A505A';
-  const pw = w * 0.14, ph = h * 0.1;
-  for (const [px, py] of [[0.13, 0.13], [0.87, 0.13], [0.13, 0.87], [0.87, 0.87]]) ctx.fillRect(px * w - pw / 2, py * h - ph / 2, pw, ph);
-  ctx.fillStyle = '#9AA2AD';
-  ctx.font = `bold ${Math.round(h * 0.07)}px Arial, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  [[0.13, 0.25, '1'], [0.87, 0.25, '2'], [0.13, 0.75, '3'], [0.87, 0.75, '4']].forEach(([x, y, t]) => ctx.fillText(t, x * w, y * h));
-}
-
-// Bản 2.21.0-beta.21: vẽ kiểu bản vẽ CAD như Xưởng lắp ráp — nhựa có lớp phủ bóng (clearcoat), lỗ xuyên thật trên tấm nền và
-// thanh dầm, chốt có mũ, bóng đổ thật (mức đồ hoạ Cao / Vừa). Mức Thấp: vật liệu thường, bóng mờ dưới gầm như cũ.
-function buildRobot(brand, renderer, cad = true) {
-  const g = new Group();
-  const parts = { wheels: [] };
-  const env = envFor(renderer);
-  const std = (o) => (cad && (o.metalness || 0) < 0.5 && !o.emissive && !o.map && !o.transparent
-    ? new MeshPhysicalMaterial({ envMap: env, envMapIntensity: 1.0, clearcoat: 0.5, clearcoatRoughness: 0.3, ...o })
-    : new MeshStandardMaterial({ envMap: env, envMapIntensity: cad ? 1.0 : 0.55, ...o }));
-  const HOLE = new MeshStandardMaterial({ color: '#23272E', roughness: 0.85, envMap: env, envMapIntensity: 0.2 });
-  // hàng lỗ xuyên: ống tối hơi nhô khỏi mặt chi tiết (vẽ hàng loạt). axis 'y' = lỗ dọc, 'x' = lỗ ngang qua thành bên
-  const holeRow = (pts, r, len, axis) => {
-    const geo = new CylinderGeometry(r, r, len, cad ? 14 : 8);
-    if (axis === 'x') geo.rotateZ(Math.PI / 2);
-    const im = new InstancedMesh(geo, HOLE, pts.length);
-    const o = new Object3D();
-    pts.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    g.add(im);
-    return im;
-  };
-  const tex = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); return canvasTexture(cv, renderer); };
-  const plateTex = tex(64, 64, drawGoPlate);
-  const plate = (sx, sy) => { const t = plateTex.clone(); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(Math.max(1, Math.round(sx / 1.8)), Math.max(1, Math.round(sy / 1.8))); t.needsUpdate = true; return std({ map: t, roughness: 0.55, metalness: 0 }); };
-  const M = {
-    plastic: std({ color: '#C5CBD3', roughness: 0.55 }),
-    beam: std({ color: '#5A626D', roughness: 0.5 }),
-    dark: std({ color: '#2A2E35', roughness: 0.45 }),
-    motor: std({ color: '#3B4048', roughness: 0.5 }),
-    tire: std({ color: '#22262C', roughness: 0.9, envMapIntensity: 0.2 }),
-    hub: std({ color: '#D9DEE4', roughness: 0.45 }),
-    red: std({ color: '#E03131', roughness: 0.45 }),
-    green: std({ color: '#2F9E44', roughness: 0.45 }),
-    lens: std({ color: '#3B6E9C', roughness: 0.1, metalness: 0.2, envMapIntensity: 1.2 }),
-    magnet: std({ color: '#C92A2A', roughness: 0.4, metalness: 0.2 }),
-    steel: std({ color: '#ADB5BD', roughness: 0.3, metalness: 0.8 }),
-  };
-  const box = (w, h, d, mat, x, y, z, r = 0.25) => { const m = new Mesh(r ? new RoundedBoxGeometry(w, h, d, 2, r) : new BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
-  const cyl = (rt, rb, h, mat, x, y, z, seg = 18) => { const m = new Mesh(new CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); g.add(m); return m; };
-
-  // ---- tấm nền có lỗ, 2 thanh dầm hai bên, chốt màu
-  if (cad) {
-    box(13.2, 0.8, 16.8, M.plastic, 0, 2.4, 0, 0.18);
-    const pts = [];
-    for (let i = -3; i <= 3; i++) for (let j = -4; j <= 4; j++) if (Math.abs(i) < 3 || Math.abs(j) < 4) pts.push([i * 1.75, 2.4, j * 1.75]);
-    holeRow(pts, 0.42, 0.84, 'y');
-  } else box(13.2, 0.8, 16.8, plate(13.2, 16.8), 0, 2.4, 0, 0.15);
-  for (const sx of [-1, 1]) {
-    box(1.5, 1.8, 16.0, M.beam, sx * 5.6, 3.6, 0, 0.3);
-    if (cad) { const bp = []; for (let j = -4; j <= 4; j++) bp.push([sx * 5.6, 3.6, j * 1.75]); holeRow(bp, 0.38, 1.56, 'x'); }
-    for (const [pz, mat] of [[-7.0, M.red], [7.0, M.green]]) {
-      cyl(0.55, 0.55, 0.5, mat, sx * 5.6, 4.7, pz, 12);
-      if (cad) cyl(0.72, 0.72, 0.16, mat, sx * 5.6, 4.98, pz, 16);
-    }
-  }
-  // ---- 2 động cơ + 2 bánh lớn
-  const WZ = 1.6;
-  for (const sx of [-1, 1]) {
-    box(2.6, 3.0, 4.4, M.motor, sx * 6.9, WHEEL_R, WZ, 0.4);
-    const axle = new Mesh(new CylinderGeometry(0.35, 0.35, 1.4, 10), M.steel);
-    axle.rotation.z = Math.PI / 2; axle.position.set(sx * 8.3, WHEEL_R, WZ); g.add(axle);
-  }
-  const tireGeo = new CylinderGeometry(WHEEL_R, WHEEL_R, WHEEL_W, 32); tireGeo.rotateZ(Math.PI / 2);
-  const lugGeo = new BoxGeometry(WHEEL_W, 0.45, 0.7);
-  const hubGeo = new CylinderGeometry(2.2, 2.2, WHEEL_W + 0.1, 24); hubGeo.rotateZ(Math.PI / 2);
-  const holeGeo = new CylinderGeometry(0.38, 0.38, WHEEL_W + 0.16, 10); holeGeo.rotateZ(Math.PI / 2);
-  for (const sx of [-1, 1]) {
-    const pivot = new Group();
-    pivot.position.set(sx * HALF_TRACK, WHEEL_R, WZ);
-    const wheel = new Group();
-    pivot.add(wheel);
-    wheel.add(new Mesh(tireGeo, M.tire), new Mesh(hubGeo, M.hub));
-    if (cad) { const rim = new Mesh(new TorusGeometry(2.25, 0.18, 8, 32), M.hub); rim.rotation.y = Math.PI / 2; for (const dx of [-1, 1]) { const r2 = rim.clone(); r2.position.x = dx * (WHEEL_W / 2 + 0.02); wheel.add(r2); } }
-    for (let k = 0; k < 20; k++) {
-      const a = (k / 20) * Math.PI * 2;
-      const lug = new Mesh(lugGeo, M.tire);
-      lug.position.set(0, Math.cos(a) * (WHEEL_R - 0.05), Math.sin(a) * (WHEEL_R - 0.05)); lug.rotation.x = -a;
-      wheel.add(lug);
-    }
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2;
-      const h = new Mesh(holeGeo, M.motor);
-      h.position.set(0, Math.cos(a) * 1.3, Math.sin(a) * 1.3);
-      wheel.add(h);
-    }
-    g.add(pivot);
-    parts.wheels.push({ wheel, side: sx, angle: 0 });
-  }
-  // ---- bi lăn phía trước
-  box(2.4, 1.2, 2.4, M.beam, 0, 1.6, -6.6, 0.3);
-  const ball = new Mesh(new SphereGeometry(0.9, 14, 10), M.steel); ball.position.set(0, 0.9, -6.6); g.add(ball);
-  // ---- bộ não: hộp màu than, mặt trên có 4 cổng; nút tròn giữa với vòng đèn xanh
-  box(8.4, 2.6, 8.4, M.dark, 0, 4.1, -0.8, 0.6);
-  const top = new Mesh(new PlaneGeometry(8.0, 8.0), new MeshBasicMaterial({ map: tex(256, 256, drawBrainTop) }));
-  top.rotation.x = -Math.PI / 2; top.position.set(0, 5.42, -0.8); g.add(top);
-  // màn hình ở nửa trước mặt bộ não (chữ của lệnh in + hình), nút tròn có vòng đèn xanh lùi về sau
-  box(7.0, 0.16, 4.9, std({ color: '#15181D', roughness: 0.3 }), 0, 5.5, -2.1, 0.06);
-  parts.screenCv = document.createElement('canvas'); parts.screenCv.width = 320; parts.screenCv.height = 216; parts.screenVer = -1;
-  parts.screenTex = canvasTexture(parts.screenCv, renderer);
-  const scr = new Mesh(new PlaneGeometry(6.5, 4.4), new MeshBasicMaterial({ map: parts.screenTex, toneMapped: false }));
-  scr.rotation.x = -Math.PI / 2; scr.position.set(0, 5.6, -2.1); g.add(scr);
-  cyl(1.1, 1.1, 0.3, std({ color: '#3A3F47', roughness: 0.4 }), 0, 5.55, 1.75, 24);
-  const ring = new Mesh(new TorusGeometry(1.1, 0.16, 10, 28), std({ color: '#40C057', emissive: '#40C057', emissiveIntensity: 0.6 }));
-  ring.rotation.x = Math.PI / 2; ring.position.set(0, 5.72, 1.75); g.add(ring);
-  cyl(0.65, 0.65, 0.42, std({ color: '#5C636E', roughness: 0.35 }), 0, 5.76, 1.75, 20);
-  // ---- Eye Sensor phía trước (mắt kính nhìn xuống / về trước)
-  box(3.2, 1.6, 1.8, std({ color: '#1D2026', roughness: 0.4 }), 0, 2.6, -8.6, 0.3);
-  const lens = new Mesh(new CylinderGeometry(0.55, 0.55, 0.2, 16), M.lens);
-  lens.rotation.x = Math.PI / 2; lens.position.set(0, 2.6, -9.55); g.add(lens);
-  // ---- LED Bumper ở mũi: tắt thì trắng sữa; bật thì phát màu đỏ / xanh lá
-  parts.ledMat = std({ color: '#EEF1F4', roughness: 0.25, transparent: true, opacity: 0.95 });
-  parts.bumperMat = parts.ledMat;
-  box(10.0, 1.8, 1.4, parts.ledMat, 0, 3.6, -10.1, 0.6);
-  // ---- nam châm điện (chỉ hiện khi sân có đĩa / khối để hút)
-  parts.gripper = new Group();
-  const mag = new Mesh(new CylinderGeometry(1.6, 1.6, 1.2, 22), M.magnet);
-  mag.position.set(0, 2.0, -12.4);
-  const arm = new Mesh(new BoxGeometry(1.0, 0.8, 2.0), M.steel);
-  arm.position.set(0, 2.2, -11.3);
-  parts.gripper.add(mag, arm);
-  parts.prongs = [];
-  g.add(parts.gripper);
-  // (tương thích: bút không còn hiển thị trên robot VEX GO — vệt đường đi vẽ từ tâm robot)
-  parts.pen = new Group(); parts.pen.visible = false;
-  parts.penTipMat = lambert('#1F2430'); parts.penBodyMat = lambert('#F1F5F9');
-  parts.blob = blobShadow(12.5, 0.22);
-  g.add(parts.blob);
-  if (cad) g.traverse((o) => { if (o.isMesh && o !== parts.blob) o.castShadow = true; });
-  return { group: g, parts };
-}
-
+// bánh xe robot chuẩn cũ — dùng khi robot dựng từ linh kiện không ghi bán kính / nửa vết bánh
+const WHEEL_R = 3.6, HALF_TRACK = 9.2;
 // ---------------------------------------------------------------- robot dựng từ linh kiện xưởng VEX IQ (bản 2.21.0-beta.30)
 // Robot chuẩn = mẫu "Robot chuẩn" của xưởng; robot em lắp = chi tiết của robot đó. 1 bước lỗ = 1,27 cm; tâm = giữa thân,
 // đáy = điểm thấp nhất chạm sàn; phía trước robot là −y của xưởng = −Z ở đây. Bánh xe quay quanh trục x qua tâm bánh.

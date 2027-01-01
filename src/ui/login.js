@@ -12,9 +12,7 @@ import { refreshLogoDeco } from './fx/fxController.js';
 import { mascotFigure } from './health/lua.js';
 import { applyGfx, gfxTier } from './perf.js';
 import { load3D, webglSupported } from './view3d/loader.js';
-import { GUIDE } from '../robot/build.js';
-import { placedItems, deviceItem, portPos } from '../robot/build.js';
-import { WIRE_COLORS } from './buildView.js';
+import { buildTemplate } from '../robot/templates.js';
 
 // Màn đăng nhập chia đôi (bản 2.21.0-beta.21): bên trái giới thiệu app trên nền xanh đậm kẻ ô như bản vẽ kỹ thuật, có thẻ
 // robot 3D tự xoay (lắp đủ từ Xưởng lắp ráp — mô hình tự vẽ) và thẻ nhân vật Qung; bên phải là ô đăng nhập.
@@ -28,12 +26,6 @@ function showcaseCopy() {
     <ul class="as-points">${pts}</ul>`;
 }
 // robot lắp đủ (bánh lớn, dây cắm đúng cổng theo hướng dẫn) để trưng ở thẻ 3D
-function showcaseScene() {
-  const build = { step: GUIDE.length, wheel: 'wheelL', wires: {} };
-  const wires = GUIDE.filter((s) => s.kind === 'wire').map((s) => ({ dev: s.device, port: s.port, from: deviceItem(s.device).box, to: portPos(s.port), color: WIRE_COLORS[s.device] }));
-  return { placed: placedItems(build), ghosts: [], wires, wheel: 'wheelL' };
-}
-
 function pwField(name, label, autocomplete, extra = '') {
   return `<label class="auth-label" for="auth-${name}">${escapeHtml(label)}</label>
     <div class="pw-wrap"><input id="auth-${name}" class="modal-input" name="${name}" type="password" autocomplete="${autocomplete}" maxlength="128" ${extra}>
@@ -70,9 +62,11 @@ export function openAuth({ notice = '', onLang, onTheme } = {}) {
       if (!host || view3d || window.matchMedia('(max-width: 900px)').matches) return;
       if (gfxTier() === 'low' || !webglSupported()) { host.classList.add('as-3d-flat'); return; }
       load3D().then((lib) => {
-        if (!el.isConnected || view3d || !lib.BuildView3D) return;
-        view3d = new lib.BuildView3D(host, { showcase: true });
-        view3d.update(showcaseScene());
+        if (!el.isConnected || view3d || !lib.FreeBuild3D) return;
+        // robot mẫu kiểu VEX IQ (bản 2.21.0-beta.31), tự xoay
+        const tpl = buildTemplate('lift');
+        view3d = new lib.FreeBuild3D(host, { showcase: true, onPointer: () => {} });
+        view3d.setParts(tpl.parts);
         host.classList.add('ready');
       }).catch(() => host.classList.add('as-3d-flat'));
     };

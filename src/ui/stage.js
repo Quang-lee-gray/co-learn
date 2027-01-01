@@ -766,118 +766,12 @@ export class Stage {
     ctx.rotate(r.heading * DEG);
     ctx.scale(s, s);
     if (this.buildShape) { this.drawBuilt(ctx, world, r); ctx.restore(); return; }
-    {
-      // robot chuẩn = mẫu "Robot chuẩn" của Xưởng VEX IQ; nam châm điện (đỏ) ở mũi khi sân có đĩa / khối để hút
-      const y0 = this.drawBuilt(ctx, world, r, this.stdShape);
-      if (world.objects.length || r.holding !== null) {
-        ctx.fillStyle = '#868E96'; ctx.fillRect(-0.5, y0 - 1.4, 1.0, 1.4);
-        ctx.fillStyle = '#C92A2A'; ctx.beginPath(); ctx.arc(0, y0 - 2.6, 1.6, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-      return;
-    }
-    // bóng đổ
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
-    ctx.beginPath();
-    ctx.arc(0.5, 1.2, ROBOT.radius - 0.6, 0, Math.PI * 2);
-    ctx.fill();
-    // Robot kiểu VEX GO Code Base nhìn từ trên xuống (bản 2.21): tấm nền nhựa xám có lỗ, thanh dầm hai bên, chốt màu,
-    // 2 bánh lớn + 2 động cơ, bộ não màu than có nút tròn và vòng đèn, LED Bumper ở mũi (đổi màu theo lệnh), Eye Sensor,
-    // nam châm (khi sân có đĩa / khối). Mũi robot ở phía -y.
-    const PLATE = '#C5CBD3', HOLE = '#8E97A3', BEAM = '#5A626D', DARK = '#2A2E35', TIRE = '#22262C', HUB = '#D9DEE4';
-    // quãng đường mỗi bánh đã lăn (để gai bánh chạy)
-    const tr = this.tread || (this.tread = { x: r.x, y: r.y, h: r.heading, l: 0, r: 0 });
-    {
-      const dx = r.x - tr.x, dy = r.y - tr.y;
-      if (Math.hypot(dx, dy) < 60) {
-        const d = dx * Math.sin(tr.h * DEG) + dy * Math.cos(tr.h * DEG);
-        let dh = r.heading - tr.h; dh = ((dh + 540) % 360) - 180;
-        const turn = dh * DEG * 9.2;
-        tr.l += d + turn; tr.r += d - turn;
-      }
-      tr.x = r.x; tr.y = r.y; tr.h = r.heading;
-    }
-    // 2 bánh lớn (giữa thân, hơi lùi về sau) có gai chạy theo quãng đường
-    for (const side of [-1, 1]) {
-      const off = ((side < 0 ? tr.l : tr.r) % 1.4 + 1.4) % 1.4;
-      const x = side * 9.3, wy = 1.6;
-      ctx.fillStyle = TIRE;
-      roundRect(ctx, x - 1.5, wy - 4.6, 3.0, 9.2, 1.1);
-      ctx.fill();
-      ctx.strokeStyle = '#3D434C'; ctx.lineWidth = 0.4;
-      ctx.beginPath();
-      for (let k = -4; k <= 4; k++) { const yy = wy + k * 1.4 + off - 0.7; if (yy > wy - 4.2 && yy < wy + 4.2) { ctx.moveTo(x - 1.3, yy); ctx.lineTo(x + 1.3, yy); } }
-      ctx.stroke();
-      ctx.fillStyle = HUB;
-      ctx.fillRect(x + side * 1.0 - 0.35, wy - 2.2, 0.7, 4.4);
-    }
-    // tấm nền có lưới lỗ
-    ctx.fillStyle = PLATE;
-    roundRect(ctx, -6.6, -8.4, 13.2, 16.8, 1.0);
-    ctx.fill();
-    ctx.strokeStyle = '#A9B1BB'; ctx.lineWidth = 0.3; ctx.stroke();
-    ctx.fillStyle = HOLE;
-    ctx.beginPath();
-    for (let hy = -7.2; hy <= 7.4; hy += 1.8) for (let hx = -5.4; hx <= 5.5; hx += 1.8) { ctx.moveTo(hx + 0.32, hy); ctx.arc(hx, hy, 0.32, 0, Math.PI * 2); }
-    ctx.fill();
-    // 2 động cơ cạnh bánh
-    for (const side of [-1, 1]) {
-      ctx.fillStyle = '#3B4048';
-      roundRect(ctx, side * 6.9 - 1.3, -0.6, 2.6, 4.4, 0.5);
-      ctx.fill();
-    }
-    // thanh dầm hai bên + chốt màu
-    for (const side of [-1, 1]) {
-      ctx.fillStyle = BEAM;
-      roundRect(ctx, side * 5.6 - 0.75, -8.0, 1.5, 16.0, 0.6);
-      ctx.fill();
-      ctx.fillStyle = '#7C8590';
-      for (let hy = -7.0; hy <= 7.1; hy += 2.0) { ctx.beginPath(); ctx.arc(side * 5.6, hy, 0.3, 0, Math.PI * 2); ctx.fill(); }
-      for (const [hy, c] of [[-7.0, '#E03131'], [7.0, '#2F9E44']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(side * 5.6, hy, 0.55, 0, Math.PI * 2); ctx.fill(); }
-    }
-    // bánh xe nhỏ (bi lăn) phía trước dưới gầm
-    ctx.fillStyle = '#9AA2AD';
-    ctx.beginPath(); ctx.arc(0, -6.6, 1.1, 0, Math.PI * 2); ctx.fill();
-    // bộ não: vuông màu than, màn hình ở nửa trước (hiện chữ của lệnh in + hình), nút tròn có vòng đèn xanh phía sau,
-    // 2 cổng ở góc sau (bản 2.21.0-beta.21: thêm màn hình như bộ não VEX IQ thế hệ 2)
-    ctx.fillStyle = DARK;
-    roundRect(ctx, -4.2, -3.4, 8.4, 8.4, 1.1);
-    ctx.fill();
-    ctx.fillStyle = '#4A505A';
-    for (const [px, py] of [[-3.1, 3.9], [3.1, 3.9]]) { roundRect(ctx, px - 0.6, py - 0.45, 1.2, 0.9, 0.2); ctx.fill(); }
-    ctx.fillStyle = '#15181D';
-    roundRect(ctx, -3.6, -3.0, 7.2, 5.1, 0.5);
-    ctx.fill();
-    ctx.drawImage(this.screenCanvas(world.screen), -3.3, -2.7, 6.6, 4.5);
-    ctx.fillStyle = '#3A3F47';
-    ctx.beginPath(); ctx.arc(0, 3.6, 1.05, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#40C057'; ctx.lineWidth = 0.4;
-    ctx.beginPath(); ctx.arc(0, 3.6, 1.05, 0, Math.PI * 2); ctx.stroke();
-    // Eye Sensor (khối tối có mắt kính) ngay sau tấm cản
-    ctx.fillStyle = '#1D2026';
-    roundRect(ctx, -1.6, -8.9, 3.2, 1.6, 0.4);
-    ctx.fill();
-    ctx.fillStyle = '#6FA8DC';
-    ctx.beginPath(); ctx.arc(0, -8.1, 0.5, 0, Math.PI * 2); ctx.fill();
-    // nam châm điện (đỏ) — chỉ khi sân có đĩa / khối để hút, hoặc đang hút
+    // robot chuẩn = mẫu "Robot chuẩn" của Xưởng VEX IQ; nam châm điện (đỏ) ở mũi khi sân có đĩa / khối để hút
+    const y0 = this.drawBuilt(ctx, world, r, this.stdShape);
     if (world.objects.length || r.holding !== null) {
-      ctx.fillStyle = '#C92A2A';
-      ctx.beginPath(); ctx.arc(0, -12.4, 1.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#868E96';
-      ctx.fillRect(-0.5, -11.4, 1.0, 1.2);
+      ctx.fillStyle = '#868E96'; ctx.fillRect(-0.5, y0 - 1.4, 1.0, 1.4);
+      ctx.fillStyle = '#C92A2A'; ctx.beginPath(); ctx.arc(0, y0 - 2.6, 1.6, 0, Math.PI * 2); ctx.fill();
     }
-    // LED Bumper ở mũi: tắt thì trắng sữa, bật thì phát màu đỏ / xanh lá
-    if (r.led) {
-      const glow = ctx.createRadialGradient(0, -10.2, 0.5, 0, -10.2, 6.5);
-      glow.addColorStop(0, r.led);
-      glow.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(0, -10.2, 6.5, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = r.led || '#EEF1F4';
-    roundRect(ctx, -5.0, -11.0, 10.0, 1.8, 0.8);
-    ctx.fill();
-    ctx.strokeStyle = r.led ? shade(r.led, -0.3) : '#AEB6C0'; ctx.lineWidth = 0.35; ctx.stroke();
     ctx.restore();
   }
 
